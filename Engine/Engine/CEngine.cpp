@@ -120,6 +120,11 @@ void CEngine::Update(float deltaTime)
 			PickedPrimitiveID = PickID;
 			PickedPrimitive = SceneManager->GetScene().GetPrimitiveComponent(PickID);
 		}
+		else
+		{
+			PickedPrimitiveID = PickID;
+			PickedPrimitive = nullptr;
+		}
 	}
 	if(UObject::FindObject(PickedPrimitiveID) == nullptr)
 	{
@@ -164,14 +169,17 @@ void CEngine::UpdateGUI()
 	//UE_LOG("%d",PickTest);
 
 	//cam
+	ImGui::Text("Cam Edit");
 	ImGui::SliderFloat3("camPos (x,y,z)",&CamPos.X,-10,10);
 	ImGui::SliderFloat3("camRot(x,y,z)",&CamRot.X,-10,10);
 
+	//Transform
+	ImGui::Dummy(ImVec2(0.0f, 20.0f));
+	ImGui::Text("Transform Edit");
 	FString pickIDText = "PickID : "+ to_string(PickID);
 	ImGui::Text(pickIDText.c_str());
 	if(PickedPrimitive != nullptr)
 	{
-		ImGui::Text("Transform Edit");
 		FVector pos = PickedPrimitive->GetRelativeLocation();
 		FVector rot = PickedPrimitive->GetRelativeRotation();
 		FVector scale = PickedPrimitive->GetRelativeScale3D();
@@ -185,15 +193,8 @@ void CEngine::UpdateGUI()
 		PickedPrimitive->SetRelativeRotation(rot);
 		PickedPrimitive->SetRelativeScale3D(scale);
 	}
-	
 
-	//SceneEditor
-	//오브젝트 생성
-	//오브젝트 제거
-	//씬 변경
-	//씬 생성
-	//씬 제거
-
+	ImGui::Dummy(ImVec2(0.0f,20.0f));
 	ImGui::Text("Actor Edit");
 	if(ImGui::Button("Create Actor"))
 	{
@@ -207,6 +208,7 @@ void CEngine::UpdateGUI()
 		}
 	}
 
+	ImGui::Dummy(ImVec2(0.0f,20.0f));
 	static char buf[128] = "";
 	ImGui::Text("Scene Edit");
 	FString sceneNameText = "CurSceneName : " + SceneManager->GetScene().SceneName;
@@ -267,7 +269,6 @@ bool CEngine::Run()
 
 		// ImGui UI ��Ʈ�� �߰��� ImGui::NewFrame()�� ImGui::Render() ���̿�
 		ImGui::Begin("Jungle Property Window");
-		ImGui::Text("Hello Jungle World!");
 
 		UpdateGUI(); // �߰������� ����� GUI
 
