@@ -314,6 +314,7 @@ bool CEngine::Run()
 				break;
 			}
 		} 
+
 		Update(ImGui::GetIO().DeltaTime); // Update
 
 		//PickActorID = RenderPickIDAndRead(gInput.GetX(),gInput.GetY());
@@ -532,7 +533,7 @@ int CEngine::RenderPickIDAndRead(int mouseX, int mouseY)
 {
 	if(mouseX < 0 || mouseY < 0) return 0;
 
-	// 상태 백업
+	//상태 백업
 	ID3D11RenderTargetView* oldRTV = nullptr;
 	ID3D11DepthStencilView* oldDSV = nullptr;
 	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -551,12 +552,10 @@ int CEngine::RenderPickIDAndRead(int mouseX, int mouseY)
 	FObjectPicking pickingData;
 	pickingData.Pick = 0.0f;
 	pickingData.ObjectID = 1;
-		 
-		
+		  
 	D3DUtil::CBufferUpdate(DeviceContext, PickingCBuffer, pickingData);
 	DeviceContext->PSSetConstantBuffers(0, 1, &PickingCBuffer);
 		 
-
 	UINT offset = 0; 
 	UINT numVertices = 0; 
 	SceneManager->GetScene().RenderPickingScene();  

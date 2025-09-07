@@ -466,60 +466,7 @@ FMatrix FMatrix::MakePerspectiveMatrix(float fovy, float aspect, float zNear, fl
 		FVector4(0.0f, 0.0f, A, B),
 		FVector4(0.0f, 0.0f, 1.0f, 0.0f)
 	); 
-}
- FMatrix FMatrix::MakeInversePerspectiveMatrix(float fovy,float aspect,float zNear,float zFar)
-{
-	const float rad    = fovy * (PI / 180.0f);
-	const float sy     = 1.0f / std::tan(rad * 0.5f);
-	const float sx     = sy / aspect;
-	const float A      =  zFar / (zFar - zNear);
-	const float B      = -zNear * A;  // B != 0
-
-	// P^-1 =
-	// [ 1/sx   0      0    0 ]
-	// [ 0     1/sy    0    0 ]
-	// [ 0      0      0    1 ]   // w = z′·0 + w′·1
-	// [ 0      0    1/B  -A/B ]  // z = w′, w = (z′ - A·w′)/B
-	FMatrix mat = FMatrix(
-		FVector4(1.0f / sx,0.0f,0.0f,0.0f),
-		FVector4(0.0f,1.0f / sy,0.0f,0.0f),
-		FVector4(0.0f,0.0f,0.0f,1.0f),
-		FVector4(0.0f,0.0f,1.0f / B,-A / B)
-	);
-	mat.Transpose();
-	return mat;
-}
-
- FMatrix FMatrix::MakeInverseLookAt(FVector eye,FVector at,FVector up)
-{
-	// 네 MakeLookAt과 동일한 기준 벡터
-	FVector f = at;             f.Normalize();
-	FVector r = up.Cross(f);    r.Normalize();
-	FVector u = f.Cross(r);     u.Normalize();
-
-	// R_inv의 역은 R = R_inv^T.
-	// R의 3x3은 행에 r,u,f가 오도록 배치(열-기준 생성자니까 열에는 각각의 축을 넣고, 최종적으로 전치되는 효과)
-	FMatrix R(
-		FVector4(r.X,r.Y,r.Z,0.0f),  // col0
-		FVector4(u.X,u.Y,u.Z,0.0f),  // col1
-		FVector4(f.X,f.Y,f.Z,0.0f),  // col2
-		FVector4(0.0f,0.0f,0.0f,1.0f) // col3
-	);
-	// T: +eye로의 평행이동 (row-vector 규약에서 v * T 는 위치에 +eye)
-	FMatrix T(
-		FVector4(1,0,0,eye.X),
-		FVector4(0,1,0,eye.Y),
-		FVector4(0,0,1,eye.Z),
-		FVector4(0,0,0,1)
-	);
-
-	// view^-1 = T * R
-	FMatrix mat = T * R;
-	mat.Transpose();
-
-	return mat;
-	  
-}
+} 
 
 #pragma region Legacy 
 // x: forward 
