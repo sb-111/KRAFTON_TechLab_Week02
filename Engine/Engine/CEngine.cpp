@@ -586,8 +586,6 @@ int CEngine::RenderPickIDAndRead(int mouseX, int mouseY)
     return picked; // 0 == 히트 없음 
 } 
 
-
-
 void CEngine::Update(float deltaTime)
 {
 	if(gInput.IsMouseDown(MouseButton::Left))
@@ -597,14 +595,13 @@ void CEngine::Update(float deltaTime)
 			PickedActor = SceneManager->GetScene().SceneActors[PickActorID - 1];
 		}
 	}
+
 	static int selectedActorIndex = 0;
 	static bool isPickingDragging = false;
 	static FVector initPos = FVector(0.0f,0.0f,0.0f);
 	static FVector initHit = FVector(0.0f,0.0f,0.0f);
 	static FVector initNear = FVector(0.0f,0.0f,0.0f); 
-	static FVector initFar = FVector(0.0f,0.0f,0.0f);  
-	static FVector prevHit = FVector(0.0f,0.0f,0.0f);
-	//static float initRatio = 0.0f;
+	static FVector initFar = FVector(0.0f,0.0f,0.0f);    
 	static FVector initRatio = FVector(0.0f, 0.0f, 0.0f);
 
 	static FVector dragOffset; // 오브젝트 중심과 클릭 지점의 오프셋
@@ -641,11 +638,8 @@ void CEngine::Update(float deltaTime)
 			if(RayPlaneHit(mouseRay, modelPos, dragPlaneNormal,initHit, t))
 			{
 				initPos = modelPos; // initHit;
-				dragOffset = modelPos - initHit;
-				prevHit = initHit;
-				initRatio = (initHit - initNear) / (initFar - initNear); 
-				UE_LOG("init hIT %.2f, %.2f, %.2f",initHit.X ,initHit.Y,initHit.Z); 
-				 
+				dragOffset = FVector(0.0f, 0.0f, 0.0f);//  modelPos - initHit; 
+				initRatio = (initHit - initNear) / (initFar - initNear);   
 			}
 		}
 	}
@@ -665,22 +659,12 @@ void CEngine::Update(float deltaTime)
 		Ray mouseRay = ScreenToRay(gInput.GetX(),gInput.GetY(),invView,invProj,
 								 ViewportInfo.Width, ViewportInfo.Height, curNear, curFar);
 		
-		FVector curHit;
-		float t;
-		if(RayPlaneHit(mouseRay, initPos, dragPlaneNormal, curHit, t))
-		{ 
-			FVector offset = curHit - prevHit;
-			//FVector newPos = curHit ;//+ offset  + dragOffset; // curNear + (curFar - curNear) * initRatio + dragOffset ;
-			FVector newPos = curNear + (curFar - curNear) * initRatio + dragOffset ;
-			UE_LOG("offset %.2f ",offset.X,offset.Y,offset.Z);
+	 
+ 		FVector newPos = curNear + (curFar - curNear) * initRatio + dragOffset ;
 
-			prevHit = curHit;	
-			rootComponent->SetRelativeLocation(newPos);
-			 
-		}
+		rootComponent->SetRelativeLocation(newPos);  
 	}
-
-
+	 
 	if(gInput.IsMouseUp(MouseButton::Left))
 	{
 		//PickActorID = RenderPickIDAndRead(-1, -1);
