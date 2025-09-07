@@ -4,6 +4,9 @@
 #include "FVector.h" 
 
 #include "Log.h"
+
+inline UINT VKeyToIdx(WPARAM wParam) { return static_cast<UINT>(wParam) & 0xFF; } 
+
 enum class MouseButton
 {
 	Left = 0,
@@ -25,18 +28,17 @@ struct Mouse
 	bool PrevMiddleDown = false;
 };
 
+struct KeyBoard
+{
+	bool Keys[256] = {false};
+	bool PrevKeys[256] = {false};
+	  
+};
+
 class InputManager
 {
 public:
-	 
-
-	static InputManager& Get()
-	{
-		static InputManager  instance;
-		return instance;		
-	}
-
-	inline void ProcessMessage(UINT msg,WPARAM,LPARAM lParam)
+	inline void ProcessMessage(UINT msg,WPARAM wParam,LPARAM lParam)
 	{
 		switch(msg)
 		{
@@ -78,11 +80,31 @@ public:
 		{
 			mouse.MiddelDown = false;
 		}
+		case WM_KEYDOWN:
+		case WM_SYSKEYDOWN:
+		{
+			const UINT vk = VKeyToIdx(wParam); 
+			keyboard.Keys[vk] = true;
+		}
 		break;
 
+		case WM_KEYUP:
+		case WM_SYSKEYUP:
+		{
+			const UINT vk = VKeyToIdx(wParam);
+			keyboard.Keys[vk] = false;
+		}
+		break;
 		}
 	}
-	
+
+	#pragma region Mouse
+	static InputManager& Get()
+	{
+		static InputManager  instance;
+		return instance;		
+	}
+
 	inline int GetX() {	return mouse.CurPos.X; 	}
 	inline int GetY() {	return mouse.CurPos.Y; 	}
 
@@ -142,10 +164,33 @@ public:
 		return false;
 	}
 
+	#pragma endregion
+
+
+	#pragma region
+
+	inline bool IsKeyDown(int vk) const
+	{
+		return keyboard.Keys[VKeyToIdx(vk)] && !keyboard.PrevKeys[VKeyToIdx(vk)];
+	}
+
+	inline bool IsKeyPressed(int vk) const
+	{
+		return keyboard.Keys[VKeyToIdx(vk)] && keyboard.PrevKeys[VKeyToIdx(vk)];
+	}
+
+	inline bool IsKeyUp(int vk) const
+	{
+		return !keyboard.Keys[VKeyToIdx(vk)];
+	}
+
+	#pragma endregion
+	
 	void EndFrame();
 
 public:
 	Mouse mouse;
+	KeyBoard keyboard;
 
 };
 

@@ -603,6 +603,7 @@ void CEngine::Update(float deltaTime)
 	static FVector initNear = FVector(0.0f,0.0f,0.0f); 
 	static FVector initFar = FVector(0.0f,0.0f,0.0f);    
 	static FVector initRatio = FVector(0.0f, 0.0f, 0.0f);
+	static FVector fixPos = FVector(0.0f,0.0f,0.0f);
 
 	static FVector dragOffset; // 오브젝트 중심과 클릭 지점의 오프셋
 	static FVector dragPlaneNormal = FVector(0,0,-1); // 드래그할 평면의 법선벡터
@@ -648,19 +649,64 @@ void CEngine::Update(float deltaTime)
 	if(gInput.IsMouseDrag(MouseButton::Left) && isPickingDragging &&
 		SceneManager && selectedActorIndex < SceneManager->GetScene().SceneActors.size())
 	{
-  
+
 		// 선택된 액터의 현재 Transform을 GUI 변수에 로드
 		auto* rootComponent = SceneManager->GetScene().SceneActors[PickActorID - 1]->GetRootComponent();
-		 
+
 
 		// world 좌표 발생
 		FVector curNear;
 		FVector curFar;
 		Ray mouseRay = ScreenToRay(gInput.GetX(),gInput.GetY(),invView,invProj,
-								 ViewportInfo.Width, ViewportInfo.Height, curNear, curFar);
-		
-	 
- 		FVector newPos = curNear + (curFar - curNear) * initRatio + dragOffset ;
+								 ViewportInfo.Width,ViewportInfo.Height,curNear,curFar);
+
+		FVector moveOffset = (curFar - curNear);
+		FVector newPos = curNear + moveOffset * initRatio ;
+
+		if(gInput.IsKeyDown('X') || gInput.IsKeyDown('Y') || gInput.IsKeyDown('Z'))
+		{
+			fixPos = newPos;
+		} 
+
+		if(gInput.IsKeyPressed('X') || gInput.IsKeyPressed('Y') || gInput.IsKeyPressed('Z'))
+		{
+			char axis = 0;
+			
+			if(gInput.IsKeyPressed('X'))
+			{
+				axis = 'X';
+			}
+			if(gInput.IsKeyPressed('Y'))
+			{
+				axis = 'Y';	
+			}
+			if(gInput.IsKeyPressed('Z'))
+			{
+				axis = 'Z';
+			}
+			switch(axis)
+			{
+			case 'X':
+			{
+				newPos.Y = fixPos.Y;
+				newPos.Z = fixPos.Z;
+			}
+			break;
+
+			case 'Y':
+			{
+				newPos.X = fixPos.X;
+				newPos.Z = fixPos.Z; 
+			}
+			break;
+			case 'Z':
+			{ 
+				newPos.X = fixPos.X;
+				newPos.Y = fixPos.Y;
+			}
+			break;
+			}
+		}
 
 		rootComponent->SetRelativeLocation(newPos);  
 	}

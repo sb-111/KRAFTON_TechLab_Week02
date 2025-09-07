@@ -45,7 +45,6 @@ void USceneComponent::AttachToComponent(USceneComponent* parent)
 		ParentComponent->ChildComponents.push_back(this);
 		UpdateModelMatrix();
 	}
-
 }
 
 void USceneComponent::SetRelativeLocation(FVector relativeLocation)

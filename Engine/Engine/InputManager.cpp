@@ -6,4 +6,9 @@ void InputManager::EndFrame()
     mouse.PrevLeftDown   = mouse.LeftDown;
     mouse.PrevRightDown  = mouse.RightDown;
     mouse.PrevMiddleDown = mouse.MiddelDown;
+
+    for(int i = 0; i < 256; i++)
+    {
+        keyboard.PrevKeys[i] = keyboard.Keys[i];
+    }
 }
