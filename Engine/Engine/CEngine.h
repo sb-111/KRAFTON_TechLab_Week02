@@ -114,7 +114,7 @@ private:
 	ID3D11DepthStencilView* PickingDSV;
 
 	ID3D11Buffer* PickingCBuffer = nullptr;
-	CSceneManager* SceneManager;
+	CSceneManager SceneManager;
 	UINT PickID = 0;
 	UPrimitiveComponent* PickedPrimitive = nullptr;
 	uint32 PickedPrimitiveID = 0;
