@@ -225,7 +225,7 @@ void CEngine::UpdateGUI()
 	}
 	if(ImGui::SliderFloat3("camRot(x,y,z)",&CamRot.X,-360.0f,360.0f))
 	{
-		CameraComponent.SetRotation(CamRot);
+		CameraComponent.SetDirectionByRotation(CamRot.X,CamRot.Y);
 	}
 
 	CamPos = CameraComponent.GetPosition();

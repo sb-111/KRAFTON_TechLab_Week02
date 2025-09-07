@@ -11,6 +11,8 @@ public:
 
 	void UpdateAngleAndDirection(int mouseX,int mouseY,float screenWidth,float screenHeight);
 
+	void SetDirectionByRotation(float pitch, float yaw);
+
 	void UpdatePosition();
 
 	FVector GetUp() const
