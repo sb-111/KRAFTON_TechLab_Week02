@@ -88,64 +88,9 @@ CEngine* CEngine::gpCEngine = nullptr;
 
 InputManager gInput = InputManager::Get();
 
-LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
-{
-	return CEngine::gpCEngine->MsgProc(hWnd, message, wParam, lParam);
-}
-
-LRESULT CEngine::MsgProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
-{
-	if (ImGui_ImplWin32_WndProcHandler(hWnd, message, wParam, lParam))
-	{
-		return true;
-	}
-	 
-	gInput.ProcessMessage(message,wParam,lParam);
-	
-	switch (message)
-	{
-	case WM_DESTROY:
-		// signal the the app should quit
-		PostQuitMessage(0);
-		break;
-	default:
-		return DefWindowProc(hWnd, message, wParam, lParam);
-	}
-
-	return 0;
-}
 
 
-CEngine::CEngine()
-{
-	//PCurrentScene = new CScene();
-	gpCEngine = this;
-	  
-}
-
-CEngine::~CEngine()
-{
-	gpCEngine = nullptr;
-
-	//delete PCurrentScene; 
-	ImGui_ImplDX11_Shutdown();
-	ImGui_ImplWin32_Shutdown();
-	ImGui::DestroyContext();
-
-	Release();
-}
-
-bool CEngine::Init(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
-{
-	if(!InitWindow(hInstance, hPrevInstance, lpCmdLine, nShowCmd))
-		return false;
-	if (!InitD3D())
-		return false;
-	if (!InitImGui())
-		return false; 
-
-	return true;
-}
+#pragma region MainLoop
 void CEngine::Load()
 {
 	D3DUtil::CreateCBuffer(&CommonCBuffer,sizeof(FCommonConstantBuffer));
@@ -166,9 +111,53 @@ void CEngine::Load()
 }
 
 
-FVector modelPos;
-FVector modelRot;
-FVector modelScale = FVector(1,1,1);
+void CEngine::Update(float deltaTime)
+{
+	if(gInput.IsDown(MouseButton::Left))
+	{
+		if(PickID != 0)
+		{
+			PickedPrimitiveID = PickID;
+			PickedPrimitive = SceneManager->GetScene().GetPrimitiveComponent(PickID);
+		}
+	}
+	if(UObject::FindObject(PickedPrimitiveID) == nullptr)
+	{
+		PickedPrimitive = nullptr;
+	}
+}
+
+void CEngine::Render()
+{
+	//회전 순서 : z * y * x
+	FCommonConstantBuffer commonCBufferData;
+	FVector eye = FVector(0,0,-10);
+	FVector at = FVector::FRONT;
+	FVector up = {0.0f,1.0f,0.0f};
+	commonCBufferData.View = FMatrix::MakeLookAt(eye,at,up);
+	commonCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(90.0f,1.0f,0.1f,100.0f);
+	D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
+
+
+	DeviceContext->ClearRenderTargetView(FrameBufferRTV,ClearColor);
+	DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH,1.0f,0);
+
+	DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer);
+	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
+
+	DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
+
+	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
+
+	// IA
+	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	DeviceContext->RSSetViewports(1,&ViewportInfo);
+
+	// for문 돌면서 actor 그리기 
+	UINT offset = 0;
+	SceneManager->GetScene().RenderScene(PSO::SimplePSO);
+}
+
 
 void CEngine::UpdateGUI()
 {
@@ -178,9 +167,11 @@ void CEngine::UpdateGUI()
 	ImGui::SliderFloat3("camPos (x,y,z)",&CamPos.X,-10,10);
 	ImGui::SliderFloat3("camRot(x,y,z)",&CamRot.X,-10,10);
 
-	ImGui::Text("%d",PickID);
+	FString pickIDText = "PickID : "+ to_string(PickID);
+	ImGui::Text(pickIDText.c_str());
 	if(PickedPrimitive != nullptr)
 	{
+		ImGui::Text("Transform Edit");
 		FVector pos = PickedPrimitive->GetRelativeLocation();
 		FVector rot = PickedPrimitive->GetRelativeRotation();
 		FVector scale = PickedPrimitive->GetRelativeScale3D();
@@ -202,6 +193,8 @@ void CEngine::UpdateGUI()
 	//씬 변경
 	//씬 생성
 	//씬 제거
+
+	ImGui::Text("Actor Edit");
 	if(ImGui::Button("Create Actor"))
 	{
 		SceneManager->GetScene().CreateActor();
@@ -214,6 +207,11 @@ void CEngine::UpdateGUI()
 		}
 	}
 
+	static char buf[128] = "";
+	ImGui::Text("Scene Edit");
+	FString sceneNameText = "CurSceneName : " + SceneManager->GetScene().SceneName;
+	ImGui::Text(sceneNameText.c_str());
+	ImGui::InputText("SceneName Input",buf,IM_ARRAYSIZE(buf));
 	if(ImGui::Button("Save Scene"))
 	{
 		SceneManager->SaveScene();
@@ -229,21 +227,6 @@ void CEngine::UpdateGUI()
 	}
 
 }
-
-//void CEngine::Update(float deltaTime)
-//{
-//	//PCurrentScene->Store();
-//	//PCurrentScene->Load();
-//}
-//
-//void CEngine::Render()
-//{
-//	//renderer.DeviceContext->ClearRenderTargetView(renderer.RenderTargetView, ClearColor);
-//	//renderer.DeviceContext->ClearDepthStencilView(renderer.DepthStencilView, D3D11_CLEAR_DEPTH, 1.0f, 0);
-//	//PCurrentScene->Render();
-//	//ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
-//	//renderer.SwapChain->Present(0, 0);
-//}
 
 bool CEngine::Run()
 {
@@ -301,57 +284,8 @@ bool CEngine::Run()
 
 	return true;
 }
- 
-bool CEngine::InitWindow(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
-{ 
-	WCHAR WindowClass[] = L"JungleWindowClass";
-	 
-	WCHAR Title[] = L"Game Tech Lab";
-	 
-	WNDCLASSW wndClass = { 0, WndProc, 0, 0, 0, 0, 0, 0, 0, WindowClass };
-
-	// ������ Ŭ���� ���
-	RegisterClassW(&wndClass);
-
-	DWORD style = WS_OVERLAPPEDWINDOW;   // 보더/타이틀 유지
-	DWORD ex    = 0;
-
-	RECT rc = {0,0,1024,1024};             // 원하는 "클라이언트" 크기
-	AdjustWindowRectEx(&rc,style,FALSE,ex);  // 외곽 크기로 보정
-	int W = rc.right - rc.left;
-	int H = rc.bottom - rc.top;
-
-	HWnd = CreateWindowExW(
-		ex,WindowClass,Title,style | WS_VISIBLE,
-		CW_USEDEFAULT,CW_USEDEFAULT,W,H,
-		nullptr,nullptr,hInstance,nullptr);
-	 
-	return true;
-}
-
-bool CEngine::InitD3D()
-{
-	// DeviceAndSwapChain
-	CreateDeviceAndSwapChain(HWnd);
-	CreateFrameBuffer();
-
-	//Picking Setting
-	CreatePickTargets();
-	CreatePickDepth();
-
-	return true;
-}
-
-bool CEngine::InitImGui()
-{
-	IMGUI_CHECKVERSION();
-	ImGui::CreateContext();
-	ImGuiIO& io = ImGui::GetIO();
-	ImGui_ImplWin32_Init(HWnd);
-	ImGui_ImplDX11_Init(Device, DeviceContext);
-
-	return true;
-}
+#pragma endregion
+#pragma region MousePicking
 
 void CEngine::CreateDeviceAndSwapChain(HWND hWindow)
 {
@@ -523,52 +457,54 @@ int CEngine::RenderPickIDAndRead(int mouseX, int mouseY)
 
     return picked; // 0 == 히트 없음 
 }
-
-void CEngine::Update(float deltaTime)
+#pragma endregion
+#pragma region WindowMessage
+LRESULT CALLBACK WndProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 {
-	if(gInput.IsDown(MouseButton::Left))
-	{
-		if(PickID != 0)
-		{
-			PickedPrimitiveID = PickID;
-			PickedPrimitive = SceneManager->GetScene().GetPrimitiveComponent(PickID);
-		}
-	}
-	if(UObject::FindObject(PickedPrimitiveID) == nullptr)
-	{
-		PickedPrimitive = nullptr;
-	}
+	return CEngine::gpCEngine->MsgProc(hWnd,message,wParam,lParam);
 }
 
-void CEngine::Render()
+LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 {
-	//회전 순서 : z * y * x
-	FCommonConstantBuffer commonCBufferData;
-	FVector eye = FVector(0,0,-10);
-	FVector at = FVector::FRONT;
-	FVector up = {0.0f,1.0f,0.0f};
-	commonCBufferData.View = FMatrix::MakeLookAt(eye, at, up); 
-	commonCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(90.0f,1.0f,0.1f,100.0f); 
-	D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
+	if(ImGui_ImplWin32_WndProcHandler(hWnd,message,wParam,lParam))
+	{
+		return true;
+	}
 
+	gInput.ProcessMessage(message,wParam,lParam);
 
-	DeviceContext->ClearRenderTargetView(FrameBufferRTV,ClearColor);
-	DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH,1.0f,0);
+	switch(message)
+	{
+	case WM_DESTROY:
+	// signal the the app should quit
+	PostQuitMessage(0);
+	break;
+	default:
+	return DefWindowProc(hWnd,message,wParam,lParam);
+	}
 
-	DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer); 
-	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer); 
-	
-	DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
+	return 0;
+}
 
-	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
-	
-	// IA
-	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	DeviceContext->RSSetViewports(1,&ViewportInfo);
+#pragma endregion
+#pragma region Create Release
+CEngine::CEngine()
+{
+	//PCurrentScene = new CScene();
+	gpCEngine = this;
 
-	// for문 돌면서 actor 그리기 
-	UINT offset = 0;
-	SceneManager->GetScene().RenderScene(PSO::SimplePSO); 
+}
+
+CEngine::~CEngine()
+{
+	gpCEngine = nullptr;
+
+	//delete PCurrentScene; 
+	ImGui_ImplDX11_Shutdown();
+	ImGui_ImplWin32_Shutdown();
+	ImGui::DestroyContext();
+
+	Release();
 }
 
 void CEngine::Release()
@@ -625,3 +561,68 @@ void CEngine::Release()
 	*/
 	
 }
+#pragma endregion
+#pragma region Init
+bool CEngine::Init(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,int nShowCmd)
+{
+	if(!InitWindow(hInstance,hPrevInstance,lpCmdLine,nShowCmd))
+		return false;
+	if(!InitD3D())
+		return false;
+	if(!InitImGui())
+		return false;
+
+	return true;
+}
+bool CEngine::InitWindow(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,int nShowCmd)
+{
+	WCHAR WindowClass[] = L"JungleWindowClass";
+
+	WCHAR Title[] = L"Game Tech Lab";
+
+	WNDCLASSW wndClass = {0,WndProc,0,0,0,0,0,0,0,WindowClass};
+
+	// ������ Ŭ���� ���
+	RegisterClassW(&wndClass);
+
+	DWORD style = WS_OVERLAPPEDWINDOW;   // 보더/타이틀 유지
+	DWORD ex    = 0;
+
+	RECT rc = {0,0,1024,1024};             // 원하는 "클라이언트" 크기
+	AdjustWindowRectEx(&rc,style,FALSE,ex);  // 외곽 크기로 보정
+	int W = rc.right - rc.left;
+	int H = rc.bottom - rc.top;
+
+	HWnd = CreateWindowExW(
+		ex,WindowClass,Title,style | WS_VISIBLE,
+		CW_USEDEFAULT,CW_USEDEFAULT,W,H,
+		nullptr,nullptr,hInstance,nullptr);
+
+	return true;
+}
+
+bool CEngine::InitD3D()
+{
+	// DeviceAndSwapChain
+	CreateDeviceAndSwapChain(HWnd);
+	CreateFrameBuffer();
+
+	//Picking Setting
+	CreatePickTargets();
+	CreatePickDepth();
+
+	return true;
+}
+
+bool CEngine::InitImGui()
+{
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO();
+	ImGui_ImplWin32_Init(HWnd);
+	ImGui_ImplDX11_Init(Device,DeviceContext);
+
+	return true;
+}
+
+#pragma endregion
