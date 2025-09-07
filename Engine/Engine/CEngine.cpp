@@ -662,34 +662,18 @@ void CEngine::Render()
 	DeviceContext->ClearRenderTargetView(FrameBufferRTV,ClearColor);
 	DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH,1.0f,0);
 
-	/*FVector eye = FVector(0,0,-10);
-	FVector at = FVector::FRONT;
-	FVector up = {0.0f,1.0f,0.0f};*/
-
 	float mouseX = InputManager::Get().GetX();
 	float mouseY = InputManager::Get().GetY();
-	//UE_LOG("%.2f, %.2f",mouseX,mouseY);
+
 	CameraComponent.UpdateAngleAndDirection(mouseX,mouseY,ViewportInfo.Width,ViewportInfo.Height);
-	/*if(InputManager::Get().IsDown(MouseButton::Right))
-	{
-		CameraComponent.UpdateAngleAndDirection(mouseX,mouseY,ViewportInfo.Width,ViewportInfo.Height);
-	}*/
 	CameraComponent.UpdatePosition();
 
 	FVector eye = CameraComponent.GetPosition();
 	FVector at = CameraComponent.GetFront();
 	FVector up = CameraComponent.GetUp();
 
-	//UE_LOG("eye: (%f, %f, %f)",eye.X,eye.Y,eye.Z);
-	UE_LOG("at: (%f, %f, %f)",at.X,at.Y,at.Z);
 	commonCBufferData.View = FMatrix::MakeLookAt(eye, at, up);
-	//commonCBufferData.View.Transpose();
-
 	commonCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(30.0f,1.0f,0.1f,100.0f);
-	//commonCBufferData.Perspective.Transpose();
-
-	/*commonCBufferData.View = FMatrix::Identity;
-	commonCBufferData.Perspective = FMatrix::Identity;*/
 
 	D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
 	DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer);

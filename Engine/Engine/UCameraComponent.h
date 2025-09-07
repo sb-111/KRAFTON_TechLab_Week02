@@ -49,11 +49,7 @@ public:
 		Roll = rot.Z;
 	}
 private:
-	//bool BMouseUpStart;
 	bool BEnableMouseDownStart;
-
-	//float MouseDownStartNdcX;
-	//float MouseDownStartNdcY;
 
 	float PreMouseNdcX;
 	float PreMouseNdcY;
@@ -61,7 +57,7 @@ private:
 	float MouseNdcX;
 	float MouseNdcY;
 
-	// Camera의 local 회전각도
+	// Camera의 회전각도
 	float Yaw; // y축
 	float Pitch; // x축
 	float Roll; // z축
