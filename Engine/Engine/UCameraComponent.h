@@ -32,6 +32,11 @@ public:
 		return Position;
 	}
 
+	float GetFOV() const
+	{
+		return Fov;
+	}
+
 	FVector GetRotation() const
 	{
 		FVector rotation = {Pitch,Yaw,Roll};
@@ -48,6 +53,12 @@ public:
 		Yaw = rot.Y;
 		Roll = rot.Z;
 	}
+
+	void SetFOV(const float fov)
+	{
+		Fov = fov;
+	}
+
 private:
 	bool BEnableMouseDownStart;
 
@@ -71,4 +82,5 @@ private:
 	FVector Position;
 
 	float MoveSpeed;
+	float Fov;
 };

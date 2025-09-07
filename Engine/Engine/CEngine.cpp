@@ -172,6 +172,7 @@ CEngine::CEngine()
 
 	CameraComponent = UCameraComponent();
 	//ConsoleWindow::GetInstance().AddLog("hi");
+	Fov = CameraComponent.GetFOV();
 }
 
 CEngine::~CEngine()
@@ -219,6 +220,10 @@ void CEngine::UpdateGUI()
 	ImGui::SliderFloat3("modelPos (x,y,z)",&modelPos.X,-4.0f,4.0f,"%.3f");
 	ImGui::SliderFloat3("modelRot(x,y,z)",&modelRot.X,-180.0f,180.0f,"%.3f");
 	ImGui::SliderFloat3("modelScale(x,y,z)",&modelScale.X,-4.0f,4.0f,"%.3f");
+	if(ImGui::SliderFloat("FOV",&Fov,10.0f,50.0f,"%.3f"))
+	{
+		CameraComponent.SetFOV(Fov);
+	}
 	if(ImGui::SliderFloat3("camPos (x,y,z)",&CamPos.X,-20.0f,20.0f))
 	{
 		CameraComponent.SetPosition(CamPos);
@@ -673,7 +678,7 @@ void CEngine::Render()
 	FVector up = CameraComponent.GetUp();
 
 	commonCBufferData.View = FMatrix::MakeLookAt(eye, at, up);
-	commonCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(30.0f,1.0f,0.1f,100.0f);
+	commonCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),1.0f,0.1f,100.0f);
 
 	D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
 	DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer);

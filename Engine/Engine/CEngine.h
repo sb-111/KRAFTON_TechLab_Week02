@@ -210,6 +210,7 @@ public:
 	//test 
 	FVector CamPos;
 	FVector CamRot;
+	float Fov;
 
 	UCameraComponent CameraComponent;
 private:

@@ -16,6 +16,8 @@ UCameraComponent::UCameraComponent()
 
 	Position = {0.0f,0.0f,-10.0f};
 	MoveSpeed = 0.2f;
+
+	Fov = 30.0f;
 }
 
 void UCameraComponent::UpdateAngleAndDirection(int mouseX,int mouseY, float screenWidth, float screenHeight)
