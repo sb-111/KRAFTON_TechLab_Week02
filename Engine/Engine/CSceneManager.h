@@ -31,6 +31,8 @@ public:
 	const static FString SceneManagerInfoPath;
 	const static FString DefaultSceneName;
 
+	static CSceneManager* Ins;
+
 private:
 	FString CurSceneName;
 	TArray<FString> SceneNames;

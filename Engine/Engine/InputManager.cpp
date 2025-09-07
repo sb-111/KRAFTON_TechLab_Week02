@@ -5,7 +5,44 @@ Mouse::Mouse()
 {
 	tempaa++;
 }
+void InputManager::ProcessMessage(UINT msg,WPARAM,LPARAM lParam)
+{
+	switch(msg)
+	{
+	case WM_MOUSEMOVE:
+	{
+		mouse.CurPos.X = GET_X_LPARAM(lParam);
+		mouse.CurPos.Y = GET_Y_LPARAM(lParam);
 
+		//UE_LOG("%.2f %.2f",mouse.CurPos.X,mouse.CurPos.Y);
+	}
+	break;
+
+	case WM_LBUTTONDOWN:
+	{
+		if(CUIManager::Ins->IsMouseInGUI(mouse.CurPos.X,mouse.CurPos.Y) == false)
+		{
+			mouse.LeftDown = true;
+		}
+		break;
+	}
+	case WM_LBUTTONUP:
+	{
+		mouse.LeftDown = false;
+		break;
+	}
+
+	case WM_RBUTTONDOWN:
+	{
+		if(CUIManager::Ins->IsMouseInGUI(mouse.CurPos.X,mouse.CurPos.Y) == false)
+		{
+			mouse.RightDown = true;
+		}
+		break;
+	}
+
+	}
+}
 bool InputManager::IsDown(MouseButton button) const
 {
 	switch(button)

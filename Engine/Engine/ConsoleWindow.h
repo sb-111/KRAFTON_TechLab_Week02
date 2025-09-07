@@ -10,6 +10,8 @@ struct ConsoleWindow
 {
 private:
     bool Initialized = false;
+    ImVec2 ConsolePos = ImVec2(0,0);
+    ImVec2 ConsoleSize = ImVec2(0,0);
 private:
     ConsoleWindow() = default;
 
@@ -22,6 +24,16 @@ private:
 
     ConsoleWindow(const ConsoleWindow&) = delete;
     ConsoleWindow& operator=(const ConsoleWindow&) = delete;
+
+public:
+    const ImVec2 GetConsoleWindowPos() const
+    {
+        return ConsolePos;
+    }
+    const ImVec2 GetConsoleWindowSize() const
+    {
+        return ConsoleSize;
+    }
 
 public:
     char                  InputBuf[256];
@@ -93,7 +105,8 @@ public:
             ImGui::End();
             return;
         }
-
+        ConsolePos = ImGui::GetWindowPos();
+        ConsoleSize = ImGui::GetWindowSize();
         // As a specific feature guaranteed by the library, after calling Begin() the last Item represent the title bar.
         // So e.g. IsItemHovered() will return true when hovering the title bar.
         // Here we create a context menu only available from the title bar.

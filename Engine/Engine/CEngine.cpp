@@ -14,12 +14,6 @@
 #include <d3d11.h>
 #include <d3dcompiler.h>	
 
-//ImGui
-#include "ImGui/imgui.h"
-#include "ImGui/imgui_internal.h"
-#include "ImGui/imgui_impl_dx11.h"
-#include "imGui/imgui_impl_win32.h"
-
 #include "FVertex.h"
 #include "FVector.h"
 
@@ -96,8 +90,8 @@ void CEngine::Load()
 	D3DUtil::CreateCBuffer(&CommonCBuffer,sizeof(FCommonConstantBuffer));
 	D3DUtil::CreateCBuffer(&PickingCBuffer,sizeof(FObjectPicking));
 	PSO::InitPSOResource();
-	SceneManager.Init();
-	SceneManager.LoadScene(SceneManager.GetCurSceneName());
+	CSceneManager::Ins->Init();
+	CSceneManager::Ins->LoadScene(CSceneManager::Ins->GetCurSceneName());
 }
 
 
@@ -108,7 +102,7 @@ void CEngine::Update(float deltaTime)
 		if(PickID != 0)
 		{
 			PickedPrimitiveID = PickID;
-			PickedPrimitive = SceneManager.GetScene().GetPrimitiveComponent(PickID);
+			PickedPrimitive = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID);
 		}
 		else
 		{
@@ -150,112 +144,9 @@ void CEngine::Render()
 
 	// for문 돌면서 actor 그리기 
 	UINT offset = 0;
-	SceneManager.GetScene().RenderScene(PSO::SimplePSO);
+	CSceneManager::Ins->GetScene().RenderScene(PSO::SimplePSO);
 }
 
-
-void CEngine::UpdateGUI()
-{
-	//UE_LOG("%d",PickTest);
-
-	//cam
-	ImGui::Text("Cam Edit");
-	ImGui::SliderFloat3("camPos (x,y,z)",&CamPos.X,-10,10);
-	ImGui::SliderFloat3("camRot(x,y,z)",&CamRot.X,-10,10);
-
-	//Transform
-	ImGui::Dummy(ImVec2(0.0f, 20.0f));
-	ImGui::Text("Transform Edit");
-	FString pickIDText = "PickID : "+ to_string(PickID);
-	ImGui::Text(pickIDText.c_str());
-	if(PickedPrimitive != nullptr)
-	{
-		FVector pos = PickedPrimitive->GetRelativeLocation();
-		FVector rot = PickedPrimitive->GetRelativeRotation();
-		FVector scale = PickedPrimitive->GetRelativeScale3D();
-
-		//transform
-		ImGui::SliderFloat3("modelPos (x,y,z)",&pos.X,-4.0f,4.0f,"%.3f");
-		ImGui::SliderFloat3("modelRot(x,y,z)",&rot.X,-180.0f,180.0f,"%.3f");
-		ImGui::SliderFloat3("modelScale(x,y,z)",&scale.X,-4.0f,4.0f,"%.3f");
-
-		PickedPrimitive->SetRelativeLocation(pos);
-		PickedPrimitive->SetRelativeRotation(rot);
-		PickedPrimitive->SetRelativeScale3D(scale);
-	}
-
-	ImGui::Dummy(ImVec2(0.0f,20.0f));
-	ImGui::Text("Actor Edit");
-	if(ImGui::Button("Create Actor"))
-	{
-		SceneManager.GetScene().CreateActor();
-	}
-	if(PickedPrimitive != nullptr)
-	{
-		if(ImGui::Button("Remove Actor"))
-		{
-			SceneManager.GetScene().DestroySceneComponent(PickedPrimitive);
-		}
-	}
-
-	ImGui::Dummy(ImVec2(0.0f,20.0f));
-	ImGui::Text("Scene Edit");
-	FString sceneNameText = "CurSceneName : " + SceneManager.GetCurSceneName();
-	ImGui::Text(sceneNameText.c_str());
-		
-
-	//씬 매니저에서 씬 목록정보 가져오고
-	//현재 씬 이름 가져오고
-	//씬 추가 시 목록정보에 추가되야하고
-	//씬 제거 시 목록 정보에서 제거되어야하고 현재 씬일경우 현재 씬 클리어 처리
-	//씬이 없어도 돌아가도록 만들 필요가 있네
-	int sceneNameCount = 0;
-	const FString* sceneNames = SceneManager.GetSceneNames(sceneNameCount);
-	static std::string selectedSceneName = SceneManager.GetCurSceneName();
-	if(ImGui::BeginCombo("Scene Inven",selectedSceneName.c_str()))
-	{
-		for(int i=0;i<sceneNameCount;i++)
-		{
-			bool isSelected = selectedSceneName == sceneNames[i].c_str();
-			if(ImGui::Selectable(sceneNames[i].c_str(), isSelected))
-			{
-				selectedSceneName = sceneNames[i].c_str();
-			}
-			if(isSelected)
-			{
-				ImGui::SetItemDefaultFocus();
-			}
-		}
-		ImGui::EndCombo();
-	}
-
-	static char SceneNameBuf[128] = "";
-	ImGui::InputText("Create Scene Name",SceneNameBuf,IM_ARRAYSIZE(SceneNameBuf));
-	if(ImGui::Button("Save Scene"))
-	{
-		SceneManager.SaveScene();
-	}
-	if(ImGui::Button("Load Scene"))
-	{
-		SceneManager.LoadScene(selectedSceneName);
-	}
-	if(ImGui::Button("Create Scene"))
-	{
-		if(SceneNameBuf[0] =='\0')
-		{
-			UE_LOG("Create Scene Name is Empty");
-		}
-		else
-		{
-			SceneManager.CreateScene(SceneNameBuf);
-		}
-	}
-	if(ImGui::Button("Remove Scene"))
-	{
-
-	}
-
-}
 
 bool CEngine::Run()
 {
@@ -289,23 +180,7 @@ bool CEngine::Run()
 
 		//basic movement  
 
-		// ImGui Update
-		ImGui_ImplDX11_NewFrame();
-		ImGui_ImplWin32_NewFrame();
-		ImGui::NewFrame();
-
-		// ImGui UI ��Ʈ�� �߰��� ImGui::NewFrame()�� ImGui::Render() ���̿�
-		ImGui::Begin("Jungle Property Window");
-
-		UpdateGUI(); // �߰������� ����� GUI
-
-        bool bConsoleDraw = true;
-		ConsoleWindow::GetInstance().Draw("Example: Console", &bConsoleDraw);
-
-		ImGui::End(); 
-		ImGui::Render();
-
-		ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+		CUIManager::Ins->DrawGUI();
 
 		SwapChain->Present(1, 0); // ȭ�� ǥ��
 	}
@@ -453,7 +328,7 @@ int CEngine::RenderPickIDAndRead(int mouseX, int mouseY)
 	DeviceContext->OMSetBlendState(nullptr, nullptr, 0xffffffff);
 
 	// Draw All Actors For Picking
-	SceneManager.GetScene().RenderScene(PSO::PickingPSO);
+	CSceneManager::Ins->GetScene().RenderScene(PSO::PickingPSO);
 
 	mouseX = mouseX < 0 ? 0 : mouseX;
 	mouseY = mouseY < 0 ?  0 : mouseY;
@@ -526,7 +401,14 @@ CEngine::CEngine()
 CEngine::~CEngine()
 {
 	gpCEngine = nullptr;
-
+	if(CUIManager::Ins != nullptr)
+	{
+		delete CUIManager::Ins;
+	}
+	if(CSceneManager::Ins != nullptr)
+	{
+		delete CSceneManager::Ins;
+	}
 	//delete PCurrentScene; 
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
@@ -599,6 +481,9 @@ bool CEngine::Init(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 		return false;
 	if(!InitImGui())
 		return false;
+
+	CSceneManager::Ins = new CSceneManager();
+	CUIManager::Ins = new CUIManager();
 
 	return true;
 }

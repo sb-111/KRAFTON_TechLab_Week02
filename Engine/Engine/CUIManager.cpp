@@ -1,0 +1,159 @@
+#include "CUIManager.h"
+#include "Log.h"
+#include "CEngine.h"
+
+CUIManager* CUIManager::Ins = nullptr;
+
+void CUIManager::DrawInspector()
+{
+	
+	ImGui::Begin("Inspector");
+	//UE_LOG("%d",PickTest);
+
+	//cam
+	ImGui::Text("Cam Edit");
+	ImGui::SliderFloat3("camPos (x,y,z)",&CEngine::gpCEngine->CamPos.X,-10,10);
+	ImGui::SliderFloat3("camRot(x,y,z)",&CEngine::gpCEngine->CamRot.X,-10,10);
+
+	//Transform
+	ImGui::Dummy(ImVec2(0.0f,20.0f));
+	ImGui::Text("Transform Edit");
+	FString pickIDText = "PickID : "+ to_string(CEngine::gpCEngine->GetPickID());
+	ImGui::Text(pickIDText.c_str());
+	UPrimitiveComponent* pickedPrimitive = CEngine::gpCEngine->GetPickedPrimitive();
+	if(pickedPrimitive != nullptr)
+	{
+		FVector pos = pickedPrimitive->GetRelativeLocation();
+		FVector rot = pickedPrimitive->GetRelativeRotation();
+		FVector scale = pickedPrimitive->GetRelativeScale3D();
+
+		//transform
+		ImGui::SliderFloat3("modelPos (x,y,z)",&pos.X,-4.0f,4.0f,"%.3f");
+		ImGui::SliderFloat3("modelRot(x,y,z)",&rot.X,-180.0f,180.0f,"%.3f");
+		ImGui::SliderFloat3("modelScale(x,y,z)",&scale.X,-4.0f,4.0f,"%.3f");
+
+		pickedPrimitive->SetRelativeLocation(pos);
+		pickedPrimitive->SetRelativeRotation(rot);
+		pickedPrimitive->SetRelativeScale3D(scale);
+	}
+
+	CScene& curScene = CSceneManager::Ins->GetScene();
+	ImGui::Dummy(ImVec2(0.0f,20.0f));
+	ImGui::Text("Actor Edit");
+	if(ImGui::Button("Create Actor"))
+	{
+		curScene.CreateActor();
+	}
+	if(pickedPrimitive != nullptr)
+	{
+		if(ImGui::Button("Remove Actor"))
+		{
+			curScene.DestroySceneComponent(pickedPrimitive);
+		}
+	}
+
+	ImGui::Dummy(ImVec2(0.0f,20.0f));
+	ImGui::Text("Scene Edit");
+	FString sceneNameText = "CurSceneName : " + CSceneManager::Ins->GetCurSceneName();
+	ImGui::Text(sceneNameText.c_str());
+
+
+	//씬 매니저에서 씬 목록정보 가져오고
+	//현재 씬 이름 가져오고
+	//씬 추가 시 목록정보에 추가되야하고
+	//씬 제거 시 목록 정보에서 제거되어야하고 현재 씬일경우 현재 씬 클리어 처리
+	//씬이 없어도 돌아가도록 만들 필요가 있네
+	int sceneNameCount = 0;
+	const FString* sceneNames = CSceneManager::Ins->GetSceneNames(sceneNameCount);
+	static std::string selectedSceneName = CSceneManager::Ins->GetCurSceneName();
+	if(ImGui::BeginCombo("Scene Inven",selectedSceneName.c_str()))
+	{
+		for(int i=0;i<sceneNameCount;i++)
+		{
+			bool isSelected = selectedSceneName == sceneNames[i].c_str();
+			if(ImGui::Selectable(sceneNames[i].c_str(),isSelected))
+			{
+				selectedSceneName = sceneNames[i].c_str();
+			}
+			if(isSelected)
+			{
+				ImGui::SetItemDefaultFocus();
+			}
+		}
+		ImGui::EndCombo();
+	}
+
+	static char SceneNameBuf[128] = "";
+	ImGui::InputText("Create Scene Name",SceneNameBuf,IM_ARRAYSIZE(SceneNameBuf));
+	if(ImGui::Button("Save Scene"))
+	{
+		CSceneManager::Ins->SaveScene();
+	}
+	if(ImGui::Button("Load Scene"))
+	{
+		CSceneManager::Ins->LoadScene(selectedSceneName);
+	}
+	if(ImGui::Button("Create Scene"))
+	{
+		if(SceneNameBuf[0] =='\0')
+		{
+			UE_LOG("Create Scene Name is Empty");
+		} else
+		{
+			CSceneManager::Ins->CreateScene(SceneNameBuf);
+		}
+	}
+	if(ImGui::Button("Remove Scene"))
+	{
+
+	}
+
+	InspectorPos = ImGui::GetWindowPos();
+	InspectorSize = ImGui::GetWindowSize();
+}
+
+bool CUIManager::IsMouseInGUI(float mouseX, float mouseY)
+{
+	ImVec2 inspectorMax = ImVec2(InspectorPos.x + InspectorSize.x, InspectorPos.y + InspectorSize.y);
+	ImVec2 consoleMax = ImVec2(ConsolePos.x + ConsoleSize.x,ConsolePos.y + ConsoleSize.y);
+
+	ImVec2 mousePos(mouseX,mouseY);
+	if(CheckAABB(mousePos,InspectorPos,inspectorMax))
+	{
+		return true;
+	}
+	if(CheckAABB(mousePos,ConsolePos,consoleMax))
+	{
+		return true;
+	}
+
+	return false;
+}
+
+
+void CUIManager::DrawConsole()
+{
+	bool bConsoleDraw = true;
+	ConsoleWindow::GetInstance().Draw("Example: Console",&bConsoleDraw);
+	ConsolePos = ConsoleWindow::GetInstance().GetConsoleWindowPos();
+	ConsoleSize = ConsoleWindow::GetInstance().GetConsoleWindowSize();
+	
+}
+void CUIManager::DrawGUI()
+{
+	ImGui_ImplDX11_NewFrame();
+	ImGui_ImplWin32_NewFrame();
+	ImGui::NewFrame();
+
+	DrawInspector();
+	DrawConsole();
+
+	ImGui::End();
+	ImGui::Render();
+
+	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+}
+bool CUIManager::CheckAABB(ImVec2& pos,ImVec2& min,ImVec2& max)
+{
+	return !(pos.x < min.x || pos.x > max.x || pos.y < min.y || pos.y > max.y);
+}

@@ -10,6 +10,8 @@
 #include "CSceneManager.h"
 #include "PSOResource.h"
 
+#include "CUIManager.h"
+
 #define PICKING_CBUFFER 2
 
 class CEngine
@@ -24,22 +26,27 @@ public:
 	LRESULT MsgProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
 
 
-	ID3D11Device* GetDevice()
+	ID3D11Device* GetDevice() const
 	{
 		return Device;
 	}
-	ID3D11DeviceContext* GetDeviceContext()
+	ID3D11DeviceContext* GetDeviceContext() const
 	{
 		return DeviceContext;
 	}
-	ID3D11Buffer* GetPickingCBuffer()
+	ID3D11Buffer* GetPickingCBuffer() const
 	{
 		return PickingCBuffer;
 	}
-	UINT GetPickID()
+	UINT GetPickID() const
 	{
 		return PickID;
 	}
+	UPrimitiveComponent* GetPickedPrimitive() const
+	{
+		return PickedPrimitive;
+	}
+
 	//void AddLog(const char* fmt, ...)
 
 private:
@@ -49,7 +56,6 @@ private:
 	bool InitImGui();
 	 
 	void Load();
-	void UpdateGUI();
 	void Update(float deltaTime);
 	void Render();
 	void Release();
@@ -61,20 +67,7 @@ private:
 	void CreatePickTargets();
 	//void CreateDepthBuffer();
 	void CreatePickDepth();
-	int RenderPickIDAndRead(int mouseX, int mouseY);
-	 
-	void CreateVertexBuffer(FVertex* vertices, ID3D11Buffer** buffer, UINT byteWidth)
-	{
-		// 2. Create a vertex buffer
-		D3D11_BUFFER_DESC vertexbufferdesc = {};
-		vertexbufferdesc.ByteWidth = byteWidth;
-		vertexbufferdesc.Usage = D3D11_USAGE_IMMUTABLE; // will never be updated 
-		vertexbufferdesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-
-		D3D11_SUBRESOURCE_DATA vertexbufferSRD = { vertices };
-
-		Device->CreateBuffer(&vertexbufferdesc, &vertexbufferSRD, buffer); 
-	}  
+	int RenderPickIDAndRead(int mouseX, int mouseY); 
 
 private:
 	//bool m_bIsRunning;
@@ -114,7 +107,6 @@ private:
 	ID3D11DepthStencilView* PickingDSV;
 
 	ID3D11Buffer* PickingCBuffer = nullptr;
-	CSceneManager SceneManager;
 	UINT PickID = 0;
 	UPrimitiveComponent* PickedPrimitive = nullptr;
 	uint32 PickedPrimitiveID = 0;

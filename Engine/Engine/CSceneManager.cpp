@@ -41,6 +41,7 @@ const string CSceneManager::SceneFolderPath = ".\\";
 const string CSceneManager::SceneManagerInfoPath = ".\\SceneManagerInfo.txt";
 const string CSceneManager::DefaultSceneName = "DefaultScene";
 
+CSceneManager* CSceneManager::Ins = nullptr;
 
 void CSceneManager::Init()
 {
