@@ -142,7 +142,6 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="PipelineStateObject.cpp" />
     <ClCompile Include="PSOResource.cpp" />
-    <ClCompile Include="UActorComponent.h" />
     <ClCompile Include="UCubeComponent.cpp" />
     <ClCompile Include="UGeometry.cpp" />
     <ClCompile Include="UObject.cpp" />
@@ -174,6 +173,7 @@
     <ClInclude Include="Resources.h" />
     <ClInclude Include="Sphere.h" />
     <ClInclude Include="Typedef.h" />
+    <ClInclude Include="UActorComponent.h" />
     <ClInclude Include="UCubeComponent.h" />
     <ClInclude Include="UGeometry.h" />
     <ClInclude Include="UObject.h" />

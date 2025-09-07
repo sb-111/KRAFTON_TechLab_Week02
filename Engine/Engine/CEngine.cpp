@@ -491,7 +491,7 @@ int CEngine::RenderPickIDAndRead(int mouseX, int mouseY)
 	DeviceContext->OMSetBlendState(nullptr, nullptr, 0xffffffff);
 
 	// Draw All Actors For Picking
-	SceneManager->GetScene().RenderPickingScene();
+	SceneManager->GetScene().RenderScene(PSO::PickingPSO);
 
 	mouseX = mouseX < 0 ? 0 : mouseX;
 	mouseY = mouseY < 0 ?  0 : mouseY;
@@ -568,7 +568,7 @@ void CEngine::Render()
 
 	// for문 돌면서 actor 그리기 
 	UINT offset = 0;
-	SceneManager->GetScene().RenderScene(); 
+	SceneManager->GetScene().RenderScene(PSO::SimplePSO); 
 }
 
 void CEngine::Release()

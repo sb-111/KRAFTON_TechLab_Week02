@@ -235,14 +235,15 @@ bool CSceneManager::SaveScene()
 	cameraJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneRotationNameKey] = json::Array(camRot.X,camRot.Y,camRot.Z);
 	cameraJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneScaleNameKey] = json::Array(1.0f,1.0f,1.0f);
 	sceneJson.append(cameraJson);
-	int actorCount = Scene.SceneActors.size();
+	int actorCount=0;
+	const AActor*const* actorArray = Scene.GetActorsArray(actorCount);
 	
 	for(int i=0;i<actorCount;i++)
 	{
 		JSON actorJson;
-		FVector pos = Scene.SceneActors[i]->GetRootComponent()->GetRelativeLocation();
-		FVector rot = Scene.SceneActors[i]->GetRootComponent()->GetRelativeRotation();
-		FVector scale = Scene.SceneActors[i]->GetRootComponent()->GetRelativeScale3D();
+		FVector pos = actorArray[i]->GetRootComponent()->GetRelativeLocation();
+		FVector rot =  actorArray[i]->GetRootComponent()->GetRelativeRotation();
+		FVector scale = actorArray[i]->GetRootComponent()->GetRelativeScale3D();
 		actorJson = CSceneManager::USceneComponentNameKey;
 		actorJson[CSceneManager::USceneComponentNameKey][EComponentTypeNameKey] = (int)EComponentType::USceneComponent;
 		actorJson[CSceneManager::USceneComponentNameKey][CSceneManager::UScenePositionNameKey] = json::Array(pos.X,pos.Y,pos.Z);

@@ -22,8 +22,15 @@
   }, {
     "USceneComponent" : {
       "EComponentType" : 0,
-      "RelativeLocation" : [0.000000, 1.447000, 0.000000],
-      "RelativeRotation" : [-122.553001, 0.000000, 0.000000],
+      "RelativeLocation" : [0.000000, 2.723000, 1.167000],
+      "RelativeRotation" : [0.000000, 0.000000, 0.000000],
+      "RelativeScale3D" : [1.000000, 1.000000, 1.000000]
+    }
+  }, {
+    "USceneComponent" : {
+      "EComponentType" : 0,
+      "RelativeLocation" : [-2.298000, 0.000000, 0.000000],
+      "RelativeRotation" : [-80.426003, 0.000000, 0.000000],
       "RelativeScale3D" : [1.000000, 1.000000, 1.000000]
     }
   }]

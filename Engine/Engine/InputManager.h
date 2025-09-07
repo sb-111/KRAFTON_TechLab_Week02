@@ -41,23 +41,19 @@ public:
 			mouse.CurPos.X = GET_X_LPARAM(lParam);
 			mouse.CurPos.Y = GET_Y_LPARAM(lParam);
 
-			UE_LOG("%.2f %.2f",mouse.CurPos.X,mouse.CurPos.Y);
+			//UE_LOG("%.2f %.2f",mouse.CurPos.X,mouse.CurPos.Y);
 		}
 		break;
 
 		case WM_LBUTTONDOWN:
 		{
 			mouse.LeftDown = true;
-			UE_LOG("C");
-
 			break;
 		}
 		case WM_LBUTTONUP:
 		{
 			mouse.LeftDown = false;
-			UE_LOG("D");
 			break;
-
 		}
 
 		case WM_RBUTTONDOWN:

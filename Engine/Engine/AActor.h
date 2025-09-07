@@ -7,6 +7,14 @@ class AActor : public UObject {
 public:
 
 	AActor(){};
+	virtual ~AActor()
+	{
+		int i = GetUUID();
+		for(UActorComponent* component : OwnedComponents)
+		{
+			delete component;
+		}
+	}
 	// ======= 소유할 컴포넌트 추가 및 삭제 ========
 	// 내부적으로 컴포넌트 간 계층 구조는 알아서 등록
 	void SetRootComponent(USceneComponent* rootComponent);

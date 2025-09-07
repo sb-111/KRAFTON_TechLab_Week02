@@ -33,6 +33,6 @@ protected:
 		Tick(deltaTime);
 	}
 private:
-	AActor* OwnerActor; // 컴포넌트에서 AActor에 접근 가능하도록
+	AActor* OwnerActor = nullptr; // 컴포넌트에서 AActor에 접근 가능하도록
 	bool bIsActive;
 };
