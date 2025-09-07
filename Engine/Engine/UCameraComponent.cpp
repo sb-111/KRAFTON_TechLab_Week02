@@ -77,7 +77,7 @@ void UCameraComponent::UpdateAngleAndDirection(int mouseX,int mouseY, float scre
 	Pitch = MouseNdcY * 90.0f;*/
 	UE_LOG("yaw: %.2f, pitch: %.2f",Yaw,Pitch);
 
-	SetDirectionByRotation(Pitch,Yaw);
+	SetDirectionByRotation(Pitch,Yaw, 0.0f);
 
 	PreMouseNdcX = MouseNdcX;
 	PreMouseNdcY = MouseNdcY;
@@ -87,7 +87,7 @@ void UCameraComponent::UpdateAngleAndDirection(int mouseX,int mouseY, float scre
 	//todo: 아직 할거 남음
 }
 
-void UCameraComponent::SetDirectionByRotation(float pitch,float yaw)
+void UCameraComponent::SetDirectionByRotation(float pitch,float yaw, float roll)
 {
 	FMatrix rotationYM = FMatrix::MakeRotationYMatrix(yaw);
 	//rotationYMTranspose.Transpose();
@@ -97,14 +97,26 @@ void UCameraComponent::SetDirectionByRotation(float pitch,float yaw)
 
 	/*const FVector4 front4OnlyYawRoation = FVector4::FRONT * rotationYMTranspose;
 	const FVector4 Front4 = front4OnlyYawRoation * rotationXMTranspose;*/
+	
+	FMatrix rotationZM = FMatrix::MakeRotationZMatrix(roll);
 
 	// 아래 코드 쓰면, 잘 작동. 위 코드 쓰면 -z방향 바라봤을 때, 위아래 회전이 반대가 됨. 아니 근데 위는 안되고, 아래는 잘되는 이유가 뭐야 도대체?
-	const FVector4 front4OnlyPitchRoation = FVector4::FRONT * rotationXM;
-	const FVector4 Front4 = front4OnlyPitchRoation * rotationYM;
+	const FVector4 front4Pitch = FVector4::FRONT * rotationXM;
+	const FVector4 Front4PitchYaw = front4Pitch * rotationYM;
+	const FVector4 front4PitchYawRoll = Front4PitchYaw * rotationZM;
 	//const FVector4 Front4 = front4OnlyPitchRoation;
-	Front = Front4.ToFVector();
 
+	FVector4 up4 = FVector4::UP * rotationXM;
+	up4 = up4 * rotationYM;
+	up4 = up4 * rotationZM;
+	Up = up4.ToFVector();
+
+	Front = front4PitchYawRoll.ToFVector();
 	Right = Up.Cross(Front);
+
+	Pitch = pitch;
+	Yaw = yaw;
+	Roll = roll;
 }
 
 void UCameraComponent::UpdatePosition()

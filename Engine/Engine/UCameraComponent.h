@@ -11,7 +11,7 @@ public:
 
 	void UpdateAngleAndDirection(int mouseX,int mouseY,float screenWidth,float screenHeight);
 
-	void SetDirectionByRotation(float pitch, float yaw);
+	void SetDirectionByRotation(float pitch, float yaw, float roll);
 
 	void UpdatePosition();
 
@@ -34,7 +34,7 @@ public:
 
 	FVector GetRotation() const
 	{
-		FVector rotation = {Yaw,Pitch,0.0f};
+		FVector rotation = {Pitch,Yaw,Roll};
 		return rotation;
 	}
 
@@ -44,8 +44,9 @@ public:
 	}
 	void SetRotation(const FVector& rot)
 	{
-		Yaw = rot.X;
-		Pitch = rot.Y;
+		Pitch = rot.X;
+		Yaw = rot.Y;
+		Roll = rot.Z;
 	}
 private:
 	//bool BMouseUpStart;
@@ -63,6 +64,7 @@ private:
 	// Camera의 local 회전각도
 	float Yaw; // y축
 	float Pitch; // x축
+	float Roll; // z축
 
 	// 카메라가 바라보는 방향 기준에서 각 방향
 	FVector Up;
