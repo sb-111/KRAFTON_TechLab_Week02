@@ -41,84 +41,11 @@ const string CSceneManager::SceneFolderPath = ".\\";
 const string CSceneManager::SceneManagerInfoPath = ".\\SceneManagerInfo.txt";
 const string CSceneManager::DefaultSceneName = "DefaultScene";
 
-CSceneManager::CSceneManager()
+
+void CSceneManager::Init()
 {
-	//씬매니저 정보 적힌 파일 찾기
-	ifstream sceneMangerInfoReadStream(SceneManagerInfoPath);
-	if (sceneMangerInfoReadStream.good() == false)
-	{
-		//씬매니저 정보 적힌 파일 생성
-		ofstream createFileStream(SceneManagerInfoPath);
-		JSON sceneManagerInfoJson;
-
-		//씬매니저 정보 초기 데이터 세팅
-		sceneManagerInfoJson[CurSceneNameKey] = DefaultSceneName;
-		sceneManagerInfoJson[SceneNamesKey] = Array(DefaultSceneName);
-		createFileStream << sceneManagerInfoJson;
-		createFileStream.close();
-	}
-
-	sceneMangerInfoReadStream = ifstream(SceneManagerInfoPath);
-	if (sceneMangerInfoReadStream.is_open())
-	{
-		stringstream ss;
-		ss << sceneMangerInfoReadStream.rdbuf();
-		JSON sceneManagerInfoJson = JSON::Load(ss.str());
-		string temp = sceneManagerInfoJson[CurSceneNameKey].ToString();
-		for (auto& j : sceneManagerInfoJson[SceneNamesKey].ArrayRange())
-		{
-			SceneNames.push_back(j.ToString());
-		}
-		sceneMangerInfoReadStream.close();
-
-		//씬 이름이 없을경우
-		if (SceneNames.size() == 0)
-		{
-			//default 씬 이름 추가
-			ofstream sceneMangerInfoWriteStream(SceneManagerInfoPath);
-			if (sceneMangerInfoWriteStream.is_open())
-			{
-				JSON sceneManagerInfoJson;
-				sceneManagerInfoJson[CurSceneNameKey] = DefaultSceneName;
-				sceneManagerInfoJson[SceneNamesKey] = Array(DefaultSceneName);
-				sceneMangerInfoWriteStream << sceneManagerInfoJson;
-				sceneMangerInfoWriteStream.close();
-			}
-
-			//SceneNames파일에 DefaultScene추가
-			SceneNames.push_back(DefaultSceneName);
-		}
-	}
-	else
-	{
-		cout << "SceneNamesPath text file open error " << endl;
-		return;
-	}
-	
-
-	int sceneNameCount = SceneNames.size();
-	if (sceneNameCount <= 0)
-	{
-		cout << "SceneNameCount is zero" << endl;
-		return;
-	}
-
-	for (int i = 0; i < sceneNameCount; i++)
-	{
-		if (CheckExistSceneFileName(SceneNames[i]))
-		{
-			LoadScene(SceneNames[i]);
-		}
-		else
-		{
-			//씬 생성
-			CreateScene(SceneNames[i]);
-		}
-	}
-	
-	
+	LoadSceneManagerInfo();
 }
-
 
 
 
@@ -127,7 +54,7 @@ bool CSceneManager::CreateScene(const string& sceneName)
 	string sceneFilePath = GetSceneFilePath(sceneName);
 	if(CheckExistSceneFilePath(sceneFilePath) == true)
 	{
-		cout << "씬 파일 존재. FilePath : " << sceneFilePath << endl;
+		UE_LOG(("File already exists. FilePath : " + sceneFilePath).c_str());
 		return false;
 	}
 
@@ -152,7 +79,9 @@ bool CSceneManager::CreateScene(const string& sceneName)
 	ofstream createSceneFileSteam(sceneFilePath);
 	createSceneFileSteam << sceneJson;
 	createSceneFileSteam.close();
-
+	SceneNames.push_back(sceneName);
+	SaveSceneManagerInfo();
+	UE_LOG(("Create Scene Success. FilePath : " + sceneFilePath).c_str());
 	return true;
 }
 
@@ -161,7 +90,7 @@ bool CSceneManager::LoadScene(const string& sceneName)
 	string sceneFilePath = GetSceneFilePath(sceneName);
 	if(CheckExistSceneFilePath(sceneFilePath) == false)
 	{
-		cout << "씬 파일 없음. FilePath : " << sceneFilePath << endl;
+		UE_LOG(("Scene File None. FilePath : " + sceneFilePath).c_str());
 		return false;
 	}
 	ifstream sceneReadStream(sceneFilePath);
@@ -172,7 +101,7 @@ bool CSceneManager::LoadScene(const string& sceneName)
 		JSON sceneInfoJson = JSON::Load(ss.str());
 
 		Scene.ClearScene();
-		Scene.SceneName = sceneName;
+		CurSceneName = sceneName;
 		for(auto& j : sceneInfoJson.ArrayRange())
 		{
 			int componentType = j[USceneComponentNameKey][EComponentTypeNameKey].ToInt();
@@ -213,11 +142,13 @@ bool CSceneManager::LoadScene(const string& sceneName)
 			}
 		}
 
-		//코드 추가 필요
+		UE_LOG(("Scene Open Success. SceneName : " + sceneName).c_str());
+
 		return true;
 	}
 	else
 	{
+		UE_LOG(("Scene Open Failed. FilePath : " + sceneFilePath).c_str());
 		return false;
 	}
 }
@@ -253,13 +184,80 @@ bool CSceneManager::SaveScene()
 	}
 
 	
-	ofstream createSceneFileSteam(GetSceneFilePath(Scene.SceneName));
+	ofstream createSceneFileSteam(GetSceneFilePath(CurSceneName));
 	createSceneFileSteam << sceneJson;
 	createSceneFileSteam.close();
 	
 	return true;
 }
 
+
+void CSceneManager::LoadSceneManagerInfo()
+{
+	//씬매니저 정보 적힌 파일 찾기
+	ifstream sceneMangerInfoReadStream(SceneManagerInfoPath);
+	
+	//파일 없을경우
+	if(sceneMangerInfoReadStream.is_open() == false)
+	{
+		//씬매니저 정보 적힌 파일 생성
+		ofstream createFileStream(SceneManagerInfoPath);
+		JSON sceneManagerInfoJson;
+
+		//씬매니저 정보 초기 데이터 세팅
+		sceneManagerInfoJson[CurSceneNameKey] = DefaultSceneName;
+		createFileStream.close();
+		CurSceneName = DefaultSceneName;
+		CreateScene(DefaultSceneName);
+	}
+	else
+	{
+		//씬 매니저 정보 읽기
+		stringstream ss;
+		ss << sceneMangerInfoReadStream.rdbuf();
+		JSON sceneManagerInfoJson = JSON::Load(ss.str());
+		CurSceneName = sceneManagerInfoJson[CurSceneNameKey].ToString();
+		for(auto& j : sceneManagerInfoJson[SceneNamesKey].ArrayRange())
+		{
+			SceneNames.push_back(j.ToString());
+		}
+		sceneMangerInfoReadStream.close();
+
+
+		int sceneNameCount = SceneNames.size();
+		if(sceneNameCount <= 0)
+		{
+			cout << "SceneNameCount is zero" << endl;
+			return;
+		}
+
+	}
+}
+
+void CSceneManager::SaveSceneManagerInfo()
+{
+	//씬매니저 정보 적힌 파일 찾기
+	ofstream sceneMangerInfoWriteStream(SceneManagerInfoPath);
+
+	//파일 없을경우
+	if(sceneMangerInfoWriteStream.good() == false)
+	{
+		UE_LOG(("SceneManagerInfo File Open Error : "+SceneManagerInfoPath).c_str());
+		return;
+	}
+
+	JSON sceneManagerInfoJson;
+	sceneManagerInfoJson[CurSceneNameKey] = CurSceneName;
+	JSON sceneNamesJson;
+	for(FString& sceneName : SceneNames)
+	{
+		sceneManagerInfoJson[SceneNamesKey].append(sceneName);
+	}
+	sceneMangerInfoWriteStream << sceneManagerInfoJson;
+	sceneMangerInfoWriteStream.close();
+	UE_LOG("SceneManagerInfo File Save");
+
+}
 bool CSceneManager::CheckExistSceneFileName(const string& sceneName)
 {
 	ifstream sceneNamesReadStream(GetSceneFilePath(sceneName));

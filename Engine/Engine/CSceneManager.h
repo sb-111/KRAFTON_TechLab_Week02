@@ -8,23 +8,9 @@
 
 #include "CScene.h"
 #include "FVector.h"
+#include "Log.h"
 
 using namespace std;
-
-//class TestComponent
-//{
-//public:
-//	float b;
-//	int* array;
-//};
-//class TestActor
-//{
-//
-//public:
-//	int a;
-//	TestComponent* comp;
-//
-//};
 
 enum class EComponentType
 {
@@ -45,18 +31,23 @@ public:
 	const static FString SceneManagerInfoPath;
 	const static FString DefaultSceneName;
 
-	static CSceneManager* Ins;
-
 private:
+	FString CurSceneName;
 	TArray<FString> SceneNames;
 	CScene Scene;
 
 public:
-	CSceneManager();
-	//~CSceneManager();
 
-	//씬을 불러오려면 어떤 씬이 있는지 먼저 알아야 한다.
-	//불러올 씬이 없을경우 첫 씬을 생성하도록 한다.
+	void Init();
+	const FString& GetCurSceneName() const
+	{
+		return CurSceneName;
+	}
+	const FString* GetSceneNames(int& size) const
+	{
+		size = SceneNames.size();
+		return SceneNames.data();
+	}
 	bool CreateScene(const string& sceneName);
 	bool LoadScene(const string& sceneName);
 	bool SaveScene();
@@ -67,6 +58,8 @@ public:
 	}
 
 private:
+	void LoadSceneManagerInfo();
+	void SaveSceneManagerInfo();
 	bool CheckExistSceneFileName(const FString& sceneName);
 	bool CheckExistSceneFilePath(const FString& sceneFilePath);
 

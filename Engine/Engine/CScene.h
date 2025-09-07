@@ -11,7 +11,6 @@
 class CScene
 {
 public:
-	FString SceneName;
 private:
 	TArray<AActor*> SceneActors;
 public:

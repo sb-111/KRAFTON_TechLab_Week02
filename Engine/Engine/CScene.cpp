@@ -5,7 +5,14 @@
 #include "UCubeComponent.h"
 void CScene::ClearScene()
 {
-
+	for(AActor* actor : SceneActors)
+	{
+		if(actor != nullptr)
+		{
+			delete actor;
+		}
+	}
+	SceneActors.clear();
 }
 AActor* CScene::CreateActor()
 {
