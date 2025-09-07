@@ -12,19 +12,23 @@ enum class MouseButton
 };
 
 struct Mouse
-{
-	Mouse();
+{ 
 	FVector CurPos;
 	FVector PrevPos;
 
 	bool LeftDown = false;
 	bool RightDown = false;
 	bool MiddelDown = false;
+
+	bool PrevLeftDown = false;
+	bool PrevRightDown = false;
+	bool PrevMiddleDown = false;
 };
 
 class InputManager
 {
 public:
+	 
 
 	static InputManager& Get()
 	{
@@ -41,37 +45,104 @@ public:
 			mouse.CurPos.X = GET_X_LPARAM(lParam);
 			mouse.CurPos.Y = GET_Y_LPARAM(lParam);
 
-			UE_LOG("%.2f %.2f",mouse.CurPos.X,mouse.CurPos.Y);
+			//UE_LOG("%.2f %.2f",mouse.CurPos.X,mouse.CurPos.Y);
 		}
 		break;
 
 		case WM_LBUTTONDOWN:
 		{
 			mouse.LeftDown = true;
-			UE_LOG("C");
-
-			break;
 		}
-		case WM_LBUTTONUP:
-		{
-			mouse.LeftDown = false;
-			UE_LOG("D");
-			break;
-
-		}
+		break;
 
 		case WM_RBUTTONDOWN:
 		{
-			mouse.RightDown = true;  
-			break;
+			mouse.RightDown = true;
 		}
+		break;
+		case WM_MBUTTONDOWN:
+		{
+			mouse.MiddelDown = true;
+		}
+		break;
+		case WM_LBUTTONUP:
+		{
+			mouse.LeftDown = false;
+		}
+		break;
+		case WM_RBUTTONUP:
+		{
+			mouse.RightDown = false;
+		}
+		case WM_MBUTTONUP:
+		{
+			mouse.MiddelDown = false;
+		}
+		break;
 
 		}
 	}
+	
 	inline int GetX() {	return mouse.CurPos.X; 	}
 	inline int GetY() {	return mouse.CurPos.Y; 	}
 
-	bool IsDown(MouseButton button) const;
+	inline bool IsMouseDown(MouseButton button) const
+	{
+		switch(button)
+		{
+		case MouseButton::Right:
+		{
+			return mouse.RightDown && !mouse.PrevRightDown;
+		}
+		break;
+		
+		case MouseButton::Left:
+		{
+			return mouse.LeftDown && !mouse.PrevLeftDown;
+		}
+		break;
+
+		}
+	}
+
+	// 마우스 버튼 상태 (계속 눌려있는 상태)
+	inline bool IsMouseDrag(MouseButton button) const
+	{
+		switch(button)
+		{
+		
+		case MouseButton::Left:
+		return mouse.LeftDown && mouse.PrevLeftDown;
+
+		case MouseButton::Right:
+		return mouse.RightDown && mouse.PrevRightDown;
+		
+		case MouseButton::Middle:
+		return mouse.MiddelDown && mouse.PrevMiddleDown;
+		
+		}
+		
+		return false;
+	}
+	 
+	// 마우스 버튼이 방금 떼어졌는지 (한 프레임만)
+	inline bool IsMouseUp(MouseButton button) const
+	{
+		switch(button)
+		{
+		case MouseButton::Left: 
+		return !mouse.LeftDown && mouse.PrevLeftDown;
+
+		case MouseButton::Right:
+		return !mouse.RightDown && mouse.PrevRightDown;
+
+		case MouseButton::Middle:
+		return !mouse.MiddelDown && mouse.PrevMiddleDown;
+		}
+		return false;
+	}
+
+	void EndFrame();
 
 public:
 	Mouse mouse;

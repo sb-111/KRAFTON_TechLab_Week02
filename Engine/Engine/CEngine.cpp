@@ -25,8 +25,7 @@
 
 //input
 #include "InputManager.h"
-
-
+ 
 //�׽�Ʈ��
 FVertex triangle_vertices[] =
 {
@@ -84,8 +83,8 @@ struct Ray
 };
 
 Ray ScreenToRay(int mouseX,int mouseY,
-				const FMatrix& InvView,const FMatrix& invProj,
-				float viewportW,float viewportH)
+				const FMatrix& invView,const FMatrix& invProj,
+				float viewportW,float viewportH, FVector& outNear, FVector& outFar)
 {
 	auto ndc = [&](float x,float y,float z)
 	{
@@ -97,16 +96,20 @@ Ray ScreenToRay(int mouseX,int mouseY,
 
 	FVector4 pNear = ndc((float)mouseX, (float)mouseY, 0.0f);
 	FVector4 pFar = ndc((float)mouseX,(float)mouseY,1.0f);
-
+	    
 	auto Unproject = [&](FVector4 p)
 	{
-		FVector4 v = p *invProj;	v /= v.W;
-		FVector4 w = v * InvView;	w /= w.W;
+		FVector4 v = p *invProj;  
+		FVector4 w = v * invView;
+		w /= w.W;
 		return FVector(w.X,w.Y,w.Z);
 	};
 
 	FVector nearWS = Unproject(pNear);
 	FVector farWS = Unproject(pFar);
+
+	outNear = nearWS;
+	outFar = farWS;
 
 	Ray r;
 	r.Origin = nearWS;
@@ -116,19 +119,42 @@ Ray ScreenToRay(int mouseX,int mouseY,
 	return r; 
 }
 
-bool RayPlaneHit(const Ray& r,const FVector& p0,const FVector& N,FVector& outHit)
+bool RayPlaneHit(const Ray& r,const FVector& p0, FVector& N,FVector& outHit, float& outT)
 {
 	// normal dot ( p - p )  
+	N.Normalize();
+
 	float denom = N.Dot(r.Dir);
 	
 	if(abs(denom) < 1e-10) return false;
 	
-	float t = (p0 - r.Origin).Dot(N) / denom;
-	if(t < 0.0f) return false;
+	float dew =(p0 - r.Origin).Dot(N);
 
+	float t = dew / denom;
+	if(t < 0.0f) return false;
+	
 	outHit = r.Origin + r.Dir * t;
+	outT = t;
+
 	return true;
 }
+
+//bool RayPlaneHit(const Ray& r, const FVector& p0, FVector& N, FVector& outHit, float& outT)
+//{
+//    N.Normalize();
+//    float denom = N.Dot(r.Dir);
+//    
+//    if(abs(denom) < 1e-10) return false;
+//    
+//    float planeD = N.Dot(p0);        // 평면까지의 거리
+//    float t = (planeD - N.Dot(r.Origin)) / denom;
+//    if(t < 0.0f) return false;
+//    
+//    outHit = r.Origin + r.Dir * t;
+//    outT = t;
+//    return true;
+//}
+
 ////////////////////////////////////////////////
  
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam); 
@@ -197,18 +223,7 @@ bool CEngine::Init(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 void CEngine::Load()
 {
 	D3DUtil::CreateCBuffer(&CommonCBuffer,sizeof(FCommonConstantBuffer));
-	D3DUtil::CreateCBuffer(&PickingCBuffer,sizeof(FObjectPicking));
-	//Picking
-	//D3DUtil::CreateCBuffer()
-	/* 
-		
-		D3D11_BUFFER_DESC pickingBufferDesc{};
-		pickingBufferDesc.ByteWidth = 16;
-		pickingBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
-		pickingBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-		pickingBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-		Device->CreateBuffer(&pickingBufferDesc, nullptr, &PickID_CB);
-	*/
+	D3DUtil::CreateCBuffer(&PickingCBuffer,sizeof(FObjectPicking)); 
 	SceneManager = new CSceneManager();
 	PSO::InitPSOResource();
 }
@@ -274,22 +289,7 @@ void CEngine::UpdateGUI()
 	}
 
 }
-
-//void CEngine::Update(float deltaTime)
-//{
-//	//PCurrentScene->Store();
-//	//PCurrentScene->Load();
-//}
-//
-//void CEngine::Render()
-//{
-//	//renderer.DeviceContext->ClearRenderTargetView(renderer.RenderTargetView, ClearColor);
-//	//renderer.DeviceContext->ClearDepthStencilView(renderer.DepthStencilView, D3D11_CLEAR_DEPTH, 1.0f, 0);
-//	//PCurrentScene->Render();
-//	//ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
-//	//renderer.SwapChain->Present(0, 0);
-//}
-
+ 
 bool CEngine::Run()
 {
 	//UE_LOG("hi");
@@ -316,9 +316,14 @@ bool CEngine::Run()
 		} 
 		Update(ImGui::GetIO().DeltaTime); // Update
 
-		PickActorID = RenderPickIDAndRead(gInput.GetX(),gInput.GetY());
+		//PickActorID = RenderPickIDAndRead(gInput.GetX(),gInput.GetY());
 
 		Render(); // Render
+
+		Ray r ;
+		r.Origin = FVector(0.0f,0.0f,0.0f);
+		r.Dir = FVector(0.0f,0.0f,1.0f);
+		 
 
 		//basic movement  
 
@@ -341,7 +346,8 @@ bool CEngine::Run()
 
 		ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
-		SwapChain->Present(1, 0); // ȭ�� ǥ��
+		gInput.EndFrame();
+		SwapChain->Present(1, 0); 
 	}
 
 	return true;
@@ -382,7 +388,7 @@ bool CEngine::InitD3D()
 	 
 	//CreateVertexBuffer(triangle_vertices, sizeof(triangle_vertices));
 	CreateVertexBuffer(cube_vertices, &CubeVertexBuffer, sizeof(cube_vertices));
-	CreateVertexBuffer(quad_vertices, &QuadVertexBuffer, sizeof(quad_vertices));
+	CreateVertexBuffer(quad_vertices, &QuadVertexBuffer, sizeof(quad_vertices)); 
 
 	//Picking Setting
 	CreatePickTargets();
@@ -500,6 +506,7 @@ void CEngine::CreatePickTargets()
 	srvDesc.Texture2D.MipLevels = 1;
 	Device->CreateShaderResourceView(PickingTex, &srvDesc, &PickingSRV); 
 }
+ 
 
 void CEngine::CreatePickDepth()
 {
@@ -523,6 +530,8 @@ void CEngine::CreatePickDepth()
 
 int CEngine::RenderPickIDAndRead(int mouseX, int mouseY)
 {
+	if(mouseX < 0 || mouseY < 0) return 0;
+
 	// 상태 백업
 	ID3D11RenderTargetView* oldRTV = nullptr;
 	ID3D11DepthStencilView* oldDSV = nullptr;
@@ -538,16 +547,20 @@ int CEngine::RenderPickIDAndRead(int mouseX, int mouseY)
 	//picking pipeline 
 	DeviceContext->RSSetViewports(1, &ViewportInfo);
 	DeviceContext->OMSetBlendState(nullptr, nullptr, 0xffffffff);
+	  
+	FObjectPicking pickingData;
+	pickingData.Pick = 0.0f;
+	pickingData.ObjectID = 1;
+		 
+		
+	D3DUtil::CBufferUpdate(DeviceContext, PickingCBuffer, pickingData);
+	DeviceContext->PSSetConstantBuffers(0, 1, &PickingCBuffer);
+		 
 
-	// Draw All Actors For Picking
-	SceneManager->GetScene().RenderPickingScene();
-
-	mouseX = mouseX < 0 ? 0 : mouseX;
-	mouseY = mouseY < 0 ?  0 : mouseY;
-
-	mouseX = mouseX > 1023 ?  1000 : mouseX;
-	mouseY = mouseY > 1023 ?  1000 : mouseY;
-
+	UINT offset = 0; 
+	UINT numVertices = 0; 
+	SceneManager->GetScene().RenderPickingScene();  
+	 
     // 5) 1×1만 스테이징으로 복사 → Map
     D3D11_BOX box{};
     box.left   = (UINT)mouseX;
@@ -571,18 +584,110 @@ int CEngine::RenderPickIDAndRead(int mouseX, int mouseY)
     if (oldDSV) oldDSV->Release();
 
     return picked; // 0 == 히트 없음 
-}
+} 
+
+
 
 void CEngine::Update(float deltaTime)
 {
-	if(gInput.IsDown(MouseButton::Left))
+	if(gInput.IsMouseDown(MouseButton::Left))
 	{
 		if(PickActorID != 0)
 		{
 			PickedActor = SceneManager->GetScene().SceneActors[PickActorID - 1];
 		}
 	}
+	static int selectedActorIndex = 0;
+	static bool isPickingDragging = false;
+	static FVector initPos = FVector(0.0f,0.0f,0.0f);
+	static FVector initHit = FVector(0.0f,0.0f,0.0f);
+	static FVector initNear = FVector(0.0f,0.0f,0.0f); 
+	static FVector initFar = FVector(0.0f,0.0f,0.0f);  
+	static FVector prevHit = FVector(0.0f,0.0f,0.0f);
+	//static float initRatio = 0.0f;
+	static FVector initRatio = FVector(0.0f, 0.0f, 0.0f);
+
+	static FVector dragOffset; // 오브젝트 중심과 클릭 지점의 오프셋
+	static FVector dragPlaneNormal = FVector(0,0,-1); // 드래그할 평면의 법선벡터
+
+	// 현재 카메라 행렬 계산 (Render()에서 사용하는 것과 동일)
+	FVector eye = FVector(0,0,-10);
+	FVector at = FVector::FRONT;
+	FVector up = {0.0f,1.0f,0.0f};
+	FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up);
+	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(30.0f,1.0f,0.1f,100.0f); 
+	
+	FMatrix invView; 
+	viewMatrix.Inverse(invView);
+	FMatrix invProj; 
+	projMatrix.Inverse(invProj);
+
+	// 마우스 클릭으로 오브젝트 선택 (피킹)
+	if(gInput.IsMouseDown(MouseButton::Left))
+	{
+		PickActorID = RenderPickIDAndRead(gInput.GetX(), gInput.GetY()); 
+		if(PickActorID > 0)
+		{
+			isPickingDragging = true;
+
+			auto* rootComponent = SceneManager->GetScene().SceneActors[PickActorID - 1]->GetRootComponent();
+			modelPos = rootComponent->GetRelativeLocation();
+			 
+			FVector outNear;
+			Ray mouseRay = ScreenToRay(gInput.GetX(), gInput.GetY(), invView, invProj,
+									 ViewportInfo.Width, ViewportInfo.Height, initNear, initFar);
+			 
+			float t;
+			if(RayPlaneHit(mouseRay, modelPos, dragPlaneNormal,initHit, t))
+			{
+				initPos = modelPos; // initHit;
+				dragOffset = modelPos - initHit;
+				prevHit = initHit;
+				initRatio = (initHit - initNear) / (initFar - initNear); 
+				UE_LOG("init hIT %.2f, %.2f, %.2f",initHit.X ,initHit.Y,initHit.Z); 
+				 
+			}
+		}
+	}
+
+	// 마우스 드래그로 오브젝트 이동
+	if(gInput.IsMouseDrag(MouseButton::Left) && isPickingDragging &&
+		SceneManager && selectedActorIndex < SceneManager->GetScene().SceneActors.size())
+	{
+  
+		// 선택된 액터의 현재 Transform을 GUI 변수에 로드
+		auto* rootComponent = SceneManager->GetScene().SceneActors[PickActorID - 1]->GetRootComponent();
+		 
+
+		// world 좌표 발생
+		FVector curNear;
+		FVector curFar;
+		Ray mouseRay = ScreenToRay(gInput.GetX(),gInput.GetY(),invView,invProj,
+								 ViewportInfo.Width, ViewportInfo.Height, curNear, curFar);
+		
+		FVector curHit;
+		float t;
+		if(RayPlaneHit(mouseRay, initPos, dragPlaneNormal, curHit, t))
+		{ 
+			FVector offset = curHit - prevHit;
+			//FVector newPos = curHit;//+ offset  + dragOffset; // curNear + (curFar - curNear) * initRatio + dragOffset ;
+			FVector newPos = curNear + (curFar - curNear) * initRatio + dragOffset ;
+			UE_LOG("offset %.2f ",offset.X,offset.Y,offset.Z);
+
+			prevHit = curHit;	
+			rootComponent->SetRelativeLocation(newPos);
+			 
+		}
+	}
+
+
+	if(gInput.IsMouseUp(MouseButton::Left))
+	{
+		//PickActorID = RenderPickIDAndRead(-1, -1);
+		isPickingDragging = false;
+	} 
 }
+
 
 void CEngine::Render()
 {

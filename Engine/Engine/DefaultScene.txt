@@ -1,22 +1,29 @@
 [{
     "USceneComponent" : {
       "EComponentType" : 1,
-      "RelativeLocation" : [0.000000, 0.000000, -10.000000],
+      "RelativeLocation" : [0.000000, 1.915000, -10.000000],
       "RelativeRotation" : [0.000000, 0.000000, 0.000000],
       "RelativeScale3D" : [1.000000, 1.000000, 1.000000]
     }
   }, {
     "USceneComponent" : {
       "EComponentType" : 0,
-      "RelativeLocation" : [0.426000, 2.213000, 1.667000],
+      "RelativeLocation" : [0.426523, 1.022000, 1.667000],
       "RelativeRotation" : [-84.254997, 0.000000, 0.000000],
       "RelativeScale3D" : [1.000000, 1.000000, 1.000000]
     }
   }, {
     "USceneComponent" : {
       "EComponentType" : 0,
-      "RelativeLocation" : [4.000000, 4.000000, 0.000000],
-      "RelativeRotation" : [-99.573997, 0.000000, 0.000000],
-      "RelativeScale3D" : [2.021000, 1.000000, 1.000000]
+      "RelativeLocation" : [1.957000, 4.000000, 0.000000],
+      "RelativeRotation" : [-99.573997, -99.573997, 0.000000],
+      "RelativeScale3D" : [2.021000, 2.872000, 1.000000]
+    }
+  }, {
+    "USceneComponent" : {
+      "EComponentType" : 0,
+      "RelativeLocation" : [4.000000, 0.000000, 0.000000],
+      "RelativeRotation" : [0.000000, 0.000000, 0.000000],
+      "RelativeScale3D" : [1.000000, 1.000000, 1.000000]
     }
   }]

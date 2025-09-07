@@ -58,8 +58,7 @@ private:
 	void CreateFrameBuffer(); 
 	 
 	//Picking
-	void CreatePickTargets();
-	//void CreateDepthBuffer();
+	void CreatePickTargets(); 
 	void CreatePickDepth();
 	int RenderPickIDAndRead(int mouseX, int mouseY);
 	 
@@ -75,7 +74,7 @@ private:
 
 		Device->CreateBuffer(&vertexbufferdesc, &vertexbufferSRD, buffer); 
 	}  
-
+	 
 private:
 	//bool m_bIsRunning;
 	unsigned int Stride = sizeof(FVertex);
@@ -101,10 +100,7 @@ private:
 	ID3D11Buffer* CubeVertexBuffer = nullptr;
 	ID3D11Buffer* QuadVertexBuffer = nullptr;
 
-	//Picking Test
-	//ID3D11Texture2D* DepthBuffer;
-	//ID3D11DepthStencilView* DepthBufferDSV; 
-
+	//Picking Test 
 	ID3D11Texture2D* PickingTex;
 	ID3D11Texture2D* PickDepthTex;
 	ID3D11Texture2D* PickingStagingTex;
