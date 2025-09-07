@@ -138,7 +138,7 @@ bool RayPlaneHit(const Ray& r,const FVector& p0, FVector& N,FVector& outHit, flo
 
 	return true;
 }
-
+//
 //bool RayPlaneHit(const Ray& r, const FVector& p0, FVector& N, FVector& outHit, float& outT)
 //{
 //    N.Normalize();
@@ -615,7 +615,7 @@ void CEngine::Update(float deltaTime)
 	FVector at = FVector::FRONT;
 	FVector up = {0.0f,1.0f,0.0f};
 	FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up);
-	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(30.0f,1.0f,0.1f,100.0f); 
+	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(90.0f,1.0f,0.1f,100.0f); 
 	
 	FMatrix invView; 
 	viewMatrix.Inverse(invView);
@@ -670,7 +670,7 @@ void CEngine::Update(float deltaTime)
 		if(RayPlaneHit(mouseRay, initPos, dragPlaneNormal, curHit, t))
 		{ 
 			FVector offset = curHit - prevHit;
-			//FVector newPos = curHit;//+ offset  + dragOffset; // curNear + (curFar - curNear) * initRatio + dragOffset ;
+			//FVector newPos = curHit ;//+ offset  + dragOffset; // curNear + (curFar - curNear) * initRatio + dragOffset ;
 			FVector newPos = curNear + (curFar - curNear) * initRatio + dragOffset ;
 			UE_LOG("offset %.2f ",offset.X,offset.Y,offset.Z);
 
@@ -687,7 +687,6 @@ void CEngine::Update(float deltaTime)
 		isPickingDragging = false;
 	} 
 }
-
 
 void CEngine::Render()
 {
