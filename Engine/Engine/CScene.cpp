@@ -21,28 +21,33 @@ void CScene::DestroySceneComponent(UPrimitiveComponent* primitive)
 	//루트일 경우 Actor삭제
 	if(primitive->GetOwner()->GetRootComponent() == primitive)
 	{
-		AActor* lastActor = SceneActors.back();
-		delete lastActor;
-		SceneActors.pop_back();
+		AActor* ownerActor = primitive->GetOwner();
+		int sceneActorCount = SceneActors.size();
+		for(int i=0;i<sceneActorCount;i++)
+		{
+			if(SceneActors[i] == ownerActor)
+			{
+				SceneActors[i] = nullptr;
+				break;
+			}
+		}
+		delete ownerActor;
+	}
+	else
+	{
+		//primitive의 자식도 모두 삭제되어야한다.
+		delete primitive;
 	}
 
 
 	//현재 제거되는 UPrimitiveComponent의 자식 까지 모두 삭제
 
 }
-UPrimitiveComponent* CScene::GetPrimitiveComponent(int uuid)
+UPrimitiveComponent* CScene::GetPrimitiveComponent(int uuid) const
 {
 	int actorCount = SceneActors.size();
 	TArray<UPrimitiveComponent*> renderComponents;
-
-	for(int i=0;i<actorCount;i++)
-	{
-		AActor* curActor = SceneActors[i];
-
-		//활성화 된 PrimitiveComponent만 가져오기
-		curActor->GetPrimitiveComponents(renderComponents);
-	}
-
+	GetPrimitiveComponentsInScene(renderComponents);
 	for(UPrimitiveComponent* primitive : renderComponents)
 	{
 		if(primitive->GetUUID() == uuid)
@@ -53,47 +58,15 @@ UPrimitiveComponent* CScene::GetPrimitiveComponent(int uuid)
 	return nullptr;
 }
 
-void CScene::RenderPickingScene()
+void CScene::RenderScene(CPipelineStateObject* pso)
 {
-	
-	FObjectPicking pickingData;
-	pickingData.Pick = 0;
-	PSO::PickingPSO->SetRenderState();
-	int actorCount = SceneActors.size();
+	SceneActorSort();
 	TArray<UPrimitiveComponent*> renderComponents;
+	GetPrimitiveComponentsInScene(renderComponents);
 
-	for(int i=0;i<actorCount;i++)
-	{
-		AActor* curActor = SceneActors[i];
-
-		//활성화 된 PrimitiveComponent만 가져오기
-		curActor->GetPrimitiveComponents(renderComponents);
-	}
-
-	for(UPrimitiveComponent* primitive : renderComponents)
-	{
-		uint32 uuid = primitive->GetUUID();
-		pickingData.ObjectID = uuid;
-		D3DUtil::CBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),CEngine::gpCEngine->GetPickingCBuffer(),pickingData);
-			primitive->UpdateConstantBuffer();
-		primitive->Render();
-	}
-}
-void CScene::RenderScene()
-{
 	FObjectPicking pickingData;
 	pickingData.Pick = CEngine::gpCEngine->GetPickID();
-	PSO::SimplePSO->SetRenderState();
-	int actorCount = SceneActors.size();
-	TArray<UPrimitiveComponent*> renderComponents;
-
-	for(int i=0;i<actorCount;i++)
-	{
-		AActor* curActor = SceneActors[i];
-		
-		//활성화 된 PrimitiveComponent만 가져오기
-		curActor->GetPrimitiveComponents(renderComponents);
-	}
+	pso->SetRenderState();
 
 	for(UPrimitiveComponent* primitive : renderComponents)
 	{
@@ -103,10 +76,44 @@ void CScene::RenderScene()
 		primitive->UpdateConstantBuffer();
 		primitive->Render();
 	}
+}
 
-	/*renderComponents.push_back(curActor->GetRootComponent());
-
-	pickingData.ObjectID = i + 1;
-	D3DUtil::CBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),CEngine::gpCEngine->GetPickingCBuffer(),pickingData);*/
-	//SceneActors[i]->Render();
+const AActor*const* CScene::GetActorsArray(int& count)
+{
+	SceneActorSort();
+	count = SceneActors.size();
+	return SceneActors.data();
+}
+void CScene::SceneActorSort()
+{
+	//빈공간이 있으면 앞으로 땡겨주는 작업
+	int actorArrayCount = SceneActors.size();
+	int sortCount=0;
+	for(int i=0;i<actorArrayCount;i++)
+	{
+		if(SceneActors[i] == nullptr)
+		{
+			sortCount++;
+		}
+		else
+		{
+			if(sortCount > 0)
+			{
+				SceneActors[i - sortCount] = SceneActors[i];
+				SceneActors[i] = nullptr;
+			}
+		}
+	}
+	SceneActors.resize(SceneActors.size() - sortCount);
+}
+void CScene::GetPrimitiveComponentsInScene(TArray<UPrimitiveComponent*>& renderComonents)const
+{
+	for(AActor* actor : SceneActors)
+	{
+		//활성화 된 PrimitiveComponent만 가져오기
+		if(actor != nullptr)
+		{
+			actor->GetPrimitiveComponents(renderComonents);
+		}
+	}
 }

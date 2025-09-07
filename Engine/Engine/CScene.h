@@ -6,21 +6,26 @@
 #include "Typedef.h"
 #include "FConstant.h"
 #include "UPrimitiveComponent.h"
+#include "PipelineStateObject.h"
 
 class CScene
 {
 public:
 	FString SceneName;
+private:
 	TArray<AActor*> SceneActors;
 public:
 	
 	void ClearScene();
 	AActor* CreateActor();
 	void DestroySceneComponent(UPrimitiveComponent* primitive);
-	UPrimitiveComponent* GetPrimitiveComponent(int uuid);
+	UPrimitiveComponent* GetPrimitiveComponent(int uuid) const;
 
-	void RenderPickingScene();
-	void RenderScene();
+	void RenderScene(CPipelineStateObject* pso);
+	const AActor*const* GetActorsArray(int& count);
 	
+private:
+	void SceneActorSort();
+	void GetPrimitiveComponentsInScene(TArray<UPrimitiveComponent*>& renderComonents) const;
 };
  

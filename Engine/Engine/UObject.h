@@ -27,7 +27,7 @@ public:
 	{
 		for(UObject* object : GUObjectArray)
 		{
-			if(object->UUID == uuid)
+			if(object != nullptr && object->UUID == uuid)
 			{
 				return object;
 			}

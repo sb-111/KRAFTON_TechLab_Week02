@@ -5,6 +5,7 @@
 void AActor::SetRootComponent(USceneComponent* rootComponent)
 {
 	RootComponent = rootComponent;
+	rootComponent->SetOwner(this);
 	OwnedComponents.push_back(RootComponent);
 }
  
@@ -46,6 +47,7 @@ void AActor::AddComponent(UActorComponent* component, USceneComponent* parent)
 
 void AActor::RemoveComponent(USceneComponent* component)
 {
+	component->SetOwner(nullptr);
 	OwnedComponents.erase(std::remove(OwnedComponents.begin(), OwnedComponents.end(), component), OwnedComponents.end());
 }
 
