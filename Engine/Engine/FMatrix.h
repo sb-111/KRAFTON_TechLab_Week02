@@ -49,7 +49,7 @@ public:
 	static FMatrix MakeTranslationMatrix(FVector4 tranlation);
 
 	static FMatrix MakeLookAt(FVector eye, FVector at, FVector up);
-	static FMatrix MakeLookAt(FVector at, FVector up);
+	static FMatrix MakeLookAtWithoutTranslation(FVector at, FVector up);
  	static FMatrix MakePerspectiveMatrix(float fovy, float aspect, float zNear, float zFar); 
 	static FMatrix MakeOrthographicMatrix(float left, float right, float bottom, float top, float zNear, float zFar);
 

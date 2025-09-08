@@ -62,10 +62,11 @@ inline FVector operator* (float lhs, const FVector& rhs)
 */
 struct FVector4
 {
-public: 
-	FVector4() : X(0.0f), Y(0.0f), Z(0.0f), W(0.0f) {}
-	FVector4(float x, float y, float z, float w) : X(x), Y(y), Z(z), W(w) {}
-	 
+public:
+	FVector4(): X(0.0f),Y(0.0f),Z(0.0f),W(0.0f) {}
+	FVector4(float x,float y,float z,float w): X(x),Y(y),Z(z),W(w) {}
+	FVector4(FVector vec,float w): X(vec.X),Y(vec.Y),Z(vec.Z),W(w) {}
+
 	float Dot(const FVector4& rhs) const;
 	FVector4 Cross(const FVector4& rhs) const;
 	float Length() const;
