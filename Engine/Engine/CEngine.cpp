@@ -503,13 +503,23 @@ LRESULT CALLBACK WndProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 {
 	return CEngine::gpCEngine->MsgProc(hWnd,message,wParam,lParam);
 }
-
 LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 {
 	if(ImGui_ImplWin32_WndProcHandler(hWnd,message,wParam,lParam))
 	{
 		return true;
 	}
+	gInput.ProcessMessage(message,wParam,lParam);
+	switch(message)
+	{
+	case WM_DESTROY:
+	// signal the the app should quit
+	PostQuitMessage(0);
+	break;
+	default:
+	return DefWindowProc(hWnd,message,wParam,lParam);
+	}
+	return 0;
 }
 void CEngine::Update(float deltaTime)
 {
