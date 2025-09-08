@@ -79,17 +79,43 @@ FVector USceneComponent::GetRelativeScale3D()
 
 FVector USceneComponent::GetWorldLocation()
 {
-	return FVector();
+	// Model Mat는 스케일 * 회전 * 이동이 다 고려된 변환
+	// 여기서 이동성분만 뽑은게 컴포넌트의 월드 위치라고 할 수 있다.
+	return FVector(ModelMatrix.M[3][0],ModelMatrix.M[3][1],ModelMatrix.M[3][2]);
 }
 
+// 미완성
 FVector USceneComponent::GetWorldRotation()
 {
-	return FVector();
+	FVector rotation;
+	FMatrix rotationMatrix;
+	FVector worldScale = GetWorldScale3D();
+	rotationMatrix = ModelMatrix;
+	// 변환된 X축 기저에서 스케일 제거
+	rotationMatrix.M[0][0] /= worldScale.X;
+	rotationMatrix.M[0][1] /= worldScale.X;
+	rotationMatrix.M[0][2] /= worldScale.X;
+	// 변환된 Y축 기저에서 스케일 제거
+	rotationMatrix.M[1][0] /= worldScale.Y;
+	rotationMatrix.M[1][1] /= worldScale.Y;
+	rotationMatrix.M[1][2] /= worldScale.Y;
+	// 변환된 Z축 기저에서 스케일 제거
+	rotationMatrix.M[2][0] /= worldScale.Z;
+	rotationMatrix.M[2][1] /= worldScale.Z;
+	rotationMatrix.M[2][2] /= worldScale.Z;
+
+	
+
+	return rotation;
 }
 
 FVector USceneComponent::GetWorldScale3D()
 {
-	return FVector();
+	FVector scale;
+	scale.X = FVector(ModelMatrix.M[0][0],ModelMatrix.M[0][1],ModelMatrix.M[0][2]).Length(); // 변환된 기저의 X축 크기
+	scale.Y = FVector(ModelMatrix.M[1][0],ModelMatrix.M[1][1],ModelMatrix.M[1][2]).Length(); // 변환된 기저의 Y축 크기
+	scale.X = FVector(ModelMatrix.M[2][0],ModelMatrix.M[2][1],ModelMatrix.M[2][2]).Length(); // 변환된 기저의 Z축 크기
+	return scale;
 }
 
 FMatrix USceneComponent::GetModelMatrix()
