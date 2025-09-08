@@ -108,6 +108,7 @@ int CEngine::RenderPickIDAndRead(int mouseX,int mouseY)
 	box.right  = box.left + 1;
 	box.bottom = box.top  + 1;
 	box.back   = 1;
+	box.left = box.left >= 1000 ? 999 :box.left; // 이것만으로 해결?
 
 	DeviceContext->CopySubresourceRegion(PickingStagingTex,0,0,0,0,PickingTex,0,&box);
 
