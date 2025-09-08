@@ -9,8 +9,7 @@
 
 UCubeComponent::UCubeComponent()
 {
-	VertexBuffer = GeometryVertexBufferManager::GetInstance().GetCubeVertexBuffer();
-	NumVertices = GeometryVertexBufferManager::GetInstance().GetNumCubeVertices();
+	pMesh = GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::CubeMeshID);
 
 	// 상수 버퍼 생성
 	FMatrix modelMat = GetModelMatrix();
@@ -24,11 +23,3 @@ void UCubeComponent::UpdateConstantBuffer()
 	D3DUtil::CBufferUpdate(CEngine::gpCEngine->GetDeviceContext(), ConstantBuffer,modelMat);
 }
 
-void UCubeComponent::Render() 
-{
-	UINT stride = sizeof(FVertex);
-	UINT offset = 0;
-	CEngine::gpCEngine->GetDeviceContext()->IASetVertexBuffers(0,1, &VertexBuffer, &stride, &offset);
-	CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(0, 1, &ConstantBuffer);
-	CEngine::gpCEngine->GetDeviceContext()->Draw(NumVertices, 0);
-}

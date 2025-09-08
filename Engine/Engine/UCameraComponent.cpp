@@ -15,6 +15,8 @@ UCameraComponent::UCameraComponent()
 	,Position{0.0f,0.0f,-10.0f}
 	,MoveSpeed(0.2f)
 	,Fov(30.0f)
+	,Near(0.1f)
+	,Far(100.0f)
 	,RotationSpeed(1.0f)
 { }
 
@@ -112,25 +114,44 @@ void UCameraComponent::UpdatePositionByKey()
 		Position.Y -= MoveSpeed;
 	}
 }
-
-void UCameraComponent::UpdateAndSetVPData(ID3D11DeviceContext* context, float screenWidth,float screenHeight)
+FCommonConstantBuffer UCameraComponent::GetCommonCBuffer(float width, float height)
 {
-	float mouseX = InputManager::Get().GetX();
-	float mouseY = InputManager::Get().GetY();
+	FCommonConstantBuffer data;
 
-	UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
-	UpdatePositionByKey();
+	data.View = FMatrix::MakeLookAt(Position, Front, Up);
+	data.Perspective = FMatrix::MakePerspectiveMatrix(Fov,1.0f,0.1f,100.0f);
+	// 이건 업데이트에서 해야하는데
+	// UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
+	//UpdatePositionByKey();
+	return data;
+}
+//void UCameraComponent::UpdateAndSetVPData(ID3D11DeviceContext* context, float screenWidth,float screenHeight)
+//{
+//	float mouseX = InputManager::Get().GetX();
+//	float mouseY = InputManager::Get().GetY();
+//
+//	UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
+//	UpdatePositionByKey();
+//
+//	FVector eye = Position;
+//	FVector at = Front;
+//	FVector up = Up;
+//
+//	ViewProjectionCBufferData.View = FMatrix::MakeLookAt(eye,at,up);
+//	ViewProjectionCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(Fov,1.0f,0.1f,100.0f);
+//	//commonCBufferData.Perspective = FMatrix::MakeOrthographicMatrix(-10,10,-10,10,0.1f,100.0f);
+//
+//
+//	D3DUtil::CBufferUpdate(context,ViewProjectionCBuffer,ViewProjectionCBufferData);
+//
+//	//context->VSSetConstantBuffers(1,1,&ViewProjectionCBuffer);
+//}
 
-	FVector eye = Position;
-	FVector at = Front;
-	FVector up = Up;
-
-	ViewProjectionCBufferData.View = FMatrix::MakeLookAt(eye,at,up);
-	ViewProjectionCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(Fov,1.0f,0.1f,100.0f);
-	//commonCBufferData.Perspective = FMatrix::MakeOrthographicMatrix(-10,10,-10,10,0.1f,100.0f);
-
-
-	D3DUtil::CBufferUpdate(context,ViewProjectionCBuffer,ViewProjectionCBufferData);
-
-	//context->VSSetConstantBuffers(1,1,&ViewProjectionCBuffer);
+FMatrix UCameraComponent::GetOrthoMatrix(float left,float right,float botton,float top) const
+{
+	return FMatrix::MakeOrthographicMatrix(-left,right,-botton,top,Near,Far);
+}
+FMatrix UCameraComponent::GetPerspectiveMatrix(float ratio) const
+{
+	return FMatrix::MakePerspectiveMatrix(Fov,ratio,Near,Far);
 }

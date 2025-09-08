@@ -450,7 +450,7 @@ FMatrix FMatrix::MakeLookAt(FVector eye, FVector at, FVector up)
 	return view;
 }
 
-FMatrix FMatrix::MakeLookAtWithoutTranslation(FVector eye, FVector at, FVector up)
+FMatrix FMatrix::MakeLookAt(FVector at, FVector up)
 { 
 	FVector f = at; f.Normalize();
 	FVector r = up.Cross(f); r.Normalize();                // right  = up × forward (LH)

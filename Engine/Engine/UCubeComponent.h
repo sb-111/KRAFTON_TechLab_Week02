@@ -8,7 +8,6 @@ public:
 
 	//void Initialize() override;
 	void UpdateConstantBuffer() override;
-	void Render() override;
 
 private:
 };

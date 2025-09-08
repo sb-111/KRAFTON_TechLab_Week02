@@ -20,7 +20,7 @@ void D3DUtil::CreateRasterizerState(ID3D11RasterizerState** rasterizerState,D3D1
 {
 	CEngine::gpCEngine->GetDevice()->CreateRasterizerState(&desc,rasterizerState);
 }
-void D3DUtil::CreateVertexBuffer(FVertex* vertices,ID3D11Buffer** vertexBuffer,UINT byteWidth)
+void D3DUtil::CreateVertexBuffer(const FVertex* vertices,ID3D11Buffer** vertexBuffer,UINT byteWidth)
 {
 	D3D11_BUFFER_DESC vertexbufferdesc = {};
 	vertexbufferdesc.ByteWidth = byteWidth;
@@ -32,7 +32,7 @@ void D3DUtil::CreateVertexBuffer(FVertex* vertices,ID3D11Buffer** vertexBuffer,U
 	CEngine::gpCEngine->GetDevice()->CreateBuffer(&vertexbufferdesc,&vertexbufferSRD,vertexBuffer);
 
 }
-void D3DUtil::CreateIndexBuffer(UINT* indices,ID3D11Buffer** indexBuffer, UINT byteWidth)
+void D3DUtil::CreateIndexBuffer(const UINT* indices,ID3D11Buffer** indexBuffer, UINT byteWidth)
 {
 	D3D11_BUFFER_DESC bufferDesc = {};
 	bufferDesc.ByteWidth = byteWidth;

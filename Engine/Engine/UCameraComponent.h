@@ -20,6 +20,10 @@ public:
 
 	void UpdateAndSetVPData(ID3D11DeviceContext* context, float screenWidth,float screenHeight);
 
+
+	FMatrix GetOrthoMatrix(float left,float right,float botton,float top) const;
+	FMatrix GetPerspectiveMatrix(float ratio) const;
+
 	FVector GetUp() const
 	{
 		return Up;
@@ -42,6 +46,14 @@ public:
 		return Fov;
 	}
 
+	float GetNear() const
+	{
+		return Near;
+	}
+	float GetFar() const
+	{
+		return Far;
+	}
 	FVector GetRotation() const
 	{
 		FVector rotation = {Pitch,Yaw,Roll};
@@ -73,7 +85,7 @@ public:
 	{
 		Fov = fov;
 	}
-
+	FCommonConstantBuffer GetCommonCBuffer(float width, float height);
 
 private:
 	bool BEnableMouseDownStart;
@@ -99,6 +111,8 @@ private:
 
 	float MoveSpeed;
 	float Fov;
+	float Near;
+	float Far;
 
 	float RotationSpeed;
 

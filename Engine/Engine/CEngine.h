@@ -78,14 +78,6 @@ private:
 	void CreatePickDepth();
 	int RenderPickIDAndRead(int mouseX,int mouseY);
 
-	void CreateVertexBuffer(FVertex* vertices,ID3D11Buffer** buffer,UINT byteWidth)
-	{
-		// 2. Create a vertex buffer
-		D3D11_BUFFER_DESC vertexbufferdesc = {};
-		vertexbufferdesc.ByteWidth = byteWidth;
-		vertexbufferdesc.Usage = D3D11_USAGE_IMMUTABLE; // will never be updated 
-		vertexbufferdesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-	}
 private:
 	//bool m_bIsRunning;
 	unsigned int Stride = sizeof(FVertex);
@@ -131,18 +123,9 @@ private:
 
 public:
 	static CEngine* gpCEngine;
-
-
-	//test 
-	FVector CamPos;
-	FVector CamRot;
-
-	static bool bFourView;
-
-
-	float Fov;
-
 	UCameraComponent CameraComponent;
+	bool bFourView;
+
 private:
 };
 

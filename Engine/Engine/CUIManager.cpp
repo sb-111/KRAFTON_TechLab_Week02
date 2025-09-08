@@ -20,21 +20,21 @@ void CUIManager::DrawInspector()
 
 	//cam
 	ImGui::Text("Cam Edit");
-	if(ImGui::SliderFloat("FOV",&CEngine::gpCEngine->Fov,10.0f,90.0f,"%.3f"))
+	float fov = CEngine::gpCEngine->CameraComponent.GetFOV();
+	FVector camPos = CEngine::gpCEngine->CameraComponent.GetPosition();
+	FVector camRot = CEngine::gpCEngine->CameraComponent.GetRotation();
+	if(ImGui::SliderFloat("FOV",&fov,10.0f,90.0f,"%.3f"))
 	{
-		CEngine::gpCEngine->CameraComponent.SetFOV(CEngine::gpCEngine->Fov);
+		CEngine::gpCEngine->CameraComponent.SetFOV(fov);
 	}
-	if(ImGui::SliderFloat3("camPos (x,y,z)",&CEngine::gpCEngine->CamPos.X,-10,10))
+	if(ImGui::SliderFloat3("camPos (x,y,z)",&camPos.X,-10,10))
 	{
-		CEngine::gpCEngine->CameraComponent.SetPosition(CEngine::gpCEngine->CamPos);
+		CEngine::gpCEngine->CameraComponent.SetPosition(camPos);
 	}
-	if(ImGui::SliderFloat3("camRot(x,y,z)",&CEngine::gpCEngine->CamRot.X,-10,10))
+	if(ImGui::SliderFloat3("camRot(x,y,z)",&camRot.X,-10,10))
 	{
-		const FVector& camRot = CEngine::gpCEngine->CamRot;
 		CEngine::gpCEngine->CameraComponent.UpdateAngleAndDirectionByRotation(camRot.X,camRot.Y,camRot.Z);
 	}
-	CEngine::gpCEngine->CamPos = CEngine::gpCEngine->CameraComponent.GetPosition();
-	CEngine::gpCEngine->CamRot = CEngine::gpCEngine->CameraComponent.GetRotation();
 	 
 	//Transform
 	ImGui::Dummy(ImVec2(0.0f,20.0f));

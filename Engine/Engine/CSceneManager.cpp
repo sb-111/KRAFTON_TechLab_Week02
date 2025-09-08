@@ -138,8 +138,8 @@ bool CSceneManager::LoadScene(const string& sceneName)
 			}
 					break;
 				case EComponentType::UCamera:
-				CEngine::gpCEngine->CamPos = pos;
-				CEngine::gpCEngine->CamRot = rot;
+				CEngine::gpCEngine->CameraComponent.SetPosition(pos);
+				CEngine::gpCEngine->CameraComponent.SetRotation(rot);
 					break;
 			}
 		}
@@ -157,8 +157,8 @@ bool CSceneManager::LoadScene(const string& sceneName)
 bool CSceneManager::SaveScene()
 {
 	//씬 기본 JSON
-	FVector camPos = CEngine::gpCEngine->CamPos;
-	FVector camRot = CEngine::gpCEngine->CamRot;
+	FVector camPos = CEngine::gpCEngine->CEngine::gpCEngine->CameraComponent.GetPosition();
+	FVector camRot = CEngine::gpCEngine->CEngine::gpCEngine->CameraComponent.GetRotation();
 
 	JSON sceneJson;
 	JSON cameraJson;

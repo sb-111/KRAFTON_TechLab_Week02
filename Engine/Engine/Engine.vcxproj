@@ -124,6 +124,9 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AActor.cpp" />
+    <ClCompile Include="CGizmo.cpp" />
+    <ClCompile Include="CSelectableGizmo.cpp" />
+    <ClCompile Include="CMesh.cpp" />
     <ClCompile Include="UCameraComponent.cpp" />
     <ClCompile Include="CEngine.cpp" />
     <ClCompile Include="CHeapManager.cpp" />
@@ -149,11 +152,16 @@
     <ClCompile Include="UCubeComponent.cpp" />
     <ClCompile Include="UGeometry.cpp" />
     <ClCompile Include="UObject.cpp" />
+    <ClCompile Include="UPrimitiveComponent.cpp" />
     <ClCompile Include="USceneComponent.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AActor.h" />
+    <ClInclude Include="CGizmo.h" />
+    <ClInclude Include="CSelectableGizmo.h" />
+    <ClInclude Include="FRay.h" />
     <ClInclude Include="MathUtil.h" />
+    <ClInclude Include="CMesh.h" />
     <ClInclude Include="UCameraComponent.h" />
     <ClInclude Include="CEngine.h" />
     <ClInclude Include="CHeapManager.h" />

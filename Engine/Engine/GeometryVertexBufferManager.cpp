@@ -1,6 +1,11 @@
 #include "GeometryVertexBufferManager.h"
 
-
+const int GeometryVertexBufferManager::SphereMeshID = 1;
+const int GeometryVertexBufferManager::CubeMeshID =2;
+const int GeometryVertexBufferManager::PlaneMeshID= 3;
+const int GeometryVertexBufferManager::AxisGizmoMeshID = 4;
+const int GeometryVertexBufferManager::ArrowGizmoMeshID = 5;
+GeometryVertexBufferManager* GeometryVertexBufferManager::Ins = nullptr;
 
 FVertex sphere_vertices[] =
 {
@@ -139,7 +144,7 @@ FVertex axis_vertices[] =
 	{{0,0,0},{0, 0, 1, 1}},{{0,0,10.0f}, {0,0,1,1}}		// Z
 };
 
-FVertex Translate_Vertices[] =
+FVertex TranslateArrow_Vertices[] =
 {
 	// 막대기 (직육면체, z축으로 0~1 구간)
 	{{-0.05f,-0.05f,0.0f},{1,1,1,1}}, // bottom quad
@@ -160,7 +165,7 @@ FVertex Translate_Vertices[] =
 	{{-0.15f,0.15f,0.8f},{1,1,1,1}},
 };
 
-uint32_t Translate_Indices[] =
+uint32_t TranslateArrow_Indices[] =
 {
 	// 막대기 (직육면체 12개 삼각형)
 	0,1,2,0,2,3,
@@ -177,79 +182,22 @@ uint32_t Translate_Indices[] =
 	8,12,9
 };
 
-
-void GeometryVertexBufferManager::Init()
+void GeometryVertexBufferManager::LoadMeshes()
 {
-    bIsInitialized = true;
-    // TODO: D3DUtil 이용해 기본 Primitive 버퍼 생성
-	D3DUtil::CreateVertexBuffer(sphere_vertices,&SphereVertexBuffer, sizeof(sphere_vertices));
-    D3DUtil::CreateVertexBuffer(cube_vertices, &CubeVertexBuffer, sizeof(cube_vertices));
-    D3DUtil::CreateVertexBuffer(plane_vertices, &PlaneVertexBuffer, sizeof(plane_vertices));
-    D3DUtil::CreateVertexBuffer(axis_vertices, &AxisVertexBuffer, sizeof(axis_vertices));
-	D3DUtil::CreateVertexBuffer(Translate_Vertices,&TranslateArrowVertexBuffer,sizeof(Translate_Vertices));
-
-	D3DUtil::CreateIndexBuffer(Translate_Indices,&TranslateArrowIndexBuffer,sizeof(Translate_Indices));
-    
-    NumSphereVertices = sizeof(sphere_vertices) / sizeof(FVertex);
-    NumCubeVertices = sizeof(cube_vertices) / sizeof(FVertex);
-    NumPlaneVertices = sizeof(plane_vertices) / sizeof(FVertex); 
+	MeshMap[SphereMeshID] = new CMesh(sphere_vertices,sizeof(sphere_vertices) / sizeof(FVertex));
+	MeshMap[CubeMeshID] = new CMesh(cube_vertices,sizeof(cube_vertices) / sizeof(FVertex));
+	MeshMap[PlaneMeshID] = new CMesh(plane_vertices,sizeof(plane_vertices) / sizeof(FVertex));
+	MeshMap[AxisGizmoMeshID] = new CMesh(axis_vertices,sizeof(axis_vertices) / sizeof(FVertex));
+	MeshMap[ArrowGizmoMeshID] = new CMesh(TranslateArrow_Vertices,sizeof(TranslateArrow_Vertices) / sizeof(FVertex),
+		TranslateArrow_Indices, sizeof(TranslateArrow_Indices) / sizeof(uint32));
 }
-
-
-int GeometryVertexBufferManager::GetNumSphereVertices() const
+void GeometryVertexBufferManager::Release()
 {
-    return NumSphereVertices;
-}
-int GeometryVertexBufferManager::GetNumCubeVertices() const
-{
-    return NumCubeVertices;
+	delete MeshMap[SphereMeshID];
+	delete MeshMap[CubeMeshID];
+	delete MeshMap[PlaneMeshID];
+	delete MeshMap[AxisGizmoMeshID];
+	delete MeshMap[ArrowGizmoMeshID];
 
-}
-int GeometryVertexBufferManager::GetNumPlaneVertices() const
-{
-    return NumPlaneVertices;
-
-}
-ID3D11Buffer* GeometryVertexBufferManager::GetSphereVertexBuffer() const
-{
-    return SphereVertexBuffer;
-}
-
-ID3D11Buffer* GeometryVertexBufferManager::GetCubeVertexBuffer() const
-{
-    return CubeVertexBuffer;
-}
-
-ID3D11Buffer* GeometryVertexBufferManager::GetPlaneVertexBuffer() const
-{
-    return PlaneVertexBuffer;
-}
-
-ID3D11Buffer* GeometryVertexBufferManager::GetAxisVertexBuffer() const
-{
-	return AxisVertexBuffer;
-}
-
-GeometryVertexBufferManager::~GeometryVertexBufferManager()
-{
-    if(SphereVertexBuffer)
-    {
-        SphereVertexBuffer->Release();
-        SphereVertexBuffer = nullptr;
-    }
-    if(CubeVertexBuffer)
-    {
-        CubeVertexBuffer->Release();
-        CubeVertexBuffer = nullptr;
-    }
-    if(PlaneVertexBuffer)
-    {
-        PlaneVertexBuffer->Release();
-        PlaneVertexBuffer = nullptr;
-    }
-	if(AxisVertexBuffer)
-	{
-		AxisVertexBuffer->Release();
-		AxisVertexBuffer = nullptr;
-	}
+	MeshMap.clear();
 }

@@ -1,44 +1,28 @@
 #pragma once
 //#include "UGeometry.h"
 #include "D3DUtil.h"
+#include "CMesh.h"
+#include "Typedef.h"
+
 class GeometryVertexBufferManager
 {
 public:
+	const static int SphereMeshID;
+	const static int CubeMeshID;
+	const static int PlaneMeshID;
+	const static int AxisGizmoMeshID;
+	const static int ArrowGizmoMeshID;
 
-	static GeometryVertexBufferManager& GetInstance() {
-		static GeometryVertexBufferManager instance;
-		if(!instance.bIsInitialized) {
-			instance.Init(); // 최초 접근 시 자동 초기화
-			
-		}
-		return instance;
+	TMap<int,CMesh*> MeshMap;
+
+public:
+
+	static GeometryVertexBufferManager* Ins;
+	void LoadMeshes();
+	void Release();
+
+	CMesh* GetMesh(int meshID) const
+	{
+		return MeshMap.at(meshID);
 	}
-	void Init();
-	ID3D11Buffer* GetSphereVertexBuffer() const;
-	ID3D11Buffer* GetCubeVertexBuffer() const;
-	ID3D11Buffer* GetPlaneVertexBuffer() const;
-	ID3D11Buffer* GetAxisVertexBuffer() const;
-
-	int GetNumSphereVertices()const ;
-	int GetNumCubeVertices() const;
-	int GetNumPlaneVertices() const;
-private:
-	bool bIsInitialized = false;
-	ID3D11Buffer* SphereVertexBuffer; 
-	ID3D11Buffer* CubeVertexBuffer;
-	ID3D11Buffer* PlaneVertexBuffer;
-	ID3D11Buffer* AxisVertexBuffer;
-	
-	ID3D11Buffer* TranslateArrowVertexBuffer;
-	ID3D11Buffer* TranslateArrowIndexBuffer;
-	
-	int NumSphereVertices;
-	int NumCubeVertices;
-	int NumPlaneVertices;
-
-	GeometryVertexBufferManager() = default;
-	~GeometryVertexBufferManager();
-
-	GeometryVertexBufferManager(const GeometryVertexBufferManager&) = delete;
-	GeometryVertexBufferManager& operator=(const GeometryVertexBufferManager&) = delete;
 };
