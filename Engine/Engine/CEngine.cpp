@@ -177,6 +177,19 @@ void CEngine::Render()
 		return FMatrix::MakePerspectiveMatrix(fovy,ratio,zNear,zFar);
 	};
 
+	// 뷰포트 분리 -- 작업자 : sb
+	uint32 screenWidth = 1920;
+	uint32 screenHeight = 1080;
+	D3D11_VIEWPORT sceneViewPort = {};
+	sceneViewPort.TopLeftX = 300.0f;
+	sceneViewPort.TopLeftY = 0.0f;
+	sceneViewPort.Width = static_cast<float>(screenWidth - 300);
+	sceneViewPort.Height = static_cast<float>(screenHeight - 300);
+	sceneViewPort.MinDepth = 0.0f;
+	sceneViewPort.MaxDepth = 1.0f;
+
+
+
 	FCommonConstantBuffer commonCBufferData;
 	if(!bFourView)
 	{
@@ -192,7 +205,6 @@ void CEngine::Render()
 
 		// for문 돌면서 actor 그리기 
 		UINT offset = 0;
-		DeviceContext->IASetVertexBuffers(0,1,&CubeVertexBuffer,&Stride,&offset);
 		CSceneManager::Ins->GetScene().RenderScene(PSO::SimplePSO);
 	} 
 	else
@@ -263,7 +275,7 @@ void CEngine::Render()
 			DeviceContext->RSSetViewports(1,&vp[i]);
 			// for문 돌면서 actor 그리기 
 			UINT offset = 0;
-			DeviceContext->IASetVertexBuffers(0,1,&CubeVertexBuffer,&Stride,&offset);
+			//DeviceContext->IASetVertexBuffers(0,1,&CubeVertexBuffer,&Stride,&offset);
 			CSceneManager::Ins->GetScene().RenderScene(PSO::SimplePSO);
 		}
 	}
