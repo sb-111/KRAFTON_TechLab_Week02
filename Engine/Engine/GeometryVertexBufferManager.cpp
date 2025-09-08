@@ -134,9 +134,9 @@ FVertex plane_vertices[] =
 
 FVertex axis_vertices[] =
 {
-	{{0,0,0},{1, 0, 0, 1}},{{1,0,0},{1,0,0,1}},		// X
-	{{0,0,0},{0, 1, 0, 1}},{{0,1,0},{0,1,0,1}},		// Y
-	{{0,0,0},{0, 0, 1, 1}},{{0,0,1},{0,0,1,1}}		// Z
+	{{0,0,0},{1, 0, 0, 1}},{{3.0f, 0,0},{1,0,0,1}},		// X
+	{{0,0,0},{0, 1, 0, 1}},{{0,3.0f,0}, {0,1,0,1}},		// Y
+	{{0,0,0},{0, 0, 1, 1}},{{0,0,3.0f}, {0,0,1,1}}		// Z
 };
 
 void GeometryVertexBufferManager::Init()
@@ -181,6 +181,11 @@ ID3D11Buffer* GeometryVertexBufferManager::GetCubeVertexBuffer() const
 ID3D11Buffer* GeometryVertexBufferManager::GetPlaneVertexBuffer() const
 {
     return PlaneVertexBuffer;
+}
+
+ID3D11Buffer* GeometryVertexBufferManager::GetAxisVertexBuffer() const
+{
+	return AxisVertexBuffer;
 }
 
 GeometryVertexBufferManager::~GeometryVertexBufferManager()

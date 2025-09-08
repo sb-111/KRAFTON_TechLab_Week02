@@ -449,6 +449,29 @@ FMatrix FMatrix::MakeLookAt(FVector eye, FVector at, FVector up)
 	FMatrix view = T_inv * R_inv;
 	return view;
 }
+
+FMatrix FMatrix::MakeLookAtWithoutTranslation(FVector eye, FVector at, FVector up)
+{ 
+	FVector f = at; f.Normalize();
+	FVector r = up.Cross(f); r.Normalize();                // right  = up × forward (LH)
+	FVector u = f.Cross(r); u.Normalize();
+
+	FMatrix T_inv(
+		FVector4(1, 0, 0, 0.0f),
+		FVector4(0, 1, 0, 0.0f),
+		FVector4(0, 0, 1, 0.0f),
+		FVector4(0, 0, 0, 1)
+	);
+	 
+	FMatrix R_inv(
+		FVector4(r.X, r.Y, r.Z, 0.0f),   // col0
+		FVector4(u.X, u.Y, u.Z, 0.0f),   // col1
+		FVector4(f.X, f.Y, f.Z, 0.0f),   // col2
+		FVector4(0.0f, 0.0f, 0.0f, 1.0f) // col3 
+	);
+	FMatrix view = T_inv * R_inv;
+	return view;
+}
    
 FMatrix FMatrix::MakePerspectiveMatrix(float fovy, float aspect, float zNear, float zFar)
 {
