@@ -105,7 +105,8 @@ void CUIManager::DrawInspector()
 	}
 	if(ImGui::Button("Remove Scene"))
 	{
-
+		CSceneManager::Ins->RemoveScene();
+		selectedSceneName = CSceneManager::Ins->GetCurSceneName();
 	}
 
 	InspectorPos = ImGui::GetWindowPos();
