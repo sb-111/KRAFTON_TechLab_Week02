@@ -39,91 +39,35 @@ struct KeyBoard
 class InputManager
 {
 public:
-	inline void ProcessMessage(UINT msg,WPARAM wParam,LPARAM lParam)
-	{
-		static InputManager  instance;
-		return instance;		
+	static InputManager Get()
+	{ 
+		static InputManager instance;
+		return instance;
 	}
 
-	void ProcessMessage(UINT msg,WPARAM,LPARAM lParam);
+	void ProcessMessage(UINT msg,WPARAM wParam,LPARAM lParam);
+	 
 	inline int GetX() {	return mouse.CurPos.X; 	}
 	inline int GetY() {	return mouse.CurPos.Y; 	}
 
-	inline bool IsMouseDown(MouseButton button) const
-	{
-		switch(button)
-		{
-		case MouseButton::Right:
-		{
-			return mouse.RightDown && !mouse.PrevRightDown;
-		}
-		break;
-		
-		case MouseButton::Left:
-		{
-			return mouse.LeftDown && !mouse.PrevLeftDown;
-		}
-		break;
-
-		}
-	}
-
-	// 마우스 버튼 상태 (계속 눌려있는 상태)
-	inline bool IsMouseDrag(MouseButton button) const
-	{
-		switch(button)
-		{
-		
-		case MouseButton::Left:
-		return mouse.LeftDown && mouse.PrevLeftDown;
-
-		case MouseButton::Right:
-		return mouse.RightDown && mouse.PrevRightDown;
-		
-		case MouseButton::Middle:
-		return mouse.MiddelDown && mouse.PrevMiddleDown;
-		
-		}
-		
-		return false;
-	}
+	bool IsMouseDown(MouseButton button) const;
 	 
+	// 마우스 버튼 상태 (계속 눌려있는 상태)
+	bool IsMouseDrag(MouseButton button) const;
+
 	// 마우스 버튼이 방금 떼어졌는지 (한 프레임만)
-	inline bool IsMouseUp(MouseButton button) const
-	{
-		switch(button)
-		{
-		case MouseButton::Left: 
-		return !mouse.LeftDown && mouse.PrevLeftDown;
-
-		case MouseButton::Right:
-		return !mouse.RightDown && mouse.PrevRightDown;
-
-		case MouseButton::Middle:
-		return !mouse.MiddelDown && mouse.PrevMiddleDown;
-		}
-		return false;
-	}
+	bool IsMouseUp(MouseButton button) const;
 
 	#pragma endregion
 
 
 	#pragma region
 
-	inline bool IsKeyDown(int vk) const
-	{
-		return keyboard.Keys[VKeyToIdx(vk)] && !keyboard.PrevKeys[VKeyToIdx(vk)];
-	}
+	bool IsKeyDown(int vk) const;
 
-	inline bool IsKeyPressed(int vk) const
-	{
-		return keyboard.Keys[VKeyToIdx(vk)] && keyboard.PrevKeys[VKeyToIdx(vk)];
-	}
+	bool IsKeyPressed(int vk) const;
 
-	inline bool IsKeyUp(int vk) const
-	{
-		return !keyboard.Keys[VKeyToIdx(vk)];
-	}
+	bool IsKeyUp(int vk) const;
 
 	#pragma endregion
 	

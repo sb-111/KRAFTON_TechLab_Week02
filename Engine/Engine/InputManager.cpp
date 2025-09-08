@@ -44,24 +44,75 @@ void InputManager::ProcessMessage(UINT msg,WPARAM,LPARAM lParam)
 
 	}
 }
-bool InputManager::IsDown(MouseButton button) const
+bool InputManager::IsMouseDown(MouseButton button) const
 {
 	switch(button)
 	{
 	case MouseButton::Right:
 	{
-		return mouse.RightDown;
+		return mouse.RightDown && !mouse.PrevRightDown;
 	}
 	break;
 
 	case MouseButton::Left:
 	{
-		return mouse.LeftDown;
+		return mouse.LeftDown && !mouse.PrevLeftDown;
 	}
 	break;
 
 	}
-}void InputManager::EndFrame()
+}
+bool InputManager::IsMouseDrag(MouseButton button) const
+{
+	switch(button)
+	{
+
+	case MouseButton::Left:
+	return mouse.LeftDown && mouse.PrevLeftDown;
+
+	case MouseButton::Right:
+	return mouse.RightDown && mouse.PrevRightDown;
+
+	case MouseButton::Middle:
+	return mouse.MiddelDown && mouse.PrevMiddleDown;
+
+	}
+
+	return false;
+}
+
+bool InputManager::IsMouseUp(MouseButton button) const
+{
+	switch(button)
+	{
+	case MouseButton::Left:
+	return !mouse.LeftDown && mouse.PrevLeftDown;
+
+	case MouseButton::Right:
+	return !mouse.RightDown && mouse.PrevRightDown;
+
+	case MouseButton::Middle:
+	return !mouse.MiddelDown && mouse.PrevMiddleDown;
+	}
+	return false;
+}
+
+
+bool InputManager::IsKeyDown(int vk) const
+{
+	return keyboard.Keys[VKeyToIdx(vk)] && !keyboard.PrevKeys[VKeyToIdx(vk)];
+}
+
+bool InputManager::IsKeyPressed(int vk) const
+{
+	return keyboard.Keys[VKeyToIdx(vk)] && keyboard.PrevKeys[VKeyToIdx(vk)];
+}
+
+bool InputManager::IsKeyUp(int vk) const
+{
+	return !keyboard.Keys[VKeyToIdx(vk)];
+}
+void InputManager::EndFrame()
 { 
     mouse.PrevPos        = mouse.CurPos;
     mouse.PrevLeftDown   = mouse.LeftDown;

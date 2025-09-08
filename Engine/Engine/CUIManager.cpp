@@ -111,6 +111,10 @@ void CUIManager::DrawInspector()
 
 	InspectorPos = ImGui::GetWindowPos();
 	InspectorSize = ImGui::GetWindowSize();
+
+	ImGui::Begin("Viewport Mode");
+	ImGui::Checkbox("4 Viewports (Ortho+Persp)",&CEngine::gpCEngine->bFourView);
+	ImGui::End();
 }
 
 bool CUIManager::IsMouseInGUI(float mouseX, float mouseY)
