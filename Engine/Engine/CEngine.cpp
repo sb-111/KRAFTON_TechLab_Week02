@@ -382,7 +382,7 @@ LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 }
 void CEngine::Update(float deltaTime)
 {
-	CameraComponent.UpdateAngleAndDirection(gInput.GetX(),gInput.GetY(),ViewportInfo.Width,ViewportInfo.Height);
+	CameraComponent.UpdateAngleAndDirection(gInput.GetX(),gInput.GetY(),ViewportInfo);
 	CameraComponent.UpdatePositionByKey();
 	// UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
 

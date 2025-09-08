@@ -25,24 +25,37 @@ void UCameraComponent::Init(ID3D11DeviceContext * context)
 	D3DUtil::CreateCBufferUpdate(context, &ViewProjectionCBuffer,ViewProjectionCBufferData,sizeof(FCommonConstantBuffer));
 }
 
-void UCameraComponent::UpdateAngleAndDirection(int mouseX,int mouseY, float screenWidth, float screenHeight)
+void UCameraComponent::UpdateAngleAndDirection(float mouseX,float mouseY,const D3D11_VIEWPORT& viewportInfo)
 {
 	if(!gInput.IsMouseDrag(MouseButton::Right))
 	{
 		BEnableMouseDownStart = true;
 		return;
 	}
+	//else if(mouseX < viewportInfo.TopLeftX || mouseX > viewportInfo.TopLeftX + viewportInfo.Width || mouseY < viewportInfo.TopLeftY ||mouseY > viewportInfo.TopLeftY + viewportInfo.Height) // 마우스 위치가 viewport를 벗어나면
+	//{
+	//	return;
+	//}
 
-	if(BEnableMouseDownStart)
+	if(BEnableMouseDownStart) // 마우스 우클릭 최초 시작
 	{
+		if(mouseX < viewportInfo.TopLeftX || mouseX > viewportInfo.TopLeftX + viewportInfo.Width || mouseY < viewportInfo.TopLeftY ||mouseY > viewportInfo.TopLeftY + viewportInfo.Height) // 마우스 위치가 viewport를 벗어나면
+		{
+			return;
+		}
 		BEnableMouseDownStart = false;
 		
-		PreMouseNdcX = mouseX * 2.0f / screenWidth - 1.0f;
-		PreMouseNdcY = -mouseY * 2.0f / screenWidth + 1.0f;
+		/*PreMouseNdcX = mouseX * 2.0f / screenWidth - 1.0f;
+		PreMouseNdcY = -mouseY * 2.0f / screenWidth + 1.0f;*/
+
+		PreMouseNdcX = (mouseX - viewportInfo.TopLeftX) / viewportInfo.Width * 2.0f - 1.0f;
+		PreMouseNdcY = (mouseY - viewportInfo.TopLeftY) / viewportInfo.Height * 2.0f - 1.0f;
+		PreMouseNdcY *= -1.0f;
 	}
 
-	MouseNdcX = mouseX * 2.0f / screenWidth - 1.0f;
-	MouseNdcY = -mouseY * 2.0f / screenWidth + 1.0f;
+	MouseNdcX = (mouseX - viewportInfo.TopLeftX) / viewportInfo.Width * 2.0f - 1.0f;
+	MouseNdcY = (mouseY - viewportInfo.TopLeftY) / viewportInfo.Height * 2.0f - 1.0f;
+	MouseNdcY *= -1.0f;
 
 	MouseNdcX = MathUtil::Clamp(-1.0f,1.0f,MouseNdcX);
 	MouseNdcY = MathUtil::Clamp(-1.0f,1.0f,MouseNdcY);
