@@ -19,6 +19,7 @@
 
 //input
 #include "InputManager.h"
+#include "InputGlobal.h"
 
 
 ////////////Have to move to Camera.h////////////
@@ -106,9 +107,7 @@ bool RayPlaneHit(const Ray& r,const FVector& p0, FVector& N,FVector& outHit, flo
  
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam); 
 CEngine* CEngine::gpCEngine = nullptr; 
-
-InputManager gInput = InputManager::Get();
-
+  
 
 
 #pragma region MainLoop
@@ -139,6 +138,8 @@ void CEngine::Render()
 
 	DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 	  
+	//DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+	//Device
 
 	const float W = ViewportInfo.Width;
 	const float H = ViewportInfo.Height;
@@ -191,10 +192,7 @@ void CEngine::Render()
 		DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer);
 		DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 
-		DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
-
-		//DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView); 
-		//DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer); 
 		DeviceContext->RSSetViewports(1,&ViewportInfo);
 
 		// for문 돌면서 actor 그리기 
@@ -266,10 +264,7 @@ void CEngine::Render()
 			DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 
 			DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
-
-			//DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView); 
-			//DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
+			 
 			DeviceContext->RSSetViewports(1,&vp[i]);
 			// for문 돌면서 actor 그리기 
 			UINT offset = 0;
@@ -277,6 +272,11 @@ void CEngine::Render()
 			CSceneManager::Ins->GetScene().RenderScene(PSO::SimplePSO);
 		}
 	}
+}
+
+void CEngine::RenderAxis()
+{
+
 }
  
 bool CEngine::Run()
@@ -312,7 +312,7 @@ bool CEngine::Run()
 
 		CUIManager::Ins->DrawGUI();
 
-		gInput.EndFrame();
+		InputManager::Get().EndFrame();
 
 		SwapChain->Present(1, 0); // ȭ�� ǥ��
 	}

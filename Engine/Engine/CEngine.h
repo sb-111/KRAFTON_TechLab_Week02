@@ -58,6 +58,7 @@ private:
 	void Load();
 	void Update(float deltaTime);
 	void Render();
+	void RenderAxis();
 	void Release();
 
 	void CreateDeviceAndSwapChain(HWND hWindow);

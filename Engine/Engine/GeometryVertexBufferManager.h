@@ -26,6 +26,7 @@ private:
 	ID3D11Buffer* SphereVertexBuffer; 
 	ID3D11Buffer* CubeVertexBuffer;
 	ID3D11Buffer* PlaneVertexBuffer;
+	ID3D11Buffer* AxisVertexBuffer;
 	
 	int NumSphereVertices;
 	int NumCubeVertices;

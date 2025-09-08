@@ -35,16 +35,16 @@ struct KeyBoard
 	bool PrevKeys[256] = {false};
 	  
 };
-
+ 
 class InputManager
-{
+{  
 public:
-	static InputManager Get()
-	{ 
+	static InputManager& Get()
+	{  
 		static InputManager instance;
 		return instance;
 	}
-
+	 
 	void ProcessMessage(UINT msg,WPARAM wParam,LPARAM lParam);
 	 
 	inline int GetX() {	return mouse.CurPos.X; 	}

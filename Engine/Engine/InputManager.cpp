@@ -1,5 +1,8 @@
 #include "InputManager.h"
 
+InputManager& gInput = InputManager::Get();
+
+
 void InputManager::ProcessMessage(UINT msg,WPARAM,LPARAM lParam)
 {
 	switch(msg)
