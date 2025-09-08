@@ -3,26 +3,26 @@
 #include "Log.h"
 #include "UCameraComponent.h"
 #include "InputManager.h"
+#include "InputGlobal.h"
+#include "MathUtil.h"
+#include "CEngine.h"
 
 
 UCameraComponent::UCameraComponent()
-{
-	Up = FVector::UP;
-	Front = FVector::FRONT;
-	Right = FVector::RIGHT;
-
-	Yaw = 0.0f;
-	Pitch = 0.0f;
-
-	Position = {0.0f,0.0f,-10.0f};
-	MoveSpeed = 0.2f;
-
-	Fov = 30.0f;
-}
+	: Up(FVector::UP)
+	,Front(FVector::FRONT)
+	,Right(FVector::RIGHT)
+	,Yaw(0.0f)
+	,Pitch(0.0f)
+	,Position{0.0f,0.0f,-10.0f}
+	,MoveSpeed(0.2f)
+	,Fov(30.0f)
+	,RotationSpeed(1.0f)
+{}
 
 void UCameraComponent::UpdateAngleAndDirection(int mouseX,int mouseY, float screenWidth, float screenHeight)
 {
-	if(!InputManager::Get().IsMouseDrag(MouseButton::Right))
+	if(!gInput.IsMouseDrag(MouseButton::Right))
 	{
 		BEnableMouseDownStart = true;
 		return;
@@ -39,40 +39,29 @@ void UCameraComponent::UpdateAngleAndDirection(int mouseX,int mouseY, float scre
 	MouseNdcX = mouseX * 2.0f / screenWidth - 1.0f;
 	MouseNdcY = -mouseY * 2.0f / screenWidth + 1.0f;
 
-	if(MouseNdcX < -1.0f)
-	{
-		MouseNdcX = -1.0;
-	}
-	else if(MouseNdcX > 1.0f)
-	{
-		MouseNdcX = 1.0;
-	}
+	MouseNdcX = MathUtil::Clamp(-1.0f,1.0f,MouseNdcX);
+	MouseNdcY = MathUtil::Clamp(-1.0f,1.0f,MouseNdcY);
 
-	if(MouseNdcY < -1.0f)
-	{
-		MouseNdcY = -1.0;
-	} 
-	else if(MouseNdcY > 1.0f)
-	{
-		MouseNdcY = 1.0;
-	}
+	const float mouseNdcXDelta = MouseNdcX - PreMouseNdcX; // -2 ~2
+	const float mouseNdcYDelta = MouseNdcY - PreMouseNdcY; // -2 ~ 2
 
-	const float MouseNdcXDelta = MouseNdcX - PreMouseNdcX;
-	const float MouseNdcYDelta = MouseNdcY - PreMouseNdcY;
+	const float pitchDelta = -mouseNdcYDelta * 0.5f * 90.0f * RotationSpeed;
+	const float yawDelta = mouseNdcXDelta * 0.5f * 360.0f * RotationSpeed;
 
-	const float YawDelta = MouseNdcXDelta * 360.0f;
-	const float PitchDelta = -MouseNdcYDelta * 90.0f;
+	
+	Pitch += pitchDelta;
+	Yaw += yawDelta;
+	
+	Pitch = MathUtil::Clamp(-90.0f,90.0f,Pitch);
+	Yaw = MathUtil::Clamp(-360.0f,360.0f,Yaw);
 
-	Yaw += YawDelta;
-	Pitch += PitchDelta;
-
-	SetDirectionByRotation(Pitch,Yaw, 0.0f);
+	UpdateAngleAndDirectionByRotation(Pitch,Yaw, 0.0f);
 
 	PreMouseNdcX = MouseNdcX;
 	PreMouseNdcY = MouseNdcY;
 }
 
-void UCameraComponent::SetDirectionByRotation(float pitch,float yaw, float roll)
+void UCameraComponent::UpdateAngleAndDirectionByRotation(float pitch,float yaw, float roll)
 {
 	FMatrix rotationXM = FMatrix::MakeRotationXMatrix(pitch);
 	FMatrix rotationYM = FMatrix::MakeRotationYMatrix(yaw);
@@ -92,22 +81,53 @@ void UCameraComponent::SetDirectionByRotation(float pitch,float yaw, float roll)
 	Roll = roll;
 }
 
-void UCameraComponent::UpdatePosition()
+void UCameraComponent::UpdatePositionByKey()
 {
-	if(InputManager::Get().IsKeyPressed('W'))
+	if(gInput.IsKeyPressed('W'))
 	{
 		Position += MoveSpeed * Front;
 	}
-	if(InputManager::Get().IsKeyPressed('A'))
+	if(gInput.IsKeyPressed('A'))
 	{
 		Position += MoveSpeed * Right * -1.0f;
 	}
-	if(InputManager::Get().IsKeyPressed('S'))
+	if(gInput.IsKeyPressed('S'))
 	{
 		Position += MoveSpeed * Front * -1.0f;
 	}
-	if(InputManager::Get().IsKeyPressed('D'))
+	if(gInput.IsKeyPressed('D'))
 	{
 		Position += MoveSpeed * Right;
 	}
+
+	if(gInput.IsKeyPressed('Q'))
+	{
+		Position.Y += MoveSpeed;
+	}
+	if(gInput.IsKeyPressed('E'))
+	{
+		Position.Y -= MoveSpeed;
+	}
+}
+
+void UCameraComponent::UpdateAndSetVPData(float screenWidth,float screenHeight)
+{
+	float mouseX = InputManager::Get().GetX();
+	float mouseY = InputManager::Get().GetY();
+
+	UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
+	UpdatePositionByKey();
+
+	FVector eye = Position;
+	FVector at = Front;
+	FVector up = Up;
+
+	VPCBufferData.View = FMatrix::MakeLookAt(eye,at,up);
+	VPCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(Fov,1.0f,0.1f,100.0f);
+	//commonCBufferData.Perspective = FMatrix::MakeOrthographicMatrix(-10,10,-10,10,0.1f,100.0f);
+
+
+	/*D3DUtil::CBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),CommonCBuffer,CommonCBufferData);
+
+	CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,&CommonCBuffer);*/
 }

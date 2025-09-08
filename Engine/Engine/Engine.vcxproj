@@ -152,6 +152,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AActor.h" />
+    <ClInclude Include="MathUtil.h" />
     <ClInclude Include="UCameraComponent.h" />
     <ClInclude Include="CEngine.h" />
     <ClInclude Include="ConsoleWindow.h" />

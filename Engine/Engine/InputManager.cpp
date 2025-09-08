@@ -3,7 +3,7 @@
 InputManager& gInput = InputManager::Get();
 
 
-void InputManager::ProcessMessage(UINT msg,WPARAM,LPARAM lParam)
+void InputManager::ProcessMessage(UINT msg,WPARAM wParam,LPARAM lParam)
 {
 	switch(msg)
 	{
@@ -37,6 +37,22 @@ void InputManager::ProcessMessage(UINT msg,WPARAM,LPARAM lParam)
 		{
 			mouse.RightDown = true;
 		}
+		break;
+	}
+	case WM_RBUTTONUP:
+	{
+		mouse.RightDown = false;
+		break;
+	}
+
+	case WM_KEYDOWN:
+	{
+		keyboard.Keys[VKeyToIdx(wParam)] = true;
+		break;
+	}
+	case WM_KEYUP:
+	{
+		keyboard.Keys[VKeyToIdx(wParam)] = false;
 		break;
 	}
 

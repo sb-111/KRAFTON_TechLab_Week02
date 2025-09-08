@@ -1,6 +1,8 @@
 #pragma once
 #include "FVector.h"
 #include "FMatrix.h"
+#include "FConstant.h"
+#include "D3DUtil.h"
 //#include "USceneComponent.h"
 
 class UCameraComponent
@@ -11,9 +13,11 @@ public:
 
 	void UpdateAngleAndDirection(int mouseX,int mouseY,float screenWidth,float screenHeight);
 
-	void SetDirectionByRotation(float pitch, float yaw, float roll);
+	void UpdateAngleAndDirectionByRotation(float pitch, float yaw, float roll);
 
-	void UpdatePosition();
+	void UpdatePositionByKey();
+
+	void UpdateAndSetVPData(float screenWidth,float screenHeight);
 
 	FVector GetUp() const
 	{
@@ -43,6 +47,11 @@ public:
 		return rotation;
 	}
 
+	/*FCommonConstantBuffer& GetVPCBufferData()
+	{
+		return VPCBufferData;
+	}*/
+
 	void SetPosition(const FVector& pos)
 	{
 		Position = pos;
@@ -58,6 +67,8 @@ public:
 	{
 		Fov = fov;
 	}
+
+	
 
 private:
 	bool BEnableMouseDownStart;
@@ -83,4 +94,13 @@ private:
 
 	float MoveSpeed;
 	float Fov;
+
+	float RotationSpeed;
+
+	float ScreenWidth;
+	float ScreenHeight;
+
+public:
+	FCommonConstantBuffer VPCBufferData;
+	//ID3D11Buffer* CommonCBuffer = nullptr; // 구조 자체를 바꿔야 해서 나중에 수정
 };
