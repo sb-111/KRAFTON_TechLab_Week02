@@ -97,29 +97,6 @@ void CEngine::RenderOrtho()
 		return FMatrix::MakePerspectiveMatrix(fovy,ratio,zNear,zFar);
 	};
 
-	// 뷰포트 분리 -- 작업자 : sb
-	uint32 screenWidth = 1920;
-	uint32 screenHeight = 1080;
-	D3D11_VIEWPORT sceneViewPort = {};
-	sceneViewPort.TopLeftX = 300.0f;
-	sceneViewPort.TopLeftY = 0.0f;
-	sceneViewPort.Width = static_cast<float>(screenWidth - 300);
-	sceneViewPort.Height = static_cast<float>(screenHeight - 300);
-	sceneViewPort.MinDepth = 0.0f;
-	sceneViewPort.MaxDepth = 1.0f;
-
-
-
-	FCommonConstantBuffer commonCBufferData;
-	if(!bFourView)
-	{
-		// camera
-		CameraComponent.UpdateAndSetVPData(DeviceContext, ViewportInfo.Width,ViewportInfo.Height);
-		//D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,CameraComponent.ViewProjectionCBufferData);
-		CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,CameraComponent.GetCBuffer());
-	FVector eye = CameraComponent.GetPosition();
-	FVector at = CameraComponent.GetFront();
-	FVector up = CameraComponent.GetUp();
 
 	const FVector eyeTop    = {0,10,0};  // XZ 보기
 	const FVector atTop		= FVector::DOWN;
@@ -132,6 +109,15 @@ void CEngine::RenderOrtho()
 	const FVector eyeRight  = {10,0,0};  // YZ 보기
 	const FVector atRight	= FVector::LEFT;
 	const FVector upRight	= {0,1,0};
+	  
+
+	// camera
+	CameraComponent.UpdateAndSetVPData(DeviceContext,ViewportInfo.Width,ViewportInfo.Height);
+	//D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,CameraComponent.ViewProjectionCBufferData);
+	CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,CameraComponent.GetCBuffer());
+	FVector eye = CameraComponent.GetPosition();
+	FVector at = CameraComponent.GetFront();
+	FVector up = CameraComponent.GetUp();
 
 	FCommonConstantBuffer commonCBufferData;
 
@@ -203,15 +189,28 @@ void CEngine::RenderOrtho()
 		UINT offset = 0;
 		DeviceContext->IASetVertexBuffers(0,1,&CubeVertexBuffer,&Stride,&offset);
 		CSceneManager::Ins->GetScene().RenderScene(PSO::SimplePSO);
-	}
+	} 
 }
 void CEngine::RenderPersp()
 {
+	// 뷰포트 분리 -- 작업자 : sb
+	uint32 screenWidth = 1920;
+	uint32 screenHeight = 1080;
+	D3D11_VIEWPORT sceneViewPort = {};
+	sceneViewPort.TopLeftX = 300.0f;
+	sceneViewPort.TopLeftY = 0.0f;
+	sceneViewPort.Width = static_cast<float>(screenWidth - 300);
+	sceneViewPort.Height = static_cast<float>(screenHeight - 300);
+	sceneViewPort.MinDepth = 0.0f;
+	sceneViewPort.MaxDepth = 1.0f;
 
 	// camera
 	CameraComponent.UpdateAndSetVPData(DeviceContext,ViewportInfo.Width,ViewportInfo.Height);
 	//D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,CameraComponent.ViewProjectionCBufferData);
 	CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,CameraComponent.GetCBuffer());
+	FVector eye = CameraComponent.GetPosition();
+	FVector at = CameraComponent.GetFront();
+	FVector up = CameraComponent.GetUp();
 
 	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 
