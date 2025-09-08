@@ -64,6 +64,9 @@ private:
 	void Update(float deltaTime);
 	void Render();
 	void RenderEditor();
+	void RenderActors();
+	void RenderOrtho();
+	void RenderPersp();
 	 
 	void Release();
 

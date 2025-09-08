@@ -52,11 +52,28 @@ void CEngine::Render()
 
 	//먼저렌더링해야함
 	RenderEditor();
+
+	RenderActors(); 
+} 
+
+void CEngine::RenderActors()
+{ 
 	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
 	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
-	DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
-	  
+	DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer); 
+
+ 	if(!bFourView)
+	{
+		RenderPersp();
+	} 
+	else
+	{
+		RenderOrtho();
+	}
+}
+void CEngine::RenderOrtho()
+{
 	const float W = ViewportInfo.Width;
 	const float H = ViewportInfo.Height;
 
@@ -65,22 +82,6 @@ void CEngine::Render()
 	vp[1] = {W / 2.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
 	vp[2] = {0.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
 	vp[3] = {W / 2.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
-	 
-	FVector eye = CameraComponent.GetPosition(); 
-	FVector at = CameraComponent.GetFront(); 
-	FVector up = CameraComponent.GetUp();
-
-	const FVector eyeTop    = {0,10,0};  // XZ 보기
-	const FVector atTop		= FVector::DOWN;
-	const FVector upTop     = {0,0,1};
-	 
-	const FVector eyeFront  = {0,0,-10}; // XY 보기
-	const FVector atFront	= FVector::FRONT;
-	const FVector upFront   = {0,1,0};
-
-	const FVector eyeRight  = {10,0,0};  // YZ 보기
-	const FVector atRight	= FVector::LEFT;
-	const FVector upRight	= {0,1,0};
 
 	auto Ortho = [&](float w,float h)
 	{
@@ -96,98 +97,112 @@ void CEngine::Render()
 		return FMatrix::MakePerspectiveMatrix(fovy,ratio,zNear,zFar);
 	};
 
-	FCommonConstantBuffer commonCBufferData;
-	if(!bFourView)
-	{
-		// camera
-		CameraComponent.UpdateAndSetVPData(DeviceContext, ViewportInfo.Width,ViewportInfo.Height);
-		//D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,CameraComponent.ViewProjectionCBufferData);
-		CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,CameraComponent.GetCBuffer());
+	FVector eye = CameraComponent.GetPosition();
+	FVector at = CameraComponent.GetFront();
+	FVector up = CameraComponent.GetUp();
 
+	const FVector eyeTop    = {0,10,0};  // XZ 보기
+	const FVector atTop		= FVector::DOWN;
+	const FVector upTop     = {0,0,1};
+
+	const FVector eyeFront  = {0,0,-10}; // XY 보기
+	const FVector atFront	= FVector::FRONT;
+	const FVector upFront   = {0,1,0};
+
+	const FVector eyeRight  = {10,0,0};  // YZ 보기
+	const FVector atRight	= FVector::LEFT;
+	const FVector upRight	= {0,1,0};
+
+	FCommonConstantBuffer commonCBufferData;
+
+	for(int i = 0; i < 4; i++)
+	{
+		switch(i)
+		{
+		case 0:
+		{
+			commonCBufferData.View = FMatrix::MakeLookAt(eyeFront,atFront,upFront);
+
+			//cam TODO    
+			float fovY = (PI * 0.5f);
+			float D = (eye.Length() - 0.1f);
+			float halfH = D * tanf(fovY * 0.5f);
+			float halfW = halfH * (vp[0].Width / vp[0].Height);
+
+			commonCBufferData.Perspective = Ortho(halfW * 2,halfH * 2);
+		}
+		break;
+
+		case 1:
+		{
+			commonCBufferData.View = FMatrix::MakeLookAt(eyeTop,atTop,upTop);
+
+			float fovY = (PI * 0.5f);
+			float D = (eye.Length() - 0.1f);
+			float halfH = D * tanf(fovY * 0.5f);
+			float halfW = halfH * (vp[0].Width / vp[0].Height);
+
+			commonCBufferData.Perspective = Ortho(halfW * 2,halfH * 2);
+		}
+		break;
+
+		case 2:
+		{
+			commonCBufferData.View = FMatrix::MakeLookAt(eyeRight,atRight,upRight);
+
+			float fovY = (PI * 0.5f);
+			float D = (eye.Length() - 0.1f);
+			float halfH = D * tanf(fovY * 0.5f);
+			float halfW = halfH * (vp[0].Width / vp[0].Height);
+
+			commonCBufferData.Perspective = Ortho(halfW * 2.0f,halfH * 2.0f);
+		}
+		break;
+
+		case 3:
+		{
+			commonCBufferData.View = FMatrix::MakeLookAt(eye,at,up);
+
+			commonCBufferData.Perspective = Persp(90.0f,1.0f,0.1f,100.0f);
+		}
+		break;
+
+		default:
+		break;
+		}
+
+		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
+
+		DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer);
 		DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 
-		DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer); 
-		DeviceContext->RSSetViewports(1,&ViewportInfo);
+		DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 
+		DeviceContext->RSSetViewports(1,&vp[i]);
 		// for문 돌면서 actor 그리기 
 		UINT offset = 0;
 		DeviceContext->IASetVertexBuffers(0,1,&CubeVertexBuffer,&Stride,&offset);
 		CSceneManager::Ins->GetScene().RenderScene(PSO::SimplePSO);
-	} 
-	else
-	{
-		for(int i = 0; i < 4; i++)
-		{
-			switch(i)
-			{
-			case 0:
-			{
-				commonCBufferData.View = FMatrix::MakeLookAt(eyeFront,atFront,upFront);
-
-				//cam TODO    
-				float fovY = (PI * 0.5f);
-				float D = (eye.Length() - 0.1f);
-				float halfH = D * tanf(fovY * 0.5f);
-				float halfW = halfH * (vp[0].Width / vp[0].Height);
-
-				commonCBufferData.Perspective = Ortho(halfW * 2,halfH * 2);
-			}
-			break;
-
-			case 1:
-			{
-				commonCBufferData.View = FMatrix::MakeLookAt(eyeTop,atTop,upTop);
-
-				float fovY = (PI * 0.5f);
-				float D = (eye.Length() - 0.1f);
-				float halfH = D * tanf(fovY * 0.5f);
-				float halfW = halfH * (vp[0].Width / vp[0].Height);
-
-				commonCBufferData.Perspective = Ortho(halfW * 2,halfH * 2);
-			}
-			break;
-
-			case 2:
-			{
-				commonCBufferData.View = FMatrix::MakeLookAt(eyeRight,atRight,upRight);
-
-				float fovY = (PI * 0.5f);
-				float D = (eye.Length() - 0.1f);
-				float halfH = D * tanf(fovY * 0.5f);
-				float halfW = halfH * (vp[0].Width / vp[0].Height);
-
-				commonCBufferData.Perspective = Ortho(halfW * 2.0f,halfH * 2.0f);
-			}
-			break;
-
-			case 3:
-			{
-				commonCBufferData.View = FMatrix::MakeLookAt(eye,at,up);
-
-				commonCBufferData.Perspective = Persp(90.0f,1.0f,0.1f,100.0f);
-			}
-			break;
-
-			default:
-			break;
-			}
-
-			D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
-
-			DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer);
-			DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
-
-			DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
-			 
-			DeviceContext->RSSetViewports(1,&vp[i]);
-			// for문 돌면서 actor 그리기 
-			UINT offset = 0;
-			DeviceContext->IASetVertexBuffers(0,1,&CubeVertexBuffer,&Stride,&offset);
-			CSceneManager::Ins->GetScene().RenderScene(PSO::SimplePSO);
-		}
 	}
-} 
+}
+void CEngine::RenderPersp()
+{
 
+	// camera
+	CameraComponent.UpdateAndSetVPData(DeviceContext,ViewportInfo.Width,ViewportInfo.Height);
+	//D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,CameraComponent.ViewProjectionCBufferData);
+	CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,CameraComponent.GetCBuffer());
+
+	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
+
+	DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
+	DeviceContext->RSSetViewports(1,&ViewportInfo);
+
+	// for문 돌면서 actor 그리기 
+	UINT offset = 0;
+	DeviceContext->IASetVertexBuffers(0,1,&CubeVertexBuffer,&Stride,&offset);
+	CSceneManager::Ins->GetScene().RenderScene(PSO::SimplePSO);
+}
 void CEngine::RenderEditor()
 {
 
@@ -233,12 +248,7 @@ void CEngine::RenderEditor()
 	{ 
 		FVector eye = CameraComponent.GetPosition(); 
 		FVector at = CameraComponent.GetFront();  
-		FVector up = CameraComponent.GetUp();
-
-		//FMatrix view = FMatrix::MakeLookAt(eye,at,up); 
-		//FMatrix invView = FMatrix::MakeLookAtWithoutTranslation(eye,at,up);
-		//FMatrix invView = FMatrix::MakeOrthographicMatrix(-1.5, 1.5, -1.5, 1.5, 0.1f, 100);
-		//invView.Transpose();
+		FVector up = CameraComponent.GetUp(); 
 
 		// camera->world 회전(R), world->view 회전은 R^T
 		FMatrix Rcw = FMatrix::MakeLookAtWithoutTranslation(eye,at,up);
@@ -251,8 +261,7 @@ void CEngine::RenderEditor()
 		commonCBufferData.View = Rvw * Tview;
 		float aspect = ViewportInfo.Width / ViewportInfo.Height;
 		commonCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),aspect, 0.1f, 100.0f);
-		//commonCBufferData.Perspective = FMatrix::MakeOrthographicMatrix(-1.2f, 1.2f, -1.2f, 1.2f, 0.1f, 100.0f);
-
+ 
 		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
 	}
 
