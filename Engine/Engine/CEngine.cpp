@@ -23,89 +23,7 @@
 
 //Editer Redner
 #include "GeometryVertexBufferManager.h" 
-
-// ////////////Have to move to Camera.h////////////
-
-struct Ray
-{
-	FVector Origin ;
-	FVector Dir;
-};
-
-Ray ScreenToRay(int mouseX,int mouseY,
-				const FMatrix& invView,const FMatrix& invProj,
-				float viewportW,float viewportH, FVector& outNear, FVector& outFar)
-{
-	auto ndc = [&](float x,float y,float z)
-	{
-		float nx = 2.0f * (x / viewportW) - 1.0f;
-		float ny = 1.0f - 2.0f * (y / viewportH);
-
-		return FVector4(nx,ny,z,1.0f);
-	};
-
-	FVector4 pNear = ndc((float)mouseX, (float)mouseY, 0.0f);
-	FVector4 pFar = ndc((float)mouseX,(float)mouseY,1.0f);
-	    
-	auto Unproject = [&](FVector4 p)
-	{
-		FVector4 v = p *invProj;  
-		FVector4 w = v * invView;
-		w /= w.W;
-		return FVector(w.X,w.Y,w.Z);
-	};
-
-	FVector nearWS = Unproject(pNear);
-	FVector farWS = Unproject(pFar);
-
-	outNear = nearWS;
-	outFar = farWS;
-
-	Ray r;
-	r.Origin = nearWS;
-	r.Dir = (farWS - nearWS);
-	r.Dir.Normalize();
-	
-	return r; 
-}
-
-bool RayPlaneHit(const Ray& r,const FVector& p0, FVector& N,FVector& outHit, float& outT)
-{
-	// normal dot ( p - p )  
-	N.Normalize();
-
-	float denom = N.Dot(r.Dir);
-	
-	if(abs(denom) < 1e-10) return false;
-	
-	float dew =(p0 - r.Origin).Dot(N);
-
-	float t = dew / denom;
-	if(t < 0.0f) return false;
-	
-	outHit = r.Origin + r.Dir * t;
-	outT = t;
-
-	return true;
-}
-//
-//bool RayPlaneHit(const Ray& r, const FVector& p0, FVector& N, FVector& outHit, float& outT)
-//{
-//    N.Normalize();
-//    float denom = N.Dot(r.Dir);
-//    
-//    if(abs(denom) < 1e-10) return false;
-//    
-//    float planeD = N.Dot(p0);        // 평면까지의 거리
-//    float t = (planeD - N.Dot(r.Origin)) / denom;
-//    if(t < 0.0f) return false;
-//    
-//    outHit = r.Origin + r.Dir * t;
-//    outT = t;
-//    return true;
-//}
-
-////////////////////////////////////////////////
+#include "FRay.h"
  
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam); 
 CEngine* CEngine::gpCEngine = nullptr; 
@@ -134,7 +52,6 @@ void CEngine::Render()
 
 	//먼저렌더링해야함
 	RenderEditor();
-
 	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
 	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
@@ -665,11 +582,11 @@ void CEngine::Update(float deltaTime)
 			FVector modelPos = rootComponent->GetRelativeLocation();
 			 
 			FVector outNear;
-			Ray mouseRay = ScreenToRay(gInput.GetX(), gInput.GetY(), invView, invProj,
+			FRay mouseRay = FRay::ScreenToRay(gInput.GetX(), gInput.GetY(), invView, invProj,
 									 ViewportInfo.Width, ViewportInfo.Height, initNear, initFar);
 			 
 			float t;
-			if(RayPlaneHit(mouseRay, modelPos, dragPlaneNormal,initHit, t))
+			if(FRay::RayPlaneHit(mouseRay, modelPos, dragPlaneNormal,initHit, t))
 			{
 				initPos = modelPos; // initHit;
 				dragOffset = FVector(0.0f, 0.0f, 0.0f);//  modelPos - initHit;  
@@ -688,7 +605,7 @@ void CEngine::Update(float deltaTime)
 		// world 좌표 발생
 		FVector curNear;
 		FVector curFar;
-		Ray mouseRay = ScreenToRay(gInput.GetX(),gInput.GetY(),invView,invProj,
+		FRay mouseRay = FRay::ScreenToRay(gInput.GetX(),gInput.GetY(),invView,invProj,
 								 ViewportInfo.Width,ViewportInfo.Height,curNear,curFar);
 
 		FVector moveOffset = (curFar - curNear);
