@@ -11,6 +11,9 @@
 #include "PSOResource.h"
 
 #include "CUIManager.h"
+#include "UCameraComponent.h"
+
+
 
 #define PICKING_CBUFFER 2
 
@@ -126,6 +129,9 @@ public:
 	static bool bFourView;
 
 
+	float Fov;
+
+	UCameraComponent CameraComponent;
 private:
 };
 
