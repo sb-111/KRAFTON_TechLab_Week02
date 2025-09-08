@@ -12,7 +12,7 @@ public:
 
 	void Init(ID3D11DeviceContext* context);
 
-	void UpdateAngleAndDirection(int mouseX,int mouseY,float screenWidth,float screenHeight);
+	void UpdateAngleAndDirection(float mouseX,float mouseY,const D3D11_VIEWPORT& viewportInfo);
 
 	void UpdateAngleAndDirectionByRotation(float pitch, float yaw, float roll);
 
