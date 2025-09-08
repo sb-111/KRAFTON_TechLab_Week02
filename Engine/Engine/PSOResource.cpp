@@ -8,16 +8,20 @@ ID3D11DepthStencilState* AxisDSS = nullptr;
 
 ID3D11RasterizerState* RasterizerState = nullptr;
 ID3D11RasterizerState* AxisRasterizerState = nullptr;
+ID3D11RasterizerState* GridTerrainRasterizerState = nullptr;
 
 ID3D11InputLayout* SimpleInputLayout= nullptr;
 ID3D11VertexShader* SimpleVS= nullptr;
+ID3D11VertexShader* GridTerrainVS = nullptr;
 
 ID3D11PixelShader* SimplePS= nullptr;
 ID3D11PixelShader* PickingPS= nullptr;
+ID3D11PixelShader* GridTerrainPS= nullptr;
 
 CPipelineStateObject* SimplePSO = nullptr;
 CPipelineStateObject* PickingPSO= nullptr; 
 CPipelineStateObject* AxisPSO = nullptr;
+CPipelineStateObject* GridTerrainPSO = nullptr;
 
 
 void InitDSS()
@@ -51,12 +55,20 @@ void InitRasterizerState()
 	//axisDesc.MultisampleEnable     = TRUE;     
 	//axisDesc.AntialiasedLineEnable = TRUE;     
 	D3DUtil::CreateRasterizerState(&AxisRasterizerState, axisDesc);
+
+	D3D11_RASTERIZER_DESC gridTerrainDesc = {};
+	gridTerrainDesc.CullMode = D3D11_CULL_NONE;
+	gridTerrainDesc.FillMode = D3D11_FILL_SOLID;
+	gridTerrainDesc.FrontCounterClockwise = false;
+	D3DUtil::CreateRasterizerState(&GridTerrainRasterizerState,gridTerrainDesc);
 }
 void InitShader()
 {
 	D3DUtil::CreateVSAndInputLayout(L"ShaderW0.hlsl",&SimpleVS,&SimpleInputLayout);
 	D3DUtil::CreatePS(L"ShaderW0.hlsl",&SimplePS);
 	D3DUtil::CreatePS(L"PickingPS.hlsl",&PickingPS);
+	D3DUtil::CreateVSAndInputLayout(L"GridTerrainVS.hlsl",&GridTerrainVS,&SimpleInputLayout);
+	D3DUtil::CreatePS(L"GridTerrainPS.hlsl",&GridTerrainPS);
 }
 void InitPSO()
 {
@@ -80,6 +92,13 @@ void InitPSO()
 	AxisPSO->VS = SimpleVS;
 	AxisPSO->PS = SimplePS;
 	AxisPSO->DepthStencilState = AxisDSS;
+
+	GridTerrainPSO = new CPipelineStateObject();
+	GridTerrainPSO->RasterizerState = GridTerrainRasterizerState;
+	GridTerrainPSO->Inputlayout = SimpleInputLayout;
+	GridTerrainPSO->VS = GridTerrainVS;
+	GridTerrainPSO->PS = GridTerrainPS;
+	GridTerrainPSO->DepthStencilState = SimpleDSS;
 }
 
 void InitPSOResource()
@@ -99,10 +118,12 @@ void ReleasePSOResource()
 
 	SimplePS->Release();
 	PickingPS->Release();
+	GridTerrainPS->Release();
 
 
 	delete SimplePSO;
 	delete PickingPSO;
+	delete GridTerrainPSO;
 
 }
 }
