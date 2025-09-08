@@ -4,13 +4,14 @@
 namespace PSO
 {
 ID3D11DepthStencilState* SimpleDSS = nullptr;
-ID3D11DepthStencilState* AxisDSS = nullptr;
+ID3D11DepthStencilState* GizmoDSS = nullptr;
 
 ID3D11RasterizerState* RasterizerState = nullptr;
-ID3D11RasterizerState* AxisRasterizerState = nullptr;
+ID3D11RasterizerState* GizmoRasterizerState = nullptr;
 ID3D11RasterizerState* GridTerrainRasterizerState = nullptr;
 
 ID3D11InputLayout* SimpleInputLayout= nullptr;
+
 ID3D11VertexShader* SimpleVS= nullptr;
 ID3D11VertexShader* GridTerrainVS = nullptr;
 
@@ -20,7 +21,7 @@ ID3D11PixelShader* GridTerrainPS= nullptr;
 
 CPipelineStateObject* SimplePSO = nullptr;
 CPipelineStateObject* PickingPSO= nullptr; 
-CPipelineStateObject* AxisPSO = nullptr;
+CPipelineStateObject* GizmoPSO = nullptr;
 CPipelineStateObject* GridTerrainPSO = nullptr;
 
 
@@ -33,12 +34,12 @@ void InitDSS()
 	desc.StencilEnable = false;
 	D3DUtil::CreateDepthStencilState(&SimpleDSS,desc);
 
-	D3D11_DEPTH_STENCIL_DESC axisDesc = {};
-	axisDesc.DepthEnable = true;
-	axisDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
-	axisDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
-	axisDesc.StencilEnable = false;
-	D3DUtil::CreateDepthStencilState(&AxisDSS, axisDesc); 
+	D3D11_DEPTH_STENCIL_DESC GizmoDesc = {};
+	GizmoDesc.DepthEnable = true;
+	GizmoDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+	GizmoDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+	GizmoDesc.StencilEnable = false;
+	D3DUtil::CreateDepthStencilState(&GizmoDSS, GizmoDesc); 
 }
 void InitRasterizerState()
 {
@@ -48,13 +49,13 @@ void InitRasterizerState()
 	desc.FrontCounterClockwise = false;
 	D3DUtil::CreateRasterizerState(&RasterizerState, desc);
 
-	D3D11_RASTERIZER_DESC axisDesc = {};
- 	axisDesc.FillMode              = D3D11_FILL_SOLID;
-	axisDesc.CullMode              = D3D11_CULL_NONE;
-	axisDesc.ScissorEnable         = TRUE;    
-	//axisDesc.MultisampleEnable     = TRUE;     
-	//axisDesc.AntialiasedLineEnable = TRUE;     
-	D3DUtil::CreateRasterizerState(&AxisRasterizerState, axisDesc);
+	D3D11_RASTERIZER_DESC GizmoDesc = {};
+ 	GizmoDesc.FillMode              = D3D11_FILL_SOLID;
+	GizmoDesc.CullMode              = D3D11_CULL_NONE;
+	GizmoDesc.ScissorEnable         = TRUE;    
+	//GizmoDesc.MultisampleEnable     = TRUE;     
+	//GizmoDesc.AntialiasedLineEnable = TRUE;     
+	D3DUtil::CreateRasterizerState(&GizmoRasterizerState, GizmoDesc);
 
 	D3D11_RASTERIZER_DESC gridTerrainDesc = {};
 	gridTerrainDesc.CullMode = D3D11_CULL_NONE;
@@ -86,12 +87,12 @@ void InitPSO()
 	PickingPSO->PS = PickingPS;
 	PickingPSO->DepthStencilState = SimpleDSS;
 
-	AxisPSO = new CPipelineStateObject();
-	AxisPSO->RasterizerState = AxisRasterizerState;
-	AxisPSO->Inputlayout = SimpleInputLayout;
-	AxisPSO->VS = SimpleVS;
-	AxisPSO->PS = SimplePS;
-	AxisPSO->DepthStencilState = AxisDSS;
+	GizmoPSO = new CPipelineStateObject();
+	GizmoPSO->RasterizerState = GizmoRasterizerState;
+	GizmoPSO->Inputlayout = SimpleInputLayout;
+	GizmoPSO->VS = SimpleVS;
+	GizmoPSO->PS = SimplePS;
+	GizmoPSO->DepthStencilState = GizmoDSS;
 
 	GridTerrainPSO = new CPipelineStateObject();
 	GridTerrainPSO->RasterizerState = GridTerrainRasterizerState;

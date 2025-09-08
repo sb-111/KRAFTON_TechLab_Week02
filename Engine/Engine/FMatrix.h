@@ -8,56 +8,62 @@ const float PI = 3.14159265359f;
 
 /**
 * Row(Vector) Major Matrix
-* A four-dimensional Matrix 
+* A four-dimensional Matrix
 */
 
 struct FMatrix
-{ 
+{
 public:
 	FMatrix();
-	FMatrix(FVector4 col0, FVector4 col1, FVector4 col2, FVector4 col3);
+	FMatrix(const FVector4& col0,const FVector4& col1,const FVector4& col2,const FVector4& col3);
 
 public:
 	void Transpose();
-	 
-	void RowToColumn() { Transpose(); }
-	void ColumnToRow() { Transpose(); }
+
+	void RowToColumn() {
+		Transpose();
+	}
+	void ColumnToRow() {
+		Transpose();
+	}
 
 	FMatrix  operator+(const FMatrix& rhs) const;
 	FMatrix& operator+=(const FMatrix& rhs);
 	FMatrix  operator-(const FMatrix& rhs) const;
 	FMatrix& operator-=(const FMatrix& rhs);
 
-	FMatrix operator*(const FMatrix& rhs) const;   
-	FMatrix  operator*(const float rhs) const; 
+	FMatrix operator*(const FMatrix& rhs) const;
+	FMatrix  operator*(const float rhs) const;
 
-	FMatrix& operator*=(const float rhs);  
+	FMatrix& operator*=(const float rhs);
 
 	static const FMatrix Identity;
 
-public:    
-	bool Inverse(FMatrix& out) const; 
+public:
+	bool Inverse(FMatrix& out) const;
 
-	static FMatrix MakeScaleMatrix(float scale);
-	static FMatrix MakeScaleMatrix(float scale0, float scale1, float scale2); 
+	static FMatrix MakeScaleMatrix(const float scale);
+	static FMatrix MakeScaleMatrix(const FVector& scale);
+	static FMatrix MakeScaleMatrix(const float scale0,const float scale1,const float scale2);
 
-	static FMatrix MakeRotationXMatrix(float degree);
-	static FMatrix MakeRotationYMatrix(float degree);
-	static FMatrix MakeRotationZMatrix(float degree);
-	  
-	static FMatrix MakeTranslationMatrix(FVector tranlation);
-	static FMatrix MakeTranslationMatrix(FVector4 tranlation);
+	static FMatrix MakeRotationEulerMatrix(const FVector& rotDegree);
+	static FMatrix MakeRotationXMatrix(const float degree);
+	static FMatrix MakeRotationYMatrix(const float degree);
+	static FMatrix MakeRotationZMatrix(const float degree);
 
-	static FMatrix MakeLookAt(FVector eye, FVector at, FVector up);
-	static FMatrix MakeLookAtWithoutTranslation(FVector at, FVector up);
- 	static FMatrix MakePerspectiveMatrix(float fovy, float aspect, float zNear, float zFar); 
-	static FMatrix MakeOrthographicMatrix(float left, float right, float bottom, float top, float zNear, float zFar);
+	static FMatrix MakeTranslationMatrix(const FVector& tranlation);
+	static FMatrix MakeTranslationMatrix(const FVector4& tranlation);
 
-	static FMatrix L_MakePerspectiveMatrix(float fovz, float aspect, float zNear, float zFar);
-	static FMatrix L_MakeLookAt(FVector eye, FVector at, FVector up);
+	static FMatrix MakeModelMatrix(const FVector& pos,const FVector& rot,const FVector& scale);
+	static FMatrix MakeLookAt(const FVector& eye,const FVector& at,const FVector& up);
+	static FMatrix MakeLookAtWithoutTranslation(const FVector& at,const FVector& up);
+	static FMatrix MakePerspectiveMatrix(const float fovy,const float aspect,const float zNear,const float zFar);
+	static FMatrix MakeOrthographicMatrix(const float left,const float right,const float bottom,const float top,const float zNear,const float zFar);
+
+	static FMatrix L_MakePerspectiveMatrix(const float fovz,const float aspect,const float zNear,const float zFar);
+	static FMatrix L_MakeLookAt(const FVector& eye,const FVector& at,const FVector& up);
 
 public:
 	float M[4][4];
-	 
+
 };
- 

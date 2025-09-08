@@ -130,12 +130,13 @@ void CUIManager::DrawInspector()
 		selectedSceneName = CSceneManager::Ins->GetCurSceneName();
 	}
 
+
+	ImGui::Dummy(ImVec2(0.0f,20.0f));
+	ImGui::Checkbox("4 Viewports (Ortho+Persp)",&CEngine::gpCEngine->bFourView);
+
 	InspectorPos = ImGui::GetWindowPos();
 	InspectorSize = ImGui::GetWindowSize();
 
-	ImGui::Begin("Viewport Mode");
-	ImGui::Checkbox("4 Viewports (Ortho+Persp)",&CEngine::gpCEngine->bFourView);
-	ImGui::End();
 }
 
 bool CUIManager::IsMouseInGUI(float mouseX, float mouseY)

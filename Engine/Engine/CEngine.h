@@ -12,6 +12,7 @@
 
 #include "CUIManager.h"
 #include "UCameraComponent.h"
+#include "CGizmo.h"
 
 
 
@@ -125,6 +126,11 @@ public:
 	static CEngine* gpCEngine;
 	UCameraComponent CameraComponent;
 	bool bFourView;
+
+	CGizmo* WorldAxisGizmo;
+	CGizmo* ScaleGizmoX;
+	CGizmo* ScaleGizmoY;
+	CGizmo* ScaleGizmoZ;
 
 private:
 };

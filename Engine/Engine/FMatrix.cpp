@@ -34,7 +34,7 @@ FMatrix::FMatrix()
 	M[3][3] = 0.0f; 
 } 
  
-FMatrix::FMatrix(FVector4 col0, FVector4 col1, FVector4 col2, FVector4 col3)
+FMatrix::FMatrix(const FVector4& col0,const FVector4& col1,const FVector4& col2,const FVector4& col3)
 {
 	M[0][0] = col0.X;
 	M[1][0] = col0.Y;
@@ -346,7 +346,7 @@ FMatrix& FMatrix::operator*=(const float rhs)
 
 
 
-FMatrix FMatrix::MakeScaleMatrix(float scale)
+FMatrix FMatrix::MakeScaleMatrix(const float scale)
 {
 	return FMatrix(
 		FVector4(scale, 0.0f, 0.0f, 0.0f),
@@ -356,18 +356,28 @@ FMatrix FMatrix::MakeScaleMatrix(float scale)
 	);
 }
 
-
-FMatrix FMatrix::MakeScaleMatrix(float scale0, float scale1, float scale2)
+FMatrix FMatrix::MakeScaleMatrix(const FVector& scale)
 {
 	return FMatrix(
-		FVector4(scale0, 0.0f, 0.0f, 0.0f),
-		FVector4(0.0f, scale1, 0.0f, 0.0f),
-		FVector4(0.0f, 0.0f, scale2, 0.0f),
-		FVector4(0.0f, 0.0f, 0.0f, 1.0f)
+		FVector4(scale.X,0.0f,0.0f,0.0f),
+		FVector4(0.0f,scale.Y,0.0f,0.0f),
+		FVector4(0.0f,0.0f,scale.Z,0.0f),
+		FVector4(0.0f,0.0f,0.0f,1.0f)
 	);
 }
 
-FMatrix FMatrix::MakeRotationXMatrix(float degree)
+
+FMatrix FMatrix::MakeScaleMatrix(const float scale0,const float scale1,const  float scale2)
+{
+	return FMatrix(
+		FVector4(scale0,0.0f,0.0f,0.0f),
+		FVector4(0.0f,scale1,0.0f,0.0f),
+		FVector4(0.0f,0.0f,scale2,0.0f),
+		FVector4(0.0f,0.0f,0.0f,1.0f)
+	);
+}
+
+FMatrix FMatrix::MakeRotationXMatrix(const float degree)
 {
 	float rad = degree * (PI / 180.0f);
 	float c = std::cos(rad);
@@ -381,7 +391,7 @@ FMatrix FMatrix::MakeRotationXMatrix(float degree)
 	);
 }
 
-FMatrix FMatrix::MakeRotationYMatrix(float degree)
+FMatrix FMatrix::MakeRotationYMatrix(const float degree)
 {
 	float rad = degree * (PI / 180.0f);
 	float c = std::cos(rad);
@@ -395,7 +405,7 @@ FMatrix FMatrix::MakeRotationYMatrix(float degree)
 	);
 }
 
-FMatrix FMatrix::MakeRotationZMatrix(float degree)
+FMatrix FMatrix::MakeRotationZMatrix(const float degree)
 {
 	float rad = degree * (PI / 180.0f);
 	float c = std::cos(rad);
@@ -408,7 +418,13 @@ FMatrix FMatrix::MakeRotationZMatrix(float degree)
 		FVector4(0.0f, 0.0f, 0.0f, 1.0f)
 	);
 }
-FMatrix FMatrix::MakeTranslationMatrix(FVector tranlation)
+
+FMatrix FMatrix::MakeRotationEulerMatrix(const FVector& rotDegree)
+{
+	return MakeRotationXMatrix(rotDegree.X)*  MakeRotationXMatrix(rotDegree.Y)* MakeRotationXMatrix(rotDegree.Z);
+}
+
+FMatrix FMatrix::MakeTranslationMatrix(const FVector& tranlation)
 {
 	return FMatrix(
 		FVector4(1.0f,0.0f,0.0f,tranlation.X),
@@ -417,7 +433,7 @@ FMatrix FMatrix::MakeTranslationMatrix(FVector tranlation)
 		FVector4(0.0f,0.0f,0.0,1.0f)
 	);
 }
-FMatrix FMatrix::MakeTranslationMatrix(FVector4 tranlation)
+FMatrix FMatrix::MakeTranslationMatrix(const FVector4& tranlation)
 {
 	return FMatrix(
 		FVector4(1.0f, 0.0f, 0.0f, tranlation.X),
@@ -427,7 +443,11 @@ FMatrix FMatrix::MakeTranslationMatrix(FVector4 tranlation)
 	);
 }
 
-FMatrix FMatrix::MakeLookAt(FVector eye, FVector at, FVector up)
+FMatrix FMatrix::MakeModelMatrix(const FVector& pos,const FVector& rot,const FVector& scale)
+{
+	return MakeTranslationMatrix(pos) * MakeRotationXMatrix(rot.X)*  MakeRotationXMatrix(rot.Y)* MakeRotationXMatrix(rot.Z)* MakeScaleMatrix(scale);
+}
+FMatrix FMatrix::MakeLookAt(const FVector& eye,const FVector& at,const FVector& up)
 { 
 	FVector f = at; f.Normalize();
 	FVector r = up.Cross(f); r.Normalize();                // right  = up × forward (LH)
@@ -450,7 +470,7 @@ FMatrix FMatrix::MakeLookAt(FVector eye, FVector at, FVector up)
 	return view;
 }
 
-FMatrix FMatrix::MakeLookAtWithoutTranslation(FVector at, FVector up)
+FMatrix FMatrix::MakeLookAtWithoutTranslation(const FVector& at,const FVector& up)
 { 
 	FVector f = at; f.Normalize();
 	FVector r = up.Cross(f); r.Normalize();                // right  = up × forward (LH)
@@ -473,7 +493,7 @@ FMatrix FMatrix::MakeLookAtWithoutTranslation(FVector at, FVector up)
 	return view;
 }
    
-FMatrix FMatrix::MakePerspectiveMatrix(float fovy, float aspect, float zNear, float zFar)
+FMatrix FMatrix::MakePerspectiveMatrix(const float fovy,const float aspect,const float zNear,const float zFar)
 {
 	const float rad = fovy * (PI / 180.0f);
 	const float yScale = 1.0f / std::tan(rad * 0.5f);
@@ -490,7 +510,7 @@ FMatrix FMatrix::MakePerspectiveMatrix(float fovy, float aspect, float zNear, fl
 		FVector4(0.0f, 0.0f, 1.0f, 0.0f)
 	); 
 }
-FMatrix FMatrix::MakeOrthographicMatrix(float left,float right,float bottom,float top,float zNear,float zFar)
+FMatrix FMatrix::MakeOrthographicMatrix(const float left,const float right,const float bottom,const float top,const float zNear,const float zFar)
 {
 	return FMatrix(
 	FVector4(2.0f / (right - left), 0.0f , 0.0f,-(right + left) / (right - left)),
@@ -507,7 +527,7 @@ FMatrix FMatrix::MakeOrthographicMatrix(float left,float right,float bottom,floa
 // x: forward 
 // y: right
 // z: up
-FMatrix FMatrix::L_MakeLookAt(FVector eye, FVector at, FVector up)
+FMatrix FMatrix::L_MakeLookAt(const FVector& eye,const FVector& at,const FVector& up)
 {
 	// X
 	FVector forward = at - eye; 
@@ -541,7 +561,7 @@ FMatrix FMatrix::L_MakeLookAt(FVector eye, FVector at, FVector up)
 	return camInvTM* camInvVM; 
 }
 
-FMatrix FMatrix::L_MakePerspectiveMatrix(float fovz, float aspect, float zNear, float zFar)
+FMatrix FMatrix::L_MakePerspectiveMatrix(const float fovz,const float aspect,const float zNear,const float zFar)
 {
 	const float sy = 1.0f / std::tan(fovz * 0.5f);
 	const float sx = sy / aspect;

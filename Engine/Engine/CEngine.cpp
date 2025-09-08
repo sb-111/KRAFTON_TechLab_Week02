@@ -253,7 +253,7 @@ void CEngine::RenderEditor()
 		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
 	}
 
-	PSO::AxisPSO->SetRenderState();
+	PSO::GizmoPSO->SetRenderState();
 
 	GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::AxisGizmoMeshID)->Draw();
 }
