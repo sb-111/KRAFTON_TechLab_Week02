@@ -1,12 +1,16 @@
 #pragma once
 
+
 struct FVector;
 struct FVector4;
- 
+
+const float PI = 3.14159265359f;
+
 /**
 * Row(Vector) Major Matrix
 * A four-dimensional Matrix 
 */
+
 struct FMatrix
 { 
 public:
@@ -46,7 +50,8 @@ public:
 
 	static FMatrix MakeLookAt(FVector eye, FVector at, FVector up);
  	static FMatrix MakePerspectiveMatrix(float fovy, float aspect, float zNear, float zFar); 
-	
+	static FMatrix MakeOrthographicMatrix(float left, float right, float bottom, float top, float zNear, float zFar);
+
 	static FMatrix L_MakePerspectiveMatrix(float fovz, float aspect, float zNear, float zFar);
 	static FMatrix L_MakeLookAt(FVector eye, FVector at, FVector up);
 

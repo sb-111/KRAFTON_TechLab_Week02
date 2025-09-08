@@ -6,7 +6,7 @@
 #include <utility>
 #include <cassert>
 
-const float PI = 3.1415926535f;
+
 
 const FMatrix FMatrix::Identity = { FVector4(1,0,0,0),FVector4(0,1,0,0),FVector4(0,0,1,0),FVector4(0,0,0,1) };
 
@@ -429,7 +429,7 @@ FMatrix FMatrix::MakeTranslationMatrix(FVector4 tranlation)
 
 FMatrix FMatrix::MakeLookAt(FVector eye, FVector at, FVector up)
 { 
-	FVector f = at;                   
+	FVector f = at; f.Normalize();
 	FVector r = up.Cross(f); r.Normalize();                // right  = up × forward (LH)
 	FVector u = f.Cross(r); u.Normalize();
 
@@ -466,7 +466,19 @@ FMatrix FMatrix::MakePerspectiveMatrix(float fovy, float aspect, float zNear, fl
 		FVector4(0.0f, 0.0f, A, B),
 		FVector4(0.0f, 0.0f, 1.0f, 0.0f)
 	); 
-} 
+}
+FMatrix FMatrix::MakeOrthographicMatrix(float left,float right,float bottom,float top,float zNear,float zFar)
+{
+	return FMatrix(
+	FVector4(2.0f / (right - left), 0.0f , 0.0f,-(right + left) / (right - left)),
+	FVector4(0.0f, 2.0f / (top - bottom), 0.0f, -(top + bottom) / (top - bottom)),
+	FVector4(0.0f, 0.0f, -2.0f / (zFar - zNear), -(zFar + zNear) / (zFar - zNear)),
+	FVector4(0.0f, 0.0f, 0.0f, 1.0f)
+	);
+
+	return FMatrix();
+}
+
 
 #pragma region Legacy 
 // x: forward 
