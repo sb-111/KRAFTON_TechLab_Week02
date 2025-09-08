@@ -119,7 +119,8 @@ FCommonConstantBuffer UCameraComponent::GetCommonCBuffer(float width, float heig
 	FCommonConstantBuffer data;
 
 	data.View = FMatrix::MakeLookAt(Position, Front, Up);
-	data.Perspective = FMatrix::MakePerspectiveMatrix(Fov,1.0f,0.1f,100.0f);
+	float aspectRatio = width / height;
+	data.Perspective = FMatrix::MakePerspectiveMatrix(Fov,aspectRatio,0.1f,100.0f);
 	// 이건 업데이트에서 해야하는데
 	// UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
 	//UpdatePositionByKey();
