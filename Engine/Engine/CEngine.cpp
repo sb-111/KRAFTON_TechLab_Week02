@@ -24,9 +24,9 @@
 //Editer Redner
 #include "GeometryVertexBufferManager.h" 
 #include "FRay.h"
- 
-extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam); 
-CEngine* CEngine::gpCEngine = nullptr; 
+
+extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
+CEngine* CEngine::gpCEngine = nullptr;
 
 const FVector eyeTop    = {0,10,0};  // XZ 보기
 const FVector atTop		= {0,-1,0};
@@ -66,8 +66,8 @@ void CEngine::Render()
 	//먼저렌더링해야함
 	RenderEditor();
 
-	RenderActors(); 
-} 
+	RenderActors();
+}
 
 int CEngine::RenderPickIDAndRead(int mouseX,int mouseY)
 {
@@ -126,17 +126,16 @@ int CEngine::RenderPickIDAndRead(int mouseX,int mouseY)
 	return picked; // 0 == 히트 없음 
 }
 void CEngine::RenderActors()
-{ 
+{
 	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
 	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
-	DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer); 
+	DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 
- 	if(!bFourView)
+	if(!bFourView)
 	{
 		RenderPersp();
-	} 
-	else
+	} else
 	{
 		RenderOrtho();
 	}
@@ -151,7 +150,7 @@ void CEngine::RenderOrtho()
 	vp[1] = {W / 2.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
 	vp[2] = {0.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
 	vp[3] = {W / 2.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
-	  
+
 	// camera
 	FVector eye = CameraComponent.GetPosition();
 	FVector at = CameraComponent.GetFront();
@@ -162,8 +161,8 @@ void CEngine::RenderOrtho()
 	float fovY = CameraComponent.GetFOV() * PI / 180.f;
 	float D = (eye.Length() - CameraComponent.GetNear());
 	float halfH = D * tanf(fovY * 0.5f); //월드상 카메라 높이 길이
-	float halfW = halfH * (vp[0].Width / vp[0].Height); 
-	FMatrix orthoMat = CameraComponent.GetOrthoMatrix(halfW,halfW,halfH,halfH); 
+	float halfW = halfH * (vp[0].Width / vp[0].Height);
+	FMatrix orthoMat = CameraComponent.GetOrthoMatrix(halfW,halfW,halfH,halfH);
 	FMatrix perspectiveMat = CameraComponent.GetPerspectiveMatrix(W/H);
 	for(int i = 0; i < 4; i++)
 	{
@@ -183,8 +182,7 @@ void CEngine::RenderOrtho()
 			}
 			commonCBufferData.Perspective = orthoMat;
 
-		}
-		else
+		} else
 		{
 			commonCBufferData.View = FMatrix::MakeLookAt(eye,at,up);
 			commonCBufferData.Perspective = perspectiveMat;
@@ -212,44 +210,44 @@ void CEngine::RenderPersp()
 }
 void CEngine::RenderEditor()
 {
-	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST); 
+	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
 
 	D3D11_VIEWPORT gizmoVP = ViewportInfo;
 	gizmoVP.TopLeftX = ViewportInfo.TopLeftX + ViewportInfo.Width - gizmoSize - gizmoMargin;
 	gizmoVP.TopLeftY = ViewportInfo.TopLeftY + gizmoMargin;
 	gizmoVP.Width    = gizmoSize;
 	gizmoVP.Height   = gizmoSize;
-	
+
 	D3D11_RECT scissor = {
 		(LONG)gizmoVP.TopLeftX,(LONG)gizmoVP.TopLeftY,
 		(LONG)(gizmoVP.TopLeftX + gizmoVP.Width),
 		(LONG)(gizmoVP.TopLeftY + gizmoVP.Height)
 	};
 	DeviceContext->RSSetViewports(1,&gizmoVP);
-	DeviceContext->RSSetScissorRects(1,&scissor); 
-	
-	DeviceContext->VSSetConstantBuffers(MODEL_CBUFFER,1,&ModelCBuffer); 
-	DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer); 
+	DeviceContext->RSSetScissorRects(1,&scissor);
+
+	DeviceContext->VSSetConstantBuffers(MODEL_CBUFFER,1,&ModelCBuffer);
+	DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
 	D3DUtil::CBufferUpdate(DeviceContext,ModelCBuffer,FMatrix::Identity);
-	  
+
 	FCommonConstantBuffer commonCBufferData;
-	{ 
+	{
 		// camera->world 회전(R), world->view 회전은 R^T
-		FMatrix rot = FMatrix::MakeLookAtWithoutTranslation(CameraComponent.GetFront(),CameraComponent.GetUp() );
+		FMatrix rot = FMatrix::MakeLookAtWithoutTranslation(CameraComponent.GetFront(),CameraComponent.GetUp());
 		const float d = 50.0f;
-		FMatrix Tview = FMatrix::MakeTranslationMatrix(FVector4(0.0f,0.0f,+d , 0.0f));
-		 
+		FMatrix Tview = FMatrix::MakeTranslationMatrix(FVector4(0.0f,0.0f,+d,0.0f));
+
 		commonCBufferData.View = rot * Tview;
 		float aspect = ViewportInfo.Width / ViewportInfo.Height;
 		commonCBufferData.Perspective = CameraComponent.GetPerspectiveMatrix(aspect);
 		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
 	}
 
-	PSO::AxisPSO->SetRenderState(); 
+	PSO::AxisPSO->SetRenderState();
 
 	GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::AxisGizmoMeshID)->Draw();
 }
- 
+
 bool CEngine::Run()
 {
 	//UE_LOG("hi");
@@ -257,13 +255,13 @@ bool CEngine::Run()
 	bool bIsExit = false;
 	Load();
 	// Main Loop 
-	while (bIsExit == false)
+	while(bIsExit == false)
 	{
 
 		MSG msg;
 
 		//�޽��� ť���� msg�� �������� ť���� ������ 
-		while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE))
+		while(PeekMessageW(&msg,NULL,0,0,PM_REMOVE))
 		{
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
@@ -272,19 +270,19 @@ bool CEngine::Run()
 			float mouseY = gInput.GetY();
 			UE_LOG("%.2f, %.2f",mouseX,mouseY);*/
 
-			if (msg.message == WM_QUIT)
+			if(msg.message == WM_QUIT)
 			{
 				bIsExit = true;
 				break;
 			}
-		} 
+		}
 
 		Update(ImGui::GetIO().DeltaTime); // Update
 		Render(); // Render
 		CUIManager::Ins->DrawGUI();
 		InputManager::Get().EndFrame();
 
-		SwapChain->Present(1, 0); // ȭ�� ǥ��
+		SwapChain->Present(1,0); // ȭ�� ǥ��
 	}
 
 	return true;
@@ -304,28 +302,28 @@ void CEngine::CreatePickTargets()
 	td.Format = DXGI_FORMAT_R32_UINT;
 	td.SampleDesc.Count = 1; // MUST OFF MSAA
 	td.Usage = D3D11_USAGE_DEFAULT;
-	td.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE; 
-	Device->CreateTexture2D(&td, nullptr, &PickingTex);
+	td.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
+	Device->CreateTexture2D(&td,nullptr,&PickingTex);
 
 	// read용 texture 
 	td.BindFlags = 0;
 	td.Usage = D3D11_USAGE_STAGING;
 	td.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
-	Device->CreateTexture2D(&td, nullptr, &PickingStagingTex);
+	Device->CreateTexture2D(&td,nullptr,&PickingStagingTex);
 
 	// RTV
 	D3D11_RENDER_TARGET_VIEW_DESC rtvDesc{};
 	rtvDesc.Format = td.Format;
 	rtvDesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
-	Device->CreateRenderTargetView(PickingTex, &rtvDesc, &PickingRTV);
+	Device->CreateRenderTargetView(PickingTex,&rtvDesc,&PickingRTV);
 
 	// SRV
 	D3D11_SHADER_RESOURCE_VIEW_DESC srvDesc{};
 	srvDesc.Format = td.Format;
 	srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
 	srvDesc.Texture2D.MipLevels = 1;
-	Device->CreateShaderResourceView(PickingTex, &srvDesc, &PickingSRV); 
-} 
+	Device->CreateShaderResourceView(PickingTex,&srvDesc,&PickingSRV);
+}
 
 void CEngine::CreatePickDepth()
 {
@@ -339,12 +337,12 @@ void CEngine::CreatePickDepth()
 	td.Usage = D3D11_USAGE_DEFAULT;
 	td.BindFlags = D3D11_BIND_DEPTH_STENCIL;
 
-	Device->CreateTexture2D(&td, nullptr, &PickDepthTex);
+	Device->CreateTexture2D(&td,nullptr,&PickDepthTex);
 
 	D3D11_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
 	dsvDesc.Format = td.Format;
 	dsvDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
-	Device->CreateDepthStencilView(PickDepthTex, &dsvDesc, &PickingDSV);	
+	Device->CreateDepthStencilView(PickDepthTex,&dsvDesc,&PickingDSV);
 }
 
 
@@ -376,7 +374,7 @@ void CEngine::Update(float deltaTime)
 {
 	CameraComponent.UpdateAngleAndDirection(gInput.GetX(),gInput.GetY(),ViewportInfo.Width,ViewportInfo.Height);
 	CameraComponent.UpdatePositionByKey();
-		// UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
+	// UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
 
 	if(gInput.IsMouseDown(MouseButton::Left))
 	{
@@ -384,8 +382,7 @@ void CEngine::Update(float deltaTime)
 		{
 			PickedPrimitiveID = PickID;
 			PickedPrimitive = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID);
-		}
-		else
+		} else
 		{
 			PickedPrimitiveID = PickID;
 			PickedPrimitive = nullptr;
@@ -398,13 +395,13 @@ void CEngine::Update(float deltaTime)
 	}
 
 	static int selectedActorIndex = 0;
-	static bool isPickingDragging = false; 
+	static bool isPickingDragging = false;
 	static FVector initPos = FVector(0.0f,0.0f,0.0f);
 	static FVector4 initScale = FVector4(0.0f,0.0f,0.0f,0.0f);
 
 	static FVector initHit = FVector(0.0f,0.0f,0.0f);
-	static FVector initNear = FVector(0.0f,0.0f,0.0f); 
-	static FVector initFar = FVector(0.0f,0.0f,0.0f);    
+	static FVector initNear = FVector(0.0f,0.0f,0.0f);
+	static FVector initFar = FVector(0.0f,0.0f,0.0f);
 	//static FVector initRatio = FVector(0.0f, 0.0f, 0.0f);
 	static float initRatio = 0.0f;
 
@@ -412,19 +409,19 @@ void CEngine::Update(float deltaTime)
 
 	static FVector dragOffset; // 오브젝트 중심과 클릭 지점의 오프셋
 	static FVector dragPlaneNormal = FVector(0,0,-1); // 드래그할 평면의 법선벡터
-	 
-	FVector eye = CameraComponent.GetPosition(); 
-	FVector at = CameraComponent.GetFront(); 
+
+	FVector eye = CameraComponent.GetPosition();
+	FVector at = CameraComponent.GetFront();
 	FVector up = CameraComponent.GetUp();
 
 	float aspectRatio = ViewportInfo.Width / ViewportInfo.Height;
 	FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up);
-	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(), aspectRatio, 0.1f, 100.0f);
+	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),aspectRatio,0.1f,100.0f);
 	//FMatrix projMatrix = FMatrix::MakeOrthographicMatrix(-10, 10, -10, 10, 0.1f, 100.0f); 
-	
-	FMatrix invView; 
+
+	FMatrix invView;
 	viewMatrix.Inverse(invView);
-	FMatrix invProj; 
+	FMatrix invProj;
 	projMatrix.Inverse(invProj);
 
 	////Translation
@@ -541,17 +538,17 @@ void CEngine::Update(float deltaTime)
 			auto rootComponent = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID)->GetOwner()->GetRootComponent();
 
 			FVector modelPos = rootComponent->GetRelativeLocation();
-			FVector4 modelScale = FVector4(rootComponent->GetRelativeScale3D(), 0.0f);
-			
+			FVector4 modelScale = FVector4(rootComponent->GetRelativeScale3D(),0.0f);
+
 			FVector outNear;
 			FRay mouseRay = FRay::ScreenToRay(gInput.GetX(),gInput.GetY(),invView,invProj,
 									 ViewportInfo.Width,ViewportInfo.Height,initNear,initFar);
 
 			dragPlaneNormal = CameraComponent.GetPosition() - modelPos;
 			dragPlaneNormal.Normalize();
-			        
+
 			float t;
-			if(FRay::RayPlaneHit(mouseRay,modelPos,dragPlaneNormal,initHit, t))
+			if(FRay::RayPlaneHit(mouseRay,modelPos,dragPlaneNormal,initHit,t))
 			{
 				initPos = modelPos; // initHit;
 				initScale = modelScale;
@@ -559,70 +556,71 @@ void CEngine::Update(float deltaTime)
 				dragOffset = modelPos - initHit;
 				initRatio = (initHit - initNear).Length() / (initFar - initNear).Length();
 			}
-			 
+
 		}
 	}
 
-	//// 마우스 드래그로 오브젝트 이동
-	//if(gInput.IsMouseDrag(MouseButton::Left)  && gInput.IsKeyPressed('V') && isPickingDragging)
-	//{
-	//	// 선택된 액터의 현재 Transform을 GUI 변수에 로드
-	//	auto rootComponent = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID)->GetOwner()->GetRootComponent();
+	// 마우스 드래그로 오브젝트 이동
+	if(gInput.IsMouseDrag(MouseButton::Left)  && gInput.IsKeyPressed('V') && isPickingDragging)
+	{
+		if(PickID > 0)
+		{
+		// 선택된 액터의 현재 Transform을 GUI 변수에 로드
+		auto rootComponent = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID)->GetOwner()->GetRootComponent();
 
-	//	// world 좌표 발생
-	//	FVector curNear;
-	//	FVector curFar;
-	//	FRay mouseRay = FRay::ScreenToRay(gInput.GetX(),gInput.GetY(),invView,invProj,
-	//							 ViewportInfo.Width,ViewportInfo.Height,curNear,curFar); 
+		// world 좌표 발생
+		FVector curNear;
+		FVector curFar;
+		FRay mouseRay = FRay::ScreenToRay(gInput.GetX(),gInput.GetY(),invView,invProj,
+								 ViewportInfo.Width,ViewportInfo.Height,curNear,curFar);
 
-	//	FVector moveOffset = (curFar - curNear);
-	//	FVector newPos = curNear + moveOffset * initRatio ;
+		float factor = 1.0f;
+		float t;
+		FVector relativeA = initHit - initPos;
+		FVector curHit;
+		if(FRay::RayPlaneHit(mouseRay,initPos,dragPlaneNormal,curHit,t))
+		{
+			FVector relativeB = curHit - initPos;
 
-	//	if(gInput.IsKeyDown('X') || gInput.IsKeyDown('Y') || gInput.IsKeyDown('Z'))
-	//	{
-	//		FVector relativeB = curHit - initPos;
+			float check = (relativeA.Dot(relativeB)) / (relativeA.Dot(relativeA));
+			factor = check - 1 ;
 
-	//		float check = (relativeA.Dot(relativeB)) / (relativeA.Dot(relativeA));
-	//		factor = check - 1 ;
+			UE_LOG("Factor: %.2f",factor);
+			FVector4 axis = FVector4(1.0f,0.0f,0.0f,0.0f);
+			// invLocalRotate = local matrix . inverse()
 
-	//		UE_LOG("Factor: %.2f",factor);
-	//		FVector4 axis = FVector4(1.0f,0.0f,0.0f,0.0f);
-	//		// invLocalRotate = local matrix . inverse()
-	//		
-	//		auto rootComponent = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID)->GetOwner()->GetRootComponent();
-	//		
-	//	
-	//		FVector modelRot = rootComponent->GetRelativeRotation();
-	//		FMatrix invRot; 
-	//		FMatrix::MakeRotationXMatrix(modelRot.X).Inverse(invRot);
+			auto rootComponent = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID)->GetOwner()->GetRootComponent();
 
-	//		// FVector weight = axis * invLocalRotate;
-	//		// curScale = initScale + weight * facor ;
-	//		FVector4 weight = axis * invRot;	 
-	//		weight.Normalize();
-	//		if(weight.Length3Squared() < 0)
-	//		{
-	//			weight *= -1.0f;
-	//		}
 
-	//		float scaleOffset = (curFar - curNear).Length();
-	//		//	FVector newPos = curNear + moveOffset * initRatio ;
+			FVector modelRot = rootComponent->GetRelativeRotation();
+			FMatrix rot = FMatrix::MakeRotationXMatrix(modelRot.X); 
+			 
+			FVector4 weight = axis * rot;
+			weight.Normalize();
+			if(weight.Length3Squared() < 0)
+			{
+				weight *= -1.0f;
+			}
 
-	//		FVector4 newScale = initScale + weight * factor * scaleOffset * initRatio;
-	//		 
-	//		UE_LOG("%.2f",initRatio);
+			float scaleOffset = (curFar - curNear).Length();
+			//	FVector newPos = curNear + moveOffset * initRatio ;
 
-	//		//UE_LOG("newScale: %.2f, %.2f, %.2f",newScale.X, newScale.Y, newScale.Z); 
+			FVector4 newScale = initScale + weight * factor ;
 
-	//		rootComponent->SetRelativeScale3D(FVector(newScale.X,1.0f,1.0f));
-	//	} 
-	//	 
-	//}
+			UE_LOG("%.2f",initRatio);
 
-	if(gInput.IsMouseUp(MouseButton::Left) )
+			//UE_LOG("newScale: %.2f, %.2f, %.2f",newScale.X, newScale.Y, newScale.Z); 
+
+			rootComponent->SetRelativeScale3D(FVector(newScale.X,1.0f,1.0f));
+		}
+		}
+
+	}
+
+	if(gInput.IsMouseUp(MouseButton::Left))
 	{
 		//PickActorID = RenderPickIDAndRead(-1, -1);
-		isPickingDragging = false; 
+		isPickingDragging = false;
 	}
 	#pragma endregion
 }
@@ -656,43 +654,43 @@ void CEngine::Release()
 {
 	GeometryVertexBufferManager::Ins->Release();
 	PSO::ReleasePSOResource();
-	DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
+	DeviceContext->OMSetRenderTargets(0,nullptr,nullptr);
 
-	if (FrameBuffer)
+	if(FrameBuffer)
 	{
 		FrameBuffer->Release();
 		FrameBuffer = nullptr;
 	}
-	if (FrameBufferRTV)
+	if(FrameBufferRTV)
 	{
 		FrameBufferRTV->Release();
 		FrameBufferRTV = nullptr;
 	}
 
-	if (DeviceContext)
+	if(DeviceContext)
 	{
 		DeviceContext->Flush(); // �����ִ� GPU ���� ����
 	}
 
-	if (SwapChain)
+	if(SwapChain)
 	{
 		SwapChain->Release();
 		SwapChain = nullptr;
 	}
 
-	if (Device)
+	if(Device)
 	{
 		Device->Release();
 		Device = nullptr;
 	}
 
-	if (DeviceContext)
+	if(DeviceContext)
 	{
 		DeviceContext->Release();
 		DeviceContext = nullptr;
 	}
 
-	
+
 	/*PickID_SRV);
 	PickID_RTV);
 	PickIDTex);
@@ -705,7 +703,7 @@ void CEngine::Release()
 	DepthByuffERDSV
 	DepthBuffer
 	*/
-	
+
 }
 #pragma endregion
 #pragma region Init
