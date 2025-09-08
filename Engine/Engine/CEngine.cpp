@@ -802,7 +802,12 @@ void CEngine::CreateDeviceAndSwapChain(HWND hWindow)
 	SwapChain->GetDesc(&swapchaindesc);
 
 	// ����Ʈ ���� ����
-	ViewportInfo = {0.0f,0.0f,(float)swapchaindesc.BufferDesc.Width,(float)swapchaindesc.BufferDesc.Height,0.0f,1.0f};
+	//ViewportInfo = {0.0f,0.0f,(float)swapchaindesc.BufferDesc.Width,(float)swapchaindesc.BufferDesc.Height,0.0f,1.0f};
+	uint32 sceneViewWidth = 1000;
+	uint32 screenViewHeight = 800;
+	float topLeftX = 1400.0f - sceneViewWidth;
+	float topLeftY = 0.0f;
+	ViewportInfo = {topLeftX,topLeftY,static_cast<float>(sceneViewWidth),static_cast<float>(screenViewHeight),0.0f,1.0f};
 }
 
 void CEngine::CreateFrameBuffer()
