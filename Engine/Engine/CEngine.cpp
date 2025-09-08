@@ -210,8 +210,9 @@ void CEngine::RenderPersp()
 
 	// 격자 평면(Grid Terrain)
 	UINT stride = sizeof(FVertex);
+	UINT offset = 0;
 	PSO::GridTerrainPSO->SetRenderState();
-	ID3D11Buffer* girdTerrainVertexBuffer = GeometryVertexBufferManager::GetInstance().GetPlaneVertexBuffer();
+	ID3D11Buffer* girdTerrainVertexBuffer = GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::PlaneMeshID)->VertexBuffer;
 	DeviceContext->IASetVertexBuffers(0,1,&girdTerrainVertexBuffer,&stride,&offset);
 	FMatrix modelMat = FMatrix::MakeScaleMatrix(100.0f);
 	D3DUtil::CBufferUpdate(DeviceContext,ModelCBuffer,modelMat);
