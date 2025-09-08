@@ -139,6 +139,45 @@ FVertex axis_vertices[] =
 	{{0,0,0},{0, 0, 1, 1}},{{0,0,10.0f}, {0,0,1,1}}		// Z
 };
 
+FVertex Translate_Vertices[] =
+{
+	// 막대기 (직육면체, z축으로 0~1 구간)
+	{{-0.05f,-0.05f,0.0f},{1,1,1,1}}, // bottom quad
+	{{0.05f,-0.05f,0.0f},{1,1,1,1}},
+	{{0.05f,0.05f,0.0f},{1,1,1,1}},
+	{{-0.05f,0.05f,0.0f},{1,1,1,1}},
+
+	{{-0.05f,-0.05f,0.8f},{1,1,1,1}}, // top quad
+	{{0.05f,-0.05f,0.8f},{1,1,1,1}},
+	{{0.05f,0.05f,0.8f},{1,1,1,1}},
+	{{-0.05f,0.05f,0.8f},{1,1,1,1}},
+
+	// 화살촉 (피라미드)
+	{{0.0f,0.0f,1.2f},{1,1,1,1}}, // tip
+	{{-0.15f,-0.15f,0.8f},{1,1,1,1}},
+	{{0.15f,-0.15f,0.8f},{1,1,1,1}},
+	{{0.15f,0.15f,0.8f},{1,1,1,1}},
+	{{-0.15f,0.15f,0.8f},{1,1,1,1}},
+};
+
+uint32_t Translate_Indices[] =
+{
+	// 막대기 (직육면체 12개 삼각형)
+	0,1,2,0,2,3,
+	4,5,6,4,6,7,
+	0,1,5,0,5,4,
+	1,2,6,1,6,5,
+	2,3,7,2,7,6,
+	3,0,4,3,4,7,
+
+	// 화살촉 (피라미드 4개 삼각형)
+	8,9,10,
+	8,10,11,
+	8,11,12,
+	8,12,9
+};
+
+
 void GeometryVertexBufferManager::Init()
 {
     bIsInitialized = true;
@@ -147,6 +186,9 @@ void GeometryVertexBufferManager::Init()
     D3DUtil::CreateVertexBuffer(cube_vertices, &CubeVertexBuffer, sizeof(cube_vertices));
     D3DUtil::CreateVertexBuffer(plane_vertices, &PlaneVertexBuffer, sizeof(plane_vertices));
     D3DUtil::CreateVertexBuffer(axis_vertices, &AxisVertexBuffer, sizeof(axis_vertices));
+	D3DUtil::CreateVertexBuffer(Translate_Vertices,&TranslateArrowVertexBuffer,sizeof(Translate_Vertices));
+
+	D3DUtil::CreateIndexBuffer(Translate_Indices,&TranslateArrowIndexBuffer,sizeof(Translate_Indices));
     
     NumSphereVertices = sizeof(sphere_vertices) / sizeof(FVertex);
     NumCubeVertices = sizeof(cube_vertices) / sizeof(FVertex);

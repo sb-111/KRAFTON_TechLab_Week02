@@ -128,15 +128,16 @@ bool CEngine::bFourView = false;
 
 void CEngine::Render()
 {
+	DeviceContext->ClearRenderTargetView(FrameBufferRTV,ClearColor);
+	DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH,1.0f,0);
+	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
 
-	//DeviceContext->ClearRenderTargetView(FrameBufferRTV,ClearColor);
-	//DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH,1.0f,0); 
-	//DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
+	//먼저렌더링해야함
+	RenderEditor();
+
 	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	 
-	DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer);
+	DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
 	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
-
 	DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 	  
 	const float W = ViewportInfo.Width;
@@ -272,11 +273,7 @@ void CEngine::Render()
 
 void CEngine::RenderEditor()
 {
- 
-	DeviceContext->ClearRenderTargetView(FrameBufferRTV, ClearColor);
-	DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH,1.0f,0);
 
-	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
 	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST); 
 	 
 	D3D11_VIEWPORT oldVP = ViewportInfo;
@@ -387,17 +384,8 @@ bool CEngine::Run()
 		} 
 
 		Update(ImGui::GetIO().DeltaTime); // Update
-	
-
-		RenderEditor();
-
 		Render(); // Render
-
-		  
-		//basic movement  
-
 		CUIManager::Ins->DrawGUI();
-
 		InputManager::Get().EndFrame();
 
 		SwapChain->Present(1, 0); // ȭ�� ǥ��
@@ -406,7 +394,6 @@ bool CEngine::Run()
 	return true;
 }
 #pragma endregion
-#pragma region MousePicking
 
 void CEngine::CreateDeviceAndSwapChain(HWND hWindow)
 {
@@ -472,6 +459,8 @@ void CEngine::CreateFrameBuffer()
 	depthStencilViewDesc.Texture2D.MipSlice = 0;
 	hResult =Device->CreateDepthStencilView(DepthStencilTex,&depthStencilViewDesc,&DepthStencilView);
 }
+
+#pragma region MousePicking
 
 void CEngine::CreatePickTargets()
 {

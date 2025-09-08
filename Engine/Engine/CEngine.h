@@ -16,6 +16,8 @@
 
 
 #define PICKING_CBUFFER 2
+#define COMMON_CBUFFER 1
+#define MODEL_CBUFFER 0
 
 class CEngine
 {
@@ -108,6 +110,7 @@ private:
 	ID3D11Buffer* CubeVertexBuffer = nullptr;
 	ID3D11Buffer* QuadVertexBuffer = nullptr;
 	ID3D11Buffer* AxisVertexBuffer = nullptr;
+	ID3D11Buffer* TranslateVertexBuffer = nullptr;
 
 	//Picking Test 
 	ID3D11Texture2D* PickingTex;

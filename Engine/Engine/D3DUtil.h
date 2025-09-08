@@ -44,6 +44,8 @@ public:
 	static void CreateDepthStencilState(ID3D11DepthStencilState** dss, D3D11_DEPTH_STENCIL_DESC& desc);
 	static void CreateRasterizerState(ID3D11RasterizerState** rasterizerState,D3D11_RASTERIZER_DESC& desc);
 	static void CreateVertexBuffer(FVertex* vertices,ID3D11Buffer** vertexBuffer,UINT byteWidth);
+	static void CreateIndexBuffer(UINT* indices,ID3D11Buffer** vertexBuffer,UINT byteWidth);
+
 	static void CreateVSAndInputLayout(const wstring& filePath,ID3D11VertexShader** vs,ID3D11InputLayout** inputLayout);
 	static void CreatePS(const wstring& filePath,ID3D11PixelShader** ps);
 };

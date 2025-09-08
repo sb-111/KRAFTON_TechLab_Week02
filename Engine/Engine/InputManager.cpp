@@ -82,7 +82,6 @@ bool InputManager::IsMouseDrag(MouseButton button) const
 	{
 
 	case MouseButton::Left:
-	UE_LOG("%d %d",mouse.LeftDown,mouse.PrevLeftDown);
 	return mouse.LeftDown && mouse.PrevLeftDown;
 	
 	case MouseButton::Right:

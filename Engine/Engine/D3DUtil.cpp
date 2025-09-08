@@ -32,6 +32,17 @@ void D3DUtil::CreateVertexBuffer(FVertex* vertices,ID3D11Buffer** vertexBuffer,U
 	CEngine::gpCEngine->GetDevice()->CreateBuffer(&vertexbufferdesc,&vertexbufferSRD,vertexBuffer);
 
 }
+void D3DUtil::CreateIndexBuffer(UINT* indices,ID3D11Buffer** indexBuffer, UINT byteWidth)
+{
+	D3D11_BUFFER_DESC bufferDesc = {};
+	bufferDesc.ByteWidth = byteWidth;
+	bufferDesc.Usage = D3D11_USAGE_IMMUTABLE; // will never be updated 
+	bufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+
+	D3D11_SUBRESOURCE_DATA bufferSRD = {indices};
+
+	CEngine::gpCEngine->GetDevice()->CreateBuffer(&bufferDesc,&bufferSRD,indexBuffer);
+}
 
 void D3DUtil::CreateVSAndInputLayout(const wstring& filePath,ID3D11VertexShader** vs,ID3D11InputLayout** inputLayout)
 {
