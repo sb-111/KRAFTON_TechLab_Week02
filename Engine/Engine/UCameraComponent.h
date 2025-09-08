@@ -3,7 +3,6 @@
 #include "FMatrix.h"
 #include "FConstant.h"
 #include "D3DUtil.h"
-//#include "USceneComponent.h"
 
 class UCameraComponent
 {
@@ -11,13 +10,15 @@ public:
 	UCameraComponent();
 	//~UCameraComponent();
 
+	void Init(ID3D11DeviceContext* context);
+
 	void UpdateAngleAndDirection(int mouseX,int mouseY,float screenWidth,float screenHeight);
 
 	void UpdateAngleAndDirectionByRotation(float pitch, float yaw, float roll);
 
 	void UpdatePositionByKey();
 
-	void UpdateAndSetVPData(float screenWidth,float screenHeight);
+	void UpdateAndSetVPData(ID3D11DeviceContext* context, float screenWidth,float screenHeight);
 
 	FVector GetUp() const
 	{
@@ -47,6 +48,11 @@ public:
 		return rotation;
 	}
 
+	ID3D11Buffer** GetCBuffer()
+	{
+		return &ViewProjectionCBuffer;
+	}
+
 	/*FCommonConstantBuffer& GetVPCBufferData()
 	{
 		return VPCBufferData;
@@ -68,7 +74,6 @@ public:
 		Fov = fov;
 	}
 
-	
 
 private:
 	bool BEnableMouseDownStart;
@@ -100,7 +105,6 @@ private:
 	float ScreenWidth;
 	float ScreenHeight;
 
-public:
-	FCommonConstantBuffer VPCBufferData;
-	//ID3D11Buffer* CommonCBuffer = nullptr; // 구조 자체를 바꿔야 해서 나중에 수정
+	FCommonConstantBuffer ViewProjectionCBufferData;
+	ID3D11Buffer* ViewProjectionCBuffer = nullptr; // 구조 자체를 바꿔야 해서 나중에 수정
 };

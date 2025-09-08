@@ -5,8 +5,6 @@
 #include "InputManager.h"
 #include "InputGlobal.h"
 #include "MathUtil.h"
-#include "CEngine.h"
-
 
 UCameraComponent::UCameraComponent()
 	: Up(FVector::UP)
@@ -18,7 +16,12 @@ UCameraComponent::UCameraComponent()
 	,MoveSpeed(0.2f)
 	,Fov(30.0f)
 	,RotationSpeed(1.0f)
-{}
+{ }
+
+void UCameraComponent::Init(ID3D11DeviceContext * context)
+{
+	D3DUtil::CreateCBufferUpdate(context, &ViewProjectionCBuffer,ViewProjectionCBufferData,sizeof(FCommonConstantBuffer));
+}
 
 void UCameraComponent::UpdateAngleAndDirection(int mouseX,int mouseY, float screenWidth, float screenHeight)
 {
@@ -110,7 +113,7 @@ void UCameraComponent::UpdatePositionByKey()
 	}
 }
 
-void UCameraComponent::UpdateAndSetVPData(float screenWidth,float screenHeight)
+void UCameraComponent::UpdateAndSetVPData(ID3D11DeviceContext* context, float screenWidth,float screenHeight)
 {
 	float mouseX = InputManager::Get().GetX();
 	float mouseY = InputManager::Get().GetY();
@@ -122,12 +125,12 @@ void UCameraComponent::UpdateAndSetVPData(float screenWidth,float screenHeight)
 	FVector at = Front;
 	FVector up = Up;
 
-	VPCBufferData.View = FMatrix::MakeLookAt(eye,at,up);
-	VPCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(Fov,1.0f,0.1f,100.0f);
+	ViewProjectionCBufferData.View = FMatrix::MakeLookAt(eye,at,up);
+	ViewProjectionCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(Fov,1.0f,0.1f,100.0f);
 	//commonCBufferData.Perspective = FMatrix::MakeOrthographicMatrix(-10,10,-10,10,0.1f,100.0f);
 
 
-	/*D3DUtil::CBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),CommonCBuffer,CommonCBufferData);
+	D3DUtil::CBufferUpdate(context,ViewProjectionCBuffer,ViewProjectionCBufferData);
 
-	CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,&CommonCBuffer);*/
+	//context->VSSetConstantBuffers(1,1,&ViewProjectionCBuffer);
 }

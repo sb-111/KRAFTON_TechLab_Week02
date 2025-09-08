@@ -181,9 +181,9 @@ void CEngine::Render()
 	if(!bFourView)
 	{
 		// camera
-		CameraComponent.UpdateAndSetVPData(ViewportInfo.Width,ViewportInfo.Height);
-		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,CameraComponent.VPCBufferData);
-		CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,&CommonCBuffer);
+		CameraComponent.UpdateAndSetVPData(DeviceContext, ViewportInfo.Width,ViewportInfo.Height);
+		//D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,CameraComponent.ViewProjectionCBufferData);
+		CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,CameraComponent.GetCBuffer());
 
 		DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 
@@ -829,6 +829,7 @@ bool CEngine::Init(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 
 	CSceneManager::Ins = new CSceneManager();
 	CUIManager::Ins = new CUIManager();
+	CameraComponent.Init(DeviceContext);
 
 	return true;
 }
