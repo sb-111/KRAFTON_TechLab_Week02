@@ -8,6 +8,7 @@ ID3D11DepthStencilState* AxisDSS = nullptr;
 
 ID3D11RasterizerState* RasterizerState = nullptr;
 ID3D11RasterizerState* AxisRasterizerState = nullptr;
+ID3D11RasterizerState* GridTerrainRasterizerState = nullptr;
 
 ID3D11InputLayout* SimpleInputLayout= nullptr;
 ID3D11VertexShader* SimpleVS= nullptr;
@@ -54,6 +55,12 @@ void InitRasterizerState()
 	//axisDesc.MultisampleEnable     = TRUE;     
 	//axisDesc.AntialiasedLineEnable = TRUE;     
 	D3DUtil::CreateRasterizerState(&AxisRasterizerState, axisDesc);
+
+	D3D11_RASTERIZER_DESC gridTerrainDesc = {};
+	gridTerrainDesc.CullMode = D3D11_CULL_NONE;
+	gridTerrainDesc.FillMode = D3D11_FILL_SOLID;
+	gridTerrainDesc.FrontCounterClockwise = false;
+	D3DUtil::CreateRasterizerState(&GridTerrainRasterizerState,gridTerrainDesc);
 }
 void InitShader()
 {
@@ -87,7 +94,7 @@ void InitPSO()
 	AxisPSO->DepthStencilState = AxisDSS;
 
 	GridTerrainPSO = new CPipelineStateObject();
-	GridTerrainPSO->RasterizerState = RasterizerState;
+	GridTerrainPSO->RasterizerState = GridTerrainRasterizerState;
 	GridTerrainPSO->Inputlayout = SimpleInputLayout;
 	GridTerrainPSO->VS = GridTerrainVS;
 	GridTerrainPSO->PS = GridTerrainPS;
