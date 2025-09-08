@@ -97,6 +97,26 @@ void CEngine::RenderOrtho()
 		return FMatrix::MakePerspectiveMatrix(fovy,ratio,zNear,zFar);
 	};
 
+	// 뷰포트 분리 -- 작업자 : sb
+	uint32 screenWidth = 1920;
+	uint32 screenHeight = 1080;
+	D3D11_VIEWPORT sceneViewPort = {};
+	sceneViewPort.TopLeftX = 300.0f;
+	sceneViewPort.TopLeftY = 0.0f;
+	sceneViewPort.Width = static_cast<float>(screenWidth - 300);
+	sceneViewPort.Height = static_cast<float>(screenHeight - 300);
+	sceneViewPort.MinDepth = 0.0f;
+	sceneViewPort.MaxDepth = 1.0f;
+
+
+
+	FCommonConstantBuffer commonCBufferData;
+	if(!bFourView)
+	{
+		// camera
+		CameraComponent.UpdateAndSetVPData(DeviceContext, ViewportInfo.Width,ViewportInfo.Height);
+		//D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,CameraComponent.ViewProjectionCBufferData);
+		CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,CameraComponent.GetCBuffer());
 	FVector eye = CameraComponent.GetPosition();
 	FVector at = CameraComponent.GetFront();
 	FVector up = CameraComponent.GetUp();
