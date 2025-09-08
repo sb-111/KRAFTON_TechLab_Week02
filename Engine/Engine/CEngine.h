@@ -58,7 +58,8 @@ private:
 	void Load();
 	void Update(float deltaTime);
 	void Render();
-	void RenderAxis();
+	void RenderEditor();
+	 
 	void Release();
 
 	void CreateDeviceAndSwapChain(HWND hWindow);
@@ -101,6 +102,7 @@ private:
 	//테스트용 임시
 	ID3D11Buffer* CubeVertexBuffer = nullptr;
 	ID3D11Buffer* QuadVertexBuffer = nullptr;
+	ID3D11Buffer* AxisVertexBuffer = nullptr;
 
 	//Picking Test 
 	ID3D11Texture2D* PickingTex;

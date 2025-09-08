@@ -2,11 +2,9 @@
 #include "FMatrix.h"
 #include "FVector.h"
 
-struct FMVPConstants
+struct FModelCBuffer
 {
-	FMatrix Model;
-	FMatrix View;
-	FMatrix Perspective;
+	FMatrix Model; 
 };
 struct FConstants
 {

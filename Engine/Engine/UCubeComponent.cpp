@@ -14,7 +14,7 @@ UCubeComponent::UCubeComponent()
 
 	// 상수 버퍼 생성
 	FMatrix modelMat = GetModelMatrix();
-	D3DUtil::CreateCBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),&ConstantBuffer, modelMat, sizeof(FMVPConstants));
+	D3DUtil::CreateCBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),&ConstantBuffer, modelMat, sizeof(FModelCBuffer));
 }
 
 void UCubeComponent::UpdateConstantBuffer()

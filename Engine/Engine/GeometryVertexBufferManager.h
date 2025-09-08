@@ -17,6 +17,7 @@ public:
 	ID3D11Buffer* GetSphereVertexBuffer() const;
 	ID3D11Buffer* GetCubeVertexBuffer() const;
 	ID3D11Buffer* GetPlaneVertexBuffer() const;
+	ID3D11Buffer* GetAxisVertexBuffer() const;
 
 	int GetNumSphereVertices()const ;
 	int GetNumCubeVertices() const;

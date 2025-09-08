@@ -13,6 +13,7 @@ extern ID3D11PixelShader* SimplePS;
 extern ID3D11PixelShader* PickingPS;
 extern CPipelineStateObject* SimplePSO;
 extern CPipelineStateObject* PickingPSO;
+extern CPipelineStateObject* AxisPSO;
 
 void InitPSOResource();
 void ReleasePSOResource();

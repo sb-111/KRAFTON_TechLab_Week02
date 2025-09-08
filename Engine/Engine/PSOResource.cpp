@@ -5,6 +5,8 @@ namespace PSO
 {
 ID3D11DepthStencilState* SimpleDSS = nullptr;
 ID3D11RasterizerState* RasterizerState = nullptr;
+ID3D11RasterizerState* AxisRasterizerState = nullptr;
+
 ID3D11InputLayout* SimpleInputLayout= nullptr;
 ID3D11VertexShader* SimpleVS= nullptr;
 
@@ -12,7 +14,9 @@ ID3D11PixelShader* SimplePS= nullptr;
 ID3D11PixelShader* PickingPS= nullptr;
 
 CPipelineStateObject* SimplePSO = nullptr;
-CPipelineStateObject* PickingPSO= nullptr;
+CPipelineStateObject* PickingPSO= nullptr; 
+CPipelineStateObject* AxisPSO = nullptr;
+
 
 void InitDSS()
 {
@@ -30,6 +34,14 @@ void InitRasterizerState()
 	desc.FillMode = D3D11_FILL_SOLID;
 	desc.FrontCounterClockwise = false;
 	D3DUtil::CreateRasterizerState(&RasterizerState, desc);
+
+	D3D11_RASTERIZER_DESC axisDesc = {};
+ 	axisDesc.FillMode              = D3D11_FILL_SOLID;
+	axisDesc.CullMode              = D3D11_CULL_NONE;
+	axisDesc.ScissorEnable         = TRUE;    
+	//axisDesc.MultisampleEnable     = TRUE;    // MSAA 쓰면 라인 품질↑
+	//axisDesc.AntialiasedLineEnable = TRUE;    // 라인 안티앨리어싱(하드웨어 의존)
+	D3DUtil::CreateRasterizerState(&AxisRasterizerState, axisDesc);
 }
 void InitShader()
 {
@@ -52,6 +64,15 @@ void InitPSO()
 	PickingPSO->VS = SimpleVS;
 	PickingPSO->PS = PickingPS;
 	PickingPSO->DepthStencilState = SimpleDSS;
+
+	AxisPSO = new CPipelineStateObject();
+	AxisPSO->RasterizerState = AxisRasterizerState;
+	AxisPSO->Inputlayout = SimpleInputLayout;
+	AxisPSO->VS = SimpleVS;
+	AxisPSO->PS = SimplePS;
+	//SimplePSO->DepthStencilState = SimpleDSS; 
+	 
+
 }
 void InitPSOResource()
 {

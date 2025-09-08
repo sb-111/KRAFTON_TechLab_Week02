@@ -21,8 +21,10 @@
 #include "InputManager.h"
 #include "InputGlobal.h"
 
+//Editer Redner
+#include "GeometryVertexBufferManager.h" 
 
-////////////Have to move to Camera.h////////////
+// ////////////Have to move to Camera.h////////////
 
 struct Ray
 {
@@ -126,10 +128,9 @@ bool CEngine::bFourView = false;
 void CEngine::Render()
 {
 
-	DeviceContext->ClearRenderTargetView(FrameBufferRTV,ClearColor);
-	DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH,1.0f,0);
-
-	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
+	//DeviceContext->ClearRenderTargetView(FrameBufferRTV,ClearColor);
+	//DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH,1.0f,0); 
+	//DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
 	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	 
 	 
@@ -138,9 +139,6 @@ void CEngine::Render()
 
 	DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 	  
-	//DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
-	//Device
-
 	const float W = ViewportInfo.Width;
 	const float H = ViewportInfo.Height;
 
@@ -272,11 +270,118 @@ void CEngine::Render()
 			CSceneManager::Ins->GetScene().RenderScene(PSO::SimplePSO);
 		}
 	}
-}
+} 
 
-void CEngine::RenderAxis()
-{
+void CEngine::RenderEditor()
+{   
+	DeviceContext->ClearRenderTargetView(FrameBufferRTV,ClearColor);
+	DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH,1.0f,0);
 
+	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
+	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+
+
+	D3D11_VIEWPORT oldVP = ViewportInfo;
+
+	const float gizmoSize = 120.0f;
+	const float gizmoMargin = 12.0f;
+
+	D3D11_VIEWPORT gizmoVP = {};
+	gizmoVP.TopLeftX = oldVP.TopLeftX + oldVP.Width - gizmoSize - gizmoMargin;
+	gizmoVP.TopLeftY = oldVP.TopLeftY + gizmoMargin;
+	gizmoVP.Width    = gizmoSize;
+	gizmoVP.Height   = gizmoSize;
+	gizmoVP.MinDepth = 0.0f;
+	gizmoVP.MaxDepth = 1.0f;
+	D3D11_RECT scissor = {
+		(LONG)gizmoVP.TopLeftX,(LONG)gizmoVP.TopLeftY,
+		(LONG)(gizmoVP.TopLeftX + gizmoVP.Width),
+		(LONG)(gizmoVP.TopLeftY + gizmoVP.Height)
+	};
+
+	DeviceContext->RSSetViewports(1,&gizmoVP);
+	DeviceContext->RSSetScissorRects(1,&scissor);
+
+	// 오버레이처럼 항상 보이게
+	//DeviceContext->OMSetDepthStencilState(depthTestOffOrWriteOff,0);
+	//DeviceContext->OMSetBlendState(alphaBlend,nullptr,0xffffffff);
+
+
+
+	DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer);
+	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer); 
+	DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
+
+	FVector eye = FVector(0,0,-10);
+	FVector at = FVector::FRONT;
+	FVector up = {0.0f,1.0f,0.0f};
+
+	auto Persp = [&](float fovy,float ratio,float zNear,float zFar)
+	{
+		return FMatrix::MakePerspectiveMatrix(fovy,ratio,zNear,zFar);
+	};
+
+	// [C] 축 전용 PSO 상태 바인딩 (ScissorEnable=TRUE, Depth Off, AlphaBlend 등)
+	PSO::AxisPSO->SetRenderState(); // 내부에서 RS/DS/Blend/IL/VS/PS 셋업
+
+	// [D] 회전만 반영된 View + 작은 Ortho 프로젝션
+	FCommonConstantBuffer cb{};
+	{
+		FVector eye = {0,0,-10};
+		FVector at  = FVector::FRONT; // "전방 벡터"로 쓰는 설계라면 OK
+		FVector up  = {0,1,0};
+
+		// camera-to-world R을 만든 뒤 전치해서 world-to-view R^T
+		FMatrix Rcw = FMatrix::MakeLookAtWithoutTranslation(eye,at,up);
+		FMatrix Rvw; 
+		Rcw.Transpose();
+		Rvw = Rcw;
+
+		cb.View = Rvw; // 회전만!
+		cb.Perspective = FMatrix::MakeOrthographicMatrix(-1.2f,1.2f,-1.2f,1.2f,0.0f,1.0f);
+	}
+	D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,cb);
+
+	// 셰이더 cbuffer는 b0로 통일 (HLSL도 b0)
+	DeviceContext->VSSetConstantBuffers(0,1,&CommonCBuffer);
+	DeviceContext->PSSetConstantBuffers(0,1,&CommonCBuffer);
+
+	// [E] 드로우 (절대! 여기서 메인 뷰포트로 되돌리지 말 것)
+	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+	UINT stride = sizeof(FVertex),offset = 0;
+	ID3D11Buffer* axisVB = GeometryVertexBufferManager::GetInstance().GetAxisVertexBuffer();
+	DeviceContext->IASetVertexBuffers(0,1,&axisVB,&stride,&offset);
+	DeviceContext->Draw(6,0);
+
+	// [F] 상태 복원
+	DeviceContext->RSSetState(nullptr);
+	DeviceContext->RSSetViewports(1,&oldVP);
+	DeviceContext->OMSetDepthStencilState(nullptr,0);
+	DeviceContext->OMSetBlendState(nullptr,nullptr,0xFFFFFFFF);
+
+
+	//FCommonConstantBuffer commonCBufferData; 
+	////FMatrix invView = FMatrix::MakeLookAtWithoutTranslation(eye,at,up);
+	////invView.Transpose();
+	////commonCBufferData.View = invView;
+	//commonCBufferData.View = FMatrix::MakeLookAt(eye,at,up); 
+	//commonCBufferData.Perspective = Persp(90.0f,1.0f,0.1f,100.0f);
+	////commonCBufferData.Perspective = FMatrix::MakeOrthographicMatrix(-10,10,-10,10,0.1f,100.0f);
+
+	//D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
+	// 
+	//DeviceContext->RSSetViewports(1,&ViewportInfo); 
+
+	//UINT stride = sizeof(FVertex);
+	//UINT offset = 0; 
+	// 
+	//PSO::AxisPSO->SetRenderState(); 
+
+	//ID3D11Buffer* axisBuffer = GeometryVertexBufferManager::GetInstance().GetAxisVertexBuffer();
+	//gpCEngine->GetDeviceContext()->IASetVertexBuffers(0,1,&axisBuffer,&stride,&offset);
+	//gpCEngine->GetDeviceContext()->VSSetConstantBuffers(0,1,&CommonCBuffer);
+	//gpCEngine->GetDeviceContext()->Draw(6,0);
+	// 
 }
  
 bool CEngine::Run()
@@ -305,8 +410,12 @@ bool CEngine::Run()
 		} 
 
 		Update(ImGui::GetIO().DeltaTime); // Update
+	
+
+		RenderEditor();
 
 		Render(); // Render
+
 		  
 		//basic movement  
 
