@@ -312,6 +312,8 @@ bool CEngine::Run()
 
 		CUIManager::Ins->DrawGUI();
 
+		gInput.EndFrame();
+
 		SwapChain->Present(1, 0); // ȭ�� ǥ��
 	}
 
@@ -537,7 +539,9 @@ void CEngine::Update(float deltaTime)
 	static FVector initHit = FVector(0.0f,0.0f,0.0f);
 	static FVector initNear = FVector(0.0f,0.0f,0.0f); 
 	static FVector initFar = FVector(0.0f,0.0f,0.0f);    
-	static FVector initRatio = FVector(0.0f, 0.0f, 0.0f);
+	//static FVector initRatio = FVector(0.0f, 0.0f, 0.0f);
+	static float initRatio = 0.0f;
+
 	static FVector fixPos = FVector(0.0f,0.0f,0.0f);
 
 	static FVector dragOffset; // 오브젝트 중심과 클릭 지점의 오프셋
@@ -577,16 +581,16 @@ void CEngine::Update(float deltaTime)
 			if(RayPlaneHit(mouseRay, modelPos, dragPlaneNormal,initHit, t))
 			{
 				initPos = modelPos; // initHit;
-				dragOffset = FVector(0.0f, 0.0f, 0.0f);//  modelPos - initHit; 
-				initRatio = (initHit - initNear) / (initFar - initNear);   
+				dragOffset = FVector(0.0f, 0.0f, 0.0f);//  modelPos - initHit;  
+				initRatio = (initHit - initNear).Length() / (initFar - initNear).Length();   
 			}
 		}
 	}
 
 	// 마우스 드래그로 오브젝트 이동
 	if(gInput.IsMouseDrag(MouseButton::Left) && isPickingDragging )
-	{
-
+	{ 
+		
 		// 선택된 액터의 현재 Transform을 GUI 변수에 로드
 		auto rootComponent = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID)->GetOwner()->GetRootComponent();
 		 
@@ -644,7 +648,7 @@ void CEngine::Update(float deltaTime)
 			}
 		}
 
-		rootComponent->SetRelativeLocation(newPos);  
+		rootComponent->SetRelativeLocation(newPos);
 	}
 	 
 	if(gInput.IsMouseUp(MouseButton::Left))
