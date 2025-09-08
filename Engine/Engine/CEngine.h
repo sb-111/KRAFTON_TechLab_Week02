@@ -88,6 +88,7 @@ private:
 	D3D11_VIEWPORT ViewportInfo;
 	FLOAT ClearColor[4] = {0.025f,0.025f,0.025f,1.0f};
 
+	D3D11_VIEWPORT AxisViewportInfo;
 
 	HWND HWnd;
 	CScene* PCurrentScene;
@@ -98,9 +99,10 @@ private:
 	ID3D11Texture2D* FrameBuffer = nullptr;
 	ID3D11RenderTargetView* FrameBufferRTV = nullptr;
 	ID3D11Texture2D* DepthStencilTex = nullptr;
-	ID3D11DepthStencilView* DepthStencilView = nullptr;
+	ID3D11DepthStencilView* DepthStencilView = nullptr; 
 
 	ID3D11Buffer* CommonCBuffer = nullptr;
+	ID3D11Buffer* ModelCBuffer = nullptr;
 
 	//테스트용 임시
 	ID3D11Buffer* CubeVertexBuffer = nullptr;
