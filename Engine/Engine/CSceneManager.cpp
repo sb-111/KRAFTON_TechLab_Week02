@@ -37,8 +37,8 @@ const string CSceneManager::ActorNameKey = "Actors";
 const string CSceneManager::USceneComponentNameKey = "USceneComponent";
 const string CSceneManager::CurSceneNameKey = "CurSceneName";
 const string CSceneManager::SceneNamesKey = "SceneNames";
-const string CSceneManager::SceneFolderPath = ".\\";
-const string CSceneManager::SceneManagerInfoPath = ".\\SceneManagerInfo.txt";
+const string CSceneManager::SceneFolderPath = ".\\Scene\\";
+const string CSceneManager::SceneManagerInfoPath = ".\\Scene\\SceneManagerInfo.txt";
 const string CSceneManager::DefaultSceneName = "DefaultScene";
 
 CSceneManager* CSceneManager::Ins = nullptr;
