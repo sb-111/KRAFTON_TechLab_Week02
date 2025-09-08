@@ -1,6 +1,8 @@
 #include "CUIManager.h"
 #include "Log.h"
 #include "CEngine.h"
+#include "CHeapManager.h"
+
 
 CUIManager* CUIManager::Ins = nullptr;
 
@@ -10,10 +12,30 @@ void CUIManager::DrawInspector()
 	ImGui::Begin("Inspector");
 	//UE_LOG("%d",PickTest);
 
+	//Heap
+	FString memSizeStr = "HeapMemory Size : " + to_string(CHeapManager::AllocMemory);
+	FString memCountStr = "HeapMemory Count : " + to_string(CHeapManager::AllocCount);
+	ImGui::Text(memSizeStr.c_str());
+	ImGui::Text(memCountStr.c_str());
+
 	//cam
 	ImGui::Text("Cam Edit");
-	ImGui::SliderFloat3("camPos (x,y,z)",&CEngine::gpCEngine->CamPos.X,-10,10);
-	ImGui::SliderFloat3("camRot(x,y,z)",&CEngine::gpCEngine->CamRot.X,-10,10);
+	if(ImGui::SliderFloat("FOV",&CEngine::gpCEngine->Fov,10.0f,90.0f,"%.3f"))
+	{
+		CEngine::gpCEngine->CameraComponent.SetFOV(CEngine::gpCEngine->Fov);
+	}
+	if(ImGui::SliderFloat3("camPos (x,y,z)",&CEngine::gpCEngine->CamPos.X,-10,10))
+	{
+		CEngine::gpCEngine->CameraComponent.SetPosition(CEngine::gpCEngine->CamPos);
+	}
+	if(ImGui::SliderFloat3("camRot(x,y,z)",&CEngine::gpCEngine->CamRot.X,-10,10))
+	{
+		const FVector& camRot = CEngine::gpCEngine->CamRot;
+		CEngine::gpCEngine->CameraComponent.UpdateAngleAndDirectionByRotation(camRot.X,camRot.Y,camRot.Z);
+	}
+	CEngine::gpCEngine->CamPos = CEngine::gpCEngine->CameraComponent.GetPosition();
+	CEngine::gpCEngine->CamRot = CEngine::gpCEngine->CameraComponent.GetRotation();
+
 
 	//Transform
 	ImGui::Dummy(ImVec2(0.0f,20.0f));
@@ -105,11 +127,16 @@ void CUIManager::DrawInspector()
 	}
 	if(ImGui::Button("Remove Scene"))
 	{
-
+		CSceneManager::Ins->RemoveScene();
+		selectedSceneName = CSceneManager::Ins->GetCurSceneName();
 	}
 
 	InspectorPos = ImGui::GetWindowPos();
 	InspectorSize = ImGui::GetWindowSize();
+
+	ImGui::Begin("Viewport Mode");
+	ImGui::Checkbox("4 Viewports (Ortho+Persp)",&CEngine::gpCEngine->bFourView);
+	ImGui::End();
 }
 
 bool CUIManager::IsMouseInGUI(float mouseX, float mouseY)

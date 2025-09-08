@@ -132,17 +132,25 @@ FVertex plane_vertices[] =
 	{{1.0f,0.0f,1.0f},{1.0f,1.0f,1.0f,1.0f}}  // 우측 전면 (Right-Front)
 };
 
+FVertex axis_vertices[] =
+{
+	{{0,0,0},{1, 0, 0, 1}},{{1,0,0},{1,0,0,1}},		// X
+	{{0,0,0},{0, 1, 0, 1}},{{0,1,0},{0,1,0,1}},		// Y
+	{{0,0,0},{0, 0, 1, 1}},{{0,0,1},{0,0,1,1}}		// Z
+};
+
 void GeometryVertexBufferManager::Init()
 {
     bIsInitialized = true;
     // TODO: D3DUtil 이용해 기본 Primitive 버퍼 생성
-   D3DUtil::CreateVertexBuffer(sphere_vertices,&SphereVertexBuffer, sizeof(sphere_vertices));
+	D3DUtil::CreateVertexBuffer(sphere_vertices,&SphereVertexBuffer, sizeof(sphere_vertices));
     D3DUtil::CreateVertexBuffer(cube_vertices, &CubeVertexBuffer, sizeof(cube_vertices));
     D3DUtil::CreateVertexBuffer(plane_vertices, &PlaneVertexBuffer, sizeof(plane_vertices));
+    D3DUtil::CreateVertexBuffer(axis_vertices, &AxisVertexBuffer, sizeof(axis_vertices));
     
     NumSphereVertices = sizeof(sphere_vertices) / sizeof(FVertex);
     NumCubeVertices = sizeof(cube_vertices) / sizeof(FVertex);
-    NumPlaneVertices = sizeof(plane_vertices) / sizeof(FVertex);
+    NumPlaneVertices = sizeof(plane_vertices) / sizeof(FVertex); 
 }
 
 
@@ -192,4 +200,9 @@ GeometryVertexBufferManager::~GeometryVertexBufferManager()
         PlaneVertexBuffer->Release();
         PlaneVertexBuffer = nullptr;
     }
+	if(AxisVertexBuffer)
+	{
+		AxisVertexBuffer->Release();
+		AxisVertexBuffer = nullptr;
+	}
 }

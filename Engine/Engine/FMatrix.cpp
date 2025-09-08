@@ -6,7 +6,7 @@
 #include <utility>
 #include <cassert>
 
-const float PI = 3.1415926535f;
+
 
 const FMatrix FMatrix::Identity = { FVector4(1,0,0,0),FVector4(0,1,0,0),FVector4(0,0,1,0),FVector4(0,0,0,1) };
 
@@ -57,142 +57,186 @@ FMatrix::FMatrix(FVector4 col0, FVector4 col1, FVector4 col2, FVector4 col3)
 	M[3][3] = col3.W;
 }
 
-bool FMatrix::Inverse(FMatrix& out) const {
-	float eps = 1e-10; 
-	double inv[16];
-	double m[16];
+	// Row-major 4x4 inverse (row-vector 규약)
+	bool FMatrix::Inverse(FMatrix& out) const
+	{
+		const float eps = 1e-8f;
 
-	// FMatrix → 1차원 배열 (row-major 라고 가정)
-	for (int i = 0; i < 4; i++)
-		for (int j = 0; j < 4; j++)
-			m[i * 4 + j] = static_cast<double>(M[i][j]);
+		// 작업용 8x4: [A | I]
+		float a[4][8]{};
+		for(int r=0;r<4;++r){
+			for(int c=0;c<4;++c) a[r][c]   = M[r][c]; // A
+			for(int c=0;c<4;++c) a[r][4+c] = (r==c)?1.f:0.f; // I
+		}
 
-	inv[0] = m[5] * m[10] * m[15] -
-		m[5] * m[11] * m[14] -
-		m[9] * m[6] * m[15] +
-		m[9] * m[7] * m[14] +
-		m[13] * m[6] * m[11] -
-		m[13] * m[7] * m[10];
+		// 가우스-조던
+		for(int i=0;i<4;++i){
+			// pivot 선택 (부분 피벗)
+			int piv = i;
+			float maxv = std::fabs(a[i][i]);
+			for(int r=i+1;r<4;++r){
+				float v = std::fabs(a[r][i]);
+				if(v>maxv){
+					maxv=v; piv=r;
+				}
+			}
+			if(maxv < eps) return false;
+			if(piv!=i) std::swap(a[piv],a[i]);
 
-	inv[4] = -m[4] * m[10] * m[15] +
-		m[4] * m[11] * m[14] +
-		m[8] * m[6] * m[15] -
-		m[8] * m[7] * m[14] -
-		m[12] * m[6] * m[11] +
-		m[12] * m[7] * m[10];
+			// pivot=1
+			float p = a[i][i];
+			for(int c=0;c<8;++c) a[i][c] /= p;
 
-	inv[8] = m[4] * m[9] * m[15] -
-		m[4] * m[11] * m[13] -
-		m[8] * m[5] * m[15] +
-		m[8] * m[7] * m[13] +
-		m[12] * m[5] * m[11] -
-		m[12] * m[7] * m[9];
+			// 다른 행 0 만들기
+			for(int r=0;r<4;++r){
+				if(r==i) continue;
+				float f = a[r][i];
+				if(std::fabs(f) < 1e-12f) continue;
+				for(int c=0;c<8;++c) a[r][c] -= f * a[i][c];
+			}
+		}
 
-	inv[12] = -m[4] * m[9] * m[14] +
-		m[4] * m[10] * m[13] +
-		m[8] * m[5] * m[14] -
-		m[8] * m[6] * m[13] -
-		m[12] * m[5] * m[10] +
-		m[12] * m[6] * m[9];
+		// 우측 I가 A^-1
+		for(int r=0;r<4;++r)
+			for(int c=0;c<4;++c)
+				out.M[r][c] = a[r][4+c];
 
-	inv[1] = -m[1] * m[10] * m[15] +
-		m[1] * m[11] * m[14] +
-		m[9] * m[2] * m[15] -
-		m[9] * m[3] * m[14] -
-		m[13] * m[2] * m[11] +
-		m[13] * m[3] * m[10];
-
-	inv[5] = m[0] * m[10] * m[15] -
-		m[0] * m[11] * m[14] -
-		m[8] * m[2] * m[15] +
-		m[8] * m[3] * m[14] +
-		m[12] * m[2] * m[11] -
-		m[12] * m[3] * m[10];
-
-	inv[9] = -m[0] * m[9] * m[15] +
-		m[0] * m[11] * m[13] +
-		m[8] * m[1] * m[15] -
-		m[8] * m[3] * m[13] -
-		m[12] * m[1] * m[11] +
-		m[12] * m[3] * m[9];
-
-	inv[13] = m[0] * m[9] * m[14] -
-		m[0] * m[10] * m[13] -
-		m[8] * m[1] * m[14] +
-		m[8] * m[2] * m[13] +
-		m[12] * m[1] * m[10] -
-		m[12] * m[2] * m[9];
-
-	inv[2] = m[1] * m[6] * m[15] -
-		m[1] * m[7] * m[14] -
-		m[5] * m[2] * m[15] +
-		m[5] * m[3] * m[14] +
-		m[13] * m[2] * m[7] -
-		m[13] * m[3] * m[6];
-
-	inv[6] = -m[0] * m[6] * m[15] +
-		m[0] * m[7] * m[14] +
-		m[4] * m[2] * m[15] -
-		m[4] * m[3] * m[14] -
-		m[12] * m[2] * m[7] +
-		m[12] * m[3] * m[6];
-
-	inv[10] = m[0] * m[5] * m[15] -
-		m[0] * m[7] * m[13] -
-		m[4] * m[1] * m[15] +
-		m[4] * m[3] * m[13] +
-		m[12] * m[1] * m[7] -
-		m[12] * m[3] * m[5];
-
-	inv[14] = -m[0] * m[5] * m[14] +
-		m[0] * m[6] * m[13] +
-		m[4] * m[1] * m[14] -
-		m[4] * m[2] * m[13] -
-		m[12] * m[1] * m[6] +
-		m[12] * m[2] * m[5];
-
-	inv[3] = -m[1] * m[6] * m[11] +
-		m[1] * m[7] * m[10] +
-		m[5] * m[2] * m[11] -
-		m[5] * m[3] * m[10] -
-		m[9] * m[2] * m[7] +
-		m[9] * m[3] * m[6];
-
-	inv[7] = m[0] * m[6] * m[11] -
-		m[0] * m[7] * m[10] -
-		m[4] * m[2] * m[11] +
-		m[4] * m[3] * m[10] +
-		m[8] * m[2] * m[7] -
-		m[8] * m[3] * m[6];
-
-	inv[11] = -m[0] * m[5] * m[11] +
-		m[0] * m[7] * m[9] +
-		m[4] * m[1] * m[11] -
-		m[4] * m[3] * m[9] -
-		m[8] * m[1] * m[7] +
-		m[8] * m[3] * m[5];
-
-	inv[15] = m[0] * m[5] * m[10] -
-		m[0] * m[6] * m[9] -
-		m[4] * m[1] * m[10] +
-		m[4] * m[2] * m[9] +
-		m[8] * m[1] * m[6] -
-		m[8] * m[2] * m[5];
-
-	double det = m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
-	if (std::fabs(det) < eps) return false;
-
-	det = 1.0 / det;
-	for (int i = 0; i < 16; i++)
-		inv[i] *= det;
-
-	// 1차원 배열 → FMatrix
-	for (int i = 0; i < 4; i++)
-		for (int j = 0; j < 4; j++)
-			out.M[i][j] = static_cast<float>(inv[i * 4 + j]);
-
-	return true;
-}
+		return true;
+	}//
+//bool FMatrix::Inverse(FMatrix& out) const {
+//	float eps = 1e-10; 
+//	double inv[16];
+//	double m[16]; 
+//	// FMatrix → 1차원 배열 (row-major 라고 가정)
+//	for(int i = 0; i < 4; ++i)
+//		for(int j = 0; j < 4; ++j)
+//			m[j * 4 + i] = static_cast<double>(M[i][j]);
+//
+//	inv[0] = m[5] * m[10] * m[15] -
+//		m[5] * m[11] * m[14] -
+//		m[9] * m[6] * m[15] +
+//		m[9] * m[7] * m[14] +
+//		m[13] * m[6] * m[11] -
+//		m[13] * m[7] * m[10];
+//
+//	inv[4] = -m[4] * m[10] * m[15] +
+//		m[4] * m[11] * m[14] +
+//		m[8] * m[6] * m[15] -
+//		m[8] * m[7] * m[14] -
+//		m[12] * m[6] * m[11] +
+//		m[12] * m[7] * m[10];
+//
+//	inv[8] = m[4] * m[9] * m[15] -
+//		m[4] * m[11] * m[13] -
+//		m[8] * m[5] * m[15] +
+//		m[8] * m[7] * m[13] +
+//		m[12] * m[5] * m[11] -
+//		m[12] * m[7] * m[9];
+//
+//	inv[12] = -m[4] * m[9] * m[14] +
+//		m[4] * m[10] * m[13] +
+//		m[8] * m[5] * m[14] -
+//		m[8] * m[6] * m[13] -
+//		m[12] * m[5] * m[10] +
+//		m[12] * m[6] * m[9];
+//
+//	inv[1] = -m[1] * m[10] * m[15] +
+//		m[1] * m[11] * m[14] +
+//		m[9] * m[2] * m[15] -
+//		m[9] * m[3] * m[14] -
+//		m[13] * m[2] * m[11] +
+//		m[13] * m[3] * m[10];
+//
+//	inv[5] = m[0] * m[10] * m[15] -
+//		m[0] * m[11] * m[14] -
+//		m[8] * m[2] * m[15] +
+//		m[8] * m[3] * m[14] +
+//		m[12] * m[2] * m[11] -
+//		m[12] * m[3] * m[10];
+//
+//	inv[9] = -m[0] * m[9] * m[15] +
+//		m[0] * m[11] * m[13] +
+//		m[8] * m[1] * m[15] -
+//		m[8] * m[3] * m[13] -
+//		m[12] * m[1] * m[11] +
+//		m[12] * m[3] * m[9];
+//
+//	inv[13] = m[0] * m[9] * m[14] -
+//		m[0] * m[10] * m[13] -
+//		m[8] * m[1] * m[14] +
+//		m[8] * m[2] * m[13] +
+//		m[12] * m[1] * m[10] -
+//		m[12] * m[2] * m[9];
+//
+//	inv[2] = m[1] * m[6] * m[15] -
+//		m[1] * m[7] * m[14] -
+//		m[5] * m[2] * m[15] +
+//		m[5] * m[3] * m[14] +
+//		m[13] * m[2] * m[7] -
+//		m[13] * m[3] * m[6];
+//
+//	inv[6] = -m[0] * m[6] * m[15] +
+//		m[0] * m[7] * m[14] +
+//		m[4] * m[2] * m[15] -
+//		m[4] * m[3] * m[14] -
+//		m[12] * m[2] * m[7] +
+//		m[12] * m[3] * m[6];
+//
+//	inv[10] = m[0] * m[5] * m[15] -
+//		m[0] * m[7] * m[13] -
+//		m[4] * m[1] * m[15] +
+//		m[4] * m[3] * m[13] +
+//		m[12] * m[1] * m[7] -
+//		m[12] * m[3] * m[5];
+//
+//	inv[14] = -m[0] * m[5] * m[14] +
+//		m[0] * m[6] * m[13] +
+//		m[4] * m[1] * m[14] -
+//		m[4] * m[2] * m[13] -
+//		m[12] * m[1] * m[6] +
+//		m[12] * m[2] * m[5];
+//
+//	inv[3] = -m[1] * m[6] * m[11] +
+//		m[1] * m[7] * m[10] +
+//		m[5] * m[2] * m[11] -
+//		m[5] * m[3] * m[10] -
+//		m[9] * m[2] * m[7] +
+//		m[9] * m[3] * m[6];
+//
+//	inv[7] = m[0] * m[6] * m[11] -
+//		m[0] * m[7] * m[10] -
+//		m[4] * m[2] * m[11] +
+//		m[4] * m[3] * m[10] +
+//		m[8] * m[2] * m[7] -
+//		m[8] * m[3] * m[6];
+//
+//	inv[11] = -m[0] * m[5] * m[11] +
+//		m[0] * m[7] * m[9] +
+//		m[4] * m[1] * m[11] -
+//		m[4] * m[3] * m[9] -
+//		m[8] * m[1] * m[7] +
+//		m[8] * m[3] * m[5];
+//
+//	inv[15] = m[0] * m[5] * m[10] -
+//		m[0] * m[6] * m[9] -
+//		m[4] * m[1] * m[10] +
+//		m[4] * m[2] * m[9] +
+//		m[8] * m[1] * m[6] -
+//		m[8] * m[2] * m[5];
+//
+//	double det = m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
+//	if (std::fabs(det) < eps) return false;
+//
+//	det = 1.0 / det;
+//	for (int i = 0; i < 16; i++)
+//		inv[i] *= det;
+//	// 1차원 배열 → FMatrix (다시 row-major로 복원)
+//	for(int i = 0; i < 4; ++i)
+//		for(int j = 0; j < 4; ++j)
+//			out.M[i][j] = static_cast<float>(inv[j * 4 + i]);
+//
+//	return true;
+//}
 
 void FMatrix::Transpose()
 {
@@ -385,7 +429,7 @@ FMatrix FMatrix::MakeTranslationMatrix(FVector4 tranlation)
 
 FMatrix FMatrix::MakeLookAt(FVector eye, FVector at, FVector up)
 { 
-	FVector f = at;                   
+	FVector f = at; f.Normalize();
 	FVector r = up.Cross(f); r.Normalize();                // right  = up × forward (LH)
 	FVector u = f.Cross(r); u.Normalize();
 
@@ -402,7 +446,7 @@ FMatrix FMatrix::MakeLookAt(FVector eye, FVector at, FVector up)
 		FVector4(f.X, f.Y, f.Z, 0.0f),   // col2
 		FVector4(0.0f, 0.0f, 0.0f, 1.0f) // col3 
 	);
-	FMatrix view = R_inv * T_inv;
+	FMatrix view = T_inv * R_inv;
 	return view;
 }
    
@@ -414,18 +458,7 @@ FMatrix FMatrix::MakePerspectiveMatrix(float fovy, float aspect, float zNear, fl
 	 
 	const float A = zFar / (zFar - zNear);
 	const float B = -zNear * A;
-
-	// 열 기준 배치:
-	// [ xS   0    0   0 ]
-	// [ 0    yS   0   0 ]
-	// [ 0    0    A   1 ]
-	// [ 0    0    B   0 ]
-	// => clip: x′=xS*x, y′=yS*y, z′=A*z + B, w′=z
-	//xscale 0 0 0
-	// 
-	//
-	// 
-	// 
+	 
 	 
 	return FMatrix(
 		FVector4(xScale, 0.0f, 0.0f, 0.0f),
@@ -434,7 +467,19 @@ FMatrix FMatrix::MakePerspectiveMatrix(float fovy, float aspect, float zNear, fl
 		FVector4(0.0f, 0.0f, 1.0f, 0.0f)
 	); 
 }
- 
+FMatrix FMatrix::MakeOrthographicMatrix(float left,float right,float bottom,float top,float zNear,float zFar)
+{
+	return FMatrix(
+	FVector4(2.0f / (right - left), 0.0f , 0.0f,-(right + left) / (right - left)),
+	FVector4(0.0f, 2.0f / (top - bottom), 0.0f, -(top + bottom) / (top - bottom)),
+	FVector4(0.0f, 0.0f, -2.0f / (zFar - zNear), -(zFar + zNear) / (zFar - zNear)),
+	FVector4(0.0f, 0.0f, 0.0f, 1.0f)
+	);
+
+	return FMatrix();
+}
+
+
 #pragma region Legacy 
 // x: forward 
 // y: right

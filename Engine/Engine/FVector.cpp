@@ -122,6 +122,7 @@ FVector& FVector::operator*=(const FVector& rhs)
 
 FVector FVector::operator/(const FVector& rhs) const
 {
+	 
 	assert(rhs.X != 0 && rhs.Y != 0 && rhs.Z != 0);
 
 	return FVector(X / rhs.X, Y / rhs.Y, Z / rhs.Z);
@@ -129,6 +130,11 @@ FVector FVector::operator/(const FVector& rhs) const
 
 FVector& FVector::operator/=(const FVector& rhs)
 {
+	if((rhs.X != 0 && rhs.Y != 0 && rhs.Z != 0)==false)
+	{
+		int a= 0;
+		a = 1;
+	}
 	assert(rhs.X != 0 && rhs.Y != 0 && rhs.Z != 0);
 
 	X /= rhs.X;
@@ -239,7 +245,12 @@ FVector4 FVector4::Direction() const
 	{
 		return FVector4(0.0f, 0.0f, 0.0f, 0.0f);
 	}
-} 
+}
+FVector FVector4::ToFVector() const
+{
+	return FVector(X,Y,Z);
+}
+
 
 FVector4 FVector4::Lerp(const FVector4& v1, const FVector4& v2, float t)
 {

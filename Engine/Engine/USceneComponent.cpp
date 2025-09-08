@@ -40,7 +40,6 @@ void USceneComponent::AttachToComponent(USceneComponent* parent)
 		// 자신의 model matrix 및 자식의 model matrix 갱신
 		UpdateModelMatrix();
 	}
-
 }
 
 void USceneComponent::SetRelativeLocation(FVector relativeLocation)

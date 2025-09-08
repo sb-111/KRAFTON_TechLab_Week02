@@ -1,4 +1,0 @@
-{
-  "CurSceneName" : "DefaultScene",
-  "SceneNames" : ["DefaultScene", "temp"]
-}

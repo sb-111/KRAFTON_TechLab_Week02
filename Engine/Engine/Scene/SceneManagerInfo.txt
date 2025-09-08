@@ -1,0 +1,4 @@
+{
+  "CurSceneName" : "asd",
+  "SceneNames" : ["asd"]
+}

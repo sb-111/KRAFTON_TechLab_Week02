@@ -53,6 +53,7 @@ public:
 	bool CreateScene(const string& sceneName);
 	bool LoadScene(const string& sceneName);
 	bool SaveScene();
+	bool RemoveScene();
 
 	CScene& GetScene()
 	{

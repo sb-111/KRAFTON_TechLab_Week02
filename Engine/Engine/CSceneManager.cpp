@@ -37,8 +37,8 @@ const string CSceneManager::ActorNameKey = "Actors";
 const string CSceneManager::USceneComponentNameKey = "USceneComponent";
 const string CSceneManager::CurSceneNameKey = "CurSceneName";
 const string CSceneManager::SceneNamesKey = "SceneNames";
-const string CSceneManager::SceneFolderPath = ".\\";
-const string CSceneManager::SceneManagerInfoPath = ".\\SceneManagerInfo.txt";
+const string CSceneManager::SceneFolderPath = ".\\Scene\\";
+const string CSceneManager::SceneManagerInfoPath = ".\\Scene\\SceneManagerInfo.txt";
 const string CSceneManager::DefaultSceneName = "DefaultScene";
 
 CSceneManager* CSceneManager::Ins = nullptr;
@@ -103,6 +103,7 @@ bool CSceneManager::LoadScene(const string& sceneName)
 
 		Scene.ClearScene();
 		CurSceneName = sceneName;
+		SaveSceneManagerInfo();
 		for(auto& j : sceneInfoJson.ArrayRange())
 		{
 			int componentType = j[USceneComponentNameKey][EComponentTypeNameKey].ToInt();
@@ -192,6 +193,47 @@ bool CSceneManager::SaveScene()
 	return true;
 }
 
+bool CSceneManager::RemoveScene()
+{
+	if(remove(GetSceneFilePath(CurSceneName).c_str()) == 0)
+	{
+		UE_LOG(("Remove Scene Success. SceneName : " + CurSceneName).c_str());
+
+		int sceneNameCount = SceneNames.size();
+		if(sceneNameCount == 1)
+		{
+			SceneNames.clear();
+			Scene.ClearScene();
+			CurSceneName = "";
+			SaveSceneManagerInfo();
+		}
+		else
+		{
+			bool removed = false;
+			for(int i=0;i<sceneNameCount;i++)
+			{
+				if(removed)
+				{
+					SceneNames[i - 1] = SceneNames[i];
+				}
+				if(SceneNames[i] == CurSceneName)
+				{
+					removed = true;
+				}
+			}
+			SceneNames.resize(sceneNameCount - 1);
+			Scene.ClearScene();
+			LoadScene(SceneNames[0]);
+		}
+
+		return true;
+	}
+	else
+	{
+		UE_LOG(("Remove Scene Failed. SceneName : " + CurSceneName).c_str());
+		return false;
+	}
+}
 
 void CSceneManager::LoadSceneManagerInfo()
 {
