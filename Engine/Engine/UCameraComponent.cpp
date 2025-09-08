@@ -22,7 +22,7 @@ UCameraComponent::UCameraComponent()
 
 void UCameraComponent::UpdateAngleAndDirection(int mouseX,int mouseY, float screenWidth, float screenHeight)
 {
-	if(!InputManager::Get().IsDown(MouseButton::Right))
+	if(!InputManager::Get().IsMouseDrag(MouseButton::Right))
 	{
 		BEnableMouseDownStart = true;
 		return;
@@ -94,19 +94,19 @@ void UCameraComponent::SetDirectionByRotation(float pitch,float yaw, float roll)
 
 void UCameraComponent::UpdatePosition()
 {
-	if(InputManager::Get().IsKeyDown(KeyButton::W))
+	if(InputManager::Get().IsKeyPressed('W'))
 	{
 		Position += MoveSpeed * Front;
 	}
-	if(InputManager::Get().IsKeyDown(KeyButton::A))
+	if(InputManager::Get().IsKeyPressed('A'))
 	{
 		Position += MoveSpeed * Right * -1.0f;
 	}
-	if(InputManager::Get().IsKeyDown(KeyButton::S))
+	if(InputManager::Get().IsKeyPressed('S'))
 	{
 		Position += MoveSpeed * Front * -1.0f;
 	}
-	if(InputManager::Get().IsKeyDown(KeyButton::D))
+	if(InputManager::Get().IsKeyPressed('D'))
 	{
 		Position += MoveSpeed * Right;
 	}

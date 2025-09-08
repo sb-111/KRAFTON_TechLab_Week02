@@ -132,25 +132,6 @@ void CEngine::Render()
 
 	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
 	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	
-    // camera
-    float mouseX = InputManager::Get().GetX();
-	float mouseY = InputManager::Get().GetY();
-
-	CameraComponent.UpdateAngleAndDirection(mouseX,mouseY,ViewportInfo.Width,ViewportInfo.Height);
-	CameraComponent.UpdatePosition();
-
-	FVector eye = CameraComponent.GetPosition();
-	FVector at = CameraComponent.GetFront();
-	FVector up = CameraComponent.GetUp();
-
-	commonCBufferData.View = FMatrix::MakeLookAt(eye, at, up);
-	commonCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),1.0f,0.1f,100.0f);
-
-	D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
-	DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer);
-    //
-
 	 
 	DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer);
 	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
@@ -200,8 +181,19 @@ void CEngine::Render()
 	FCommonConstantBuffer commonCBufferData;
 	if(!bFourView)
 	{
+		// camera
+		float mouseX = InputManager::Get().GetX();
+		float mouseY = InputManager::Get().GetY();
+
+		CameraComponent.UpdateAngleAndDirection(mouseX,mouseY,ViewportInfo.Width,ViewportInfo.Height);
+		CameraComponent.UpdatePosition();
+
+		FVector eye = CameraComponent.GetPosition();
+		FVector at = CameraComponent.GetFront();
+		FVector up = CameraComponent.GetUp();
+
 		commonCBufferData.View = FMatrix::MakeLookAt(eye,at,up);
-		commonCBufferData.Perspective = Persp(90.0f,1.0f,0.1f,100.0f);
+		commonCBufferData.Perspective = Persp(CameraComponent.GetFOV(),1.0f,0.1f,100.0f);
 		//commonCBufferData.Perspective = FMatrix::MakeOrthographicMatrix(-10,10,-10,10,0.1f,100.0f);
 		 
 		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
