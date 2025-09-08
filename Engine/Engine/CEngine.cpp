@@ -114,7 +114,7 @@ void CEngine::RenderOrtho()
 	// camera
 	CameraComponent.UpdateAndSetVPData(DeviceContext,ViewportInfo.Width,ViewportInfo.Height);
 	//D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,CameraComponent.ViewProjectionCBufferData);
-	CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,CameraComponent.GetCBuffer());
+	//CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,CameraComponent.GetCBuffer());
 	FVector eye = CameraComponent.GetPosition();
 	FVector at = CameraComponent.GetFront();
 	FVector up = CameraComponent.GetUp();
@@ -208,9 +208,9 @@ void CEngine::RenderPersp()
 	CameraComponent.UpdateAndSetVPData(DeviceContext,ViewportInfo.Width,ViewportInfo.Height);
 	//D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,CameraComponent.ViewProjectionCBufferData);
 	CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,CameraComponent.GetCBuffer());
-	FVector eye = CameraComponent.GetPosition();
+	/*FVector eye = CameraComponent.GetPosition();
 	FVector at = CameraComponent.GetFront();
-	FVector up = CameraComponent.GetUp();
+	FVector up = CameraComponent.GetUp();*/
 
 	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 
@@ -221,6 +221,16 @@ void CEngine::RenderPersp()
 	UINT offset = 0;
 	DeviceContext->IASetVertexBuffers(0,1,&CubeVertexBuffer,&Stride,&offset);
 	CSceneManager::Ins->GetScene().RenderScene(PSO::SimplePSO);
+
+	// 격자 평면(Grid Terrain)
+	UINT stride = sizeof(FVertex);
+	PSO::GridTerrainPSO->SetRenderState();
+	ID3D11Buffer* girdTerrainVertexBuffer = GeometryVertexBufferManager::GetInstance().GetPlaneVertexBuffer();
+	DeviceContext->IASetVertexBuffers(0,1,&girdTerrainVertexBuffer,&stride,&offset);
+	FMatrix modelMat = FMatrix::MakeScaleMatrix(100.0f);
+	D3DUtil::CBufferUpdate(DeviceContext,ModelCBuffer,modelMat);
+	DeviceContext->VSSetConstantBuffers(0,1,&ModelCBuffer);
+	DeviceContext->Draw(6,0);
 }
 void CEngine::RenderEditor()
 {
