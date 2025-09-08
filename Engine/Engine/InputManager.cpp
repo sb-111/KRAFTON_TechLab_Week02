@@ -14,6 +14,7 @@ void InputManager::ProcessMessage(UINT msg,WPARAM,LPARAM lParam)
 		mouse.CurPos.X = GET_X_LPARAM(lParam);
 		mouse.CurPos.Y = GET_Y_LPARAM(lParam);
 
+
 		//UE_LOG("%.2f %.2f",mouse.CurPos.X,mouse.CurPos.Y);
 	}
 	break;
@@ -60,4 +61,15 @@ bool InputManager::IsDown(MouseButton button) const
 	break;
 
 	}
+}void InputManager::EndFrame()
+{ 
+    mouse.PrevPos        = mouse.CurPos;
+    mouse.PrevLeftDown   = mouse.LeftDown;
+    mouse.PrevRightDown  = mouse.RightDown;
+    mouse.PrevMiddleDown = mouse.MiddelDown;
+
+    for(int i = 0; i < 256; i++)
+    {
+        keyboard.PrevKeys[i] = keyboard.Keys[i];
+    }
 }

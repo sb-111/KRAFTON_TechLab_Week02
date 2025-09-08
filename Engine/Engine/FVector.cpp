@@ -122,6 +122,11 @@ FVector& FVector::operator*=(const FVector& rhs)
 
 FVector FVector::operator/(const FVector& rhs) const
 {
+	if((rhs.X != 0 && rhs.Y != 0 && rhs.Z != 0)==false)
+	{
+		int a= 0;
+		a = 1;
+	}
 	assert(rhs.X != 0 && rhs.Y != 0 && rhs.Z != 0);
 
 	return FVector(X / rhs.X, Y / rhs.Y, Z / rhs.Z);
@@ -129,6 +134,11 @@ FVector FVector::operator/(const FVector& rhs) const
 
 FVector& FVector::operator/=(const FVector& rhs)
 {
+	if((rhs.X != 0 && rhs.Y != 0 && rhs.Z != 0)==false)
+	{
+		int a= 0;
+		a = 1;
+	}
 	assert(rhs.X != 0 && rhs.Y != 0 && rhs.Z != 0);
 
 	X /= rhs.X;
