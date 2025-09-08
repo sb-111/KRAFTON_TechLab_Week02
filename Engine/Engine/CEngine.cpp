@@ -21,7 +21,6 @@
 #include "InputManager.h"
 #include "InputGlobal.h"
 
-
 ////////////Have to move to Camera.h////////////
 
 struct Ray
@@ -132,7 +131,6 @@ void CEngine::Render()
 	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
 	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 	 
-	 
 	DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer);
 	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 
@@ -183,13 +181,11 @@ void CEngine::Render()
 	FCommonConstantBuffer commonCBufferData;
 	if(!bFourView)
 	{
-		commonCBufferData.View = FMatrix::MakeLookAt(eye,at,up);
-		commonCBufferData.Perspective = Persp(90.0f,1.0f,0.1f,100.0f);
-		//commonCBufferData.Perspective = FMatrix::MakeOrthographicMatrix(-10,10,-10,10,0.1f,100.0f);
-		 
-		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
+		// camera
+		CameraComponent.UpdateAndSetVPData(ViewportInfo.Width,ViewportInfo.Height);
+		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,CameraComponent.VPCBufferData);
+		CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,&CommonCBuffer);
 
-		DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer);
 		DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 
 		DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer); 
@@ -296,6 +292,10 @@ bool CEngine::Run()
 		{
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
+
+			/*float mouseX = gInput.GetX();
+			float mouseY = gInput.GetY();
+			UE_LOG("%.2f, %.2f",mouseX,mouseY);*/
 
 			if (msg.message == WM_QUIT)
 			{
@@ -677,10 +677,12 @@ void CEngine::Update(float deltaTime)
 CEngine::CEngine()
 {
 	//PCurrentScene = new CScene();
-	gpCEngine = this; 
+	gpCEngine = this;
+	//ConsoleWindow::GetInstance().AddLog("hi");
+	Fov = CameraComponent.GetFOV();
+	//CameraComponent = UCameraComponent(); // 어차피 디폴트 생성자 호출하므로 노상관
 
-
-	}
+}
 CEngine::~CEngine()
 {
 	gpCEngine = nullptr;
