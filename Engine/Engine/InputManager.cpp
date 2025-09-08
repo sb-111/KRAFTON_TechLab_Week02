@@ -1,10 +1,5 @@
 #include "InputManager.h"
 
-int tempaa=0;
-Mouse::Mouse()
-{
-	tempaa++;
-}
 void InputManager::ProcessMessage(UINT msg,WPARAM,LPARAM lParam)
 {
 	switch(msg)

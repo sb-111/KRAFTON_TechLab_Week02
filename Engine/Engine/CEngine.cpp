@@ -517,7 +517,7 @@ void CEngine::Update(float deltaTime)
 	{
 		if(PickID != 0)
 		{
-			PickedPrimitive = CSceneManager::Ins->GetScene().SceneActors[PickID - 1];
+			PickedPrimitive = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID);
 		}
 	}
 
@@ -555,8 +555,7 @@ void CEngine::Update(float deltaTime)
 		if(PickID > 0)
 		{
 			isPickingDragging = true;
-
-			auto rootComponent = CSceneManager::Ins->GetScene().SceneActors[PickID - 1]->GetRootComponent();
+			auto rootComponent = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID)->GetOwner()->GetRootComponent();
 
 			FVector modelPos = rootComponent->GetRelativeLocation();
 			 
@@ -579,7 +578,7 @@ void CEngine::Update(float deltaTime)
 	{
 
 		// 선택된 액터의 현재 Transform을 GUI 변수에 로드
-		auto rootComponent = CSceneManager::Ins->GetScene().SceneActors[PickID - 1]->GetRootComponent();
+		auto rootComponent = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID)->GetOwner()->GetRootComponent();
 		 
 		// world 좌표 발생
 		FVector curNear;
@@ -647,30 +646,6 @@ void CEngine::Update(float deltaTime)
 	
 	  
 }
-
-LRESULT CALLBACK WndProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
-{
-	return CEngine::gpCEngine->MsgProc(hWnd,message,wParam,lParam);
-}
-LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
-{
-	if(ImGui_ImplWin32_WndProcHandler(hWnd,message,wParam,lParam))
-	{
-		return true;
-	}
-	gInput.ProcessMessage(message,wParam,lParam);
-	switch(message)
-	{
-	case WM_DESTROY:
-	// signal the the app should quit
-	PostQuitMessage(0);
-	break;
-	default:
-	return DefWindowProc(hWnd,message,wParam,lParam);
-	}
-	return 0;
-}
- 
 
 #pragma endregion
 #pragma region Create Release
