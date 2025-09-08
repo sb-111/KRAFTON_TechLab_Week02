@@ -193,21 +193,9 @@ void CEngine::RenderOrtho()
 }
 void CEngine::RenderPersp()
 {
-	// 뷰포트 분리 -- 작업자 : sb
-	uint32 screenWidth = 1920;
-	uint32 screenHeight = 1080;
-	D3D11_VIEWPORT sceneViewPort = {};
-	sceneViewPort.TopLeftX = 300.0f;
-	sceneViewPort.TopLeftY = 0.0f;
-	sceneViewPort.Width = static_cast<float>(screenWidth - 300);
-	sceneViewPort.Height = static_cast<float>(screenHeight - 300);
-	sceneViewPort.MinDepth = 0.0f;
-	sceneViewPort.MaxDepth = 1.0f;
-
 	// camera
-	CameraComponent.UpdateAndSetVPData(DeviceContext,ViewportInfo.Width,ViewportInfo.Height);
-	//D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,CameraComponent.ViewProjectionCBufferData);
-	CEngine::gpCEngine->GetDeviceContext()->VSSetConstantBuffers(1,1,CameraComponent.GetCBuffer());
+	CameraComponent.UpdateAndSetVPData(DeviceContext, ViewportInfo.Width, ViewportInfo.Height);
+	DeviceContext->VSSetConstantBuffers(1,1,CameraComponent.GetCBuffer());
 	FVector eye = CameraComponent.GetPosition();
 	FVector at = CameraComponent.GetFront();
 	FVector up = CameraComponent.GetUp();
@@ -367,7 +355,12 @@ void CEngine::CreateDeviceAndSwapChain(HWND hWindow)
 	SwapChain->GetDesc(&swapchaindesc);
 
 	// ����Ʈ ���� ����
-	ViewportInfo = { 0.0f, 0.0f, (float)swapchaindesc.BufferDesc.Width, (float)swapchaindesc.BufferDesc.Height, 0.0f, 1.0f };
+	//ViewportInfo = { 0.0f, 0.0f, (float)swapchaindesc.BufferDesc.Width, (float)swapchaindesc.BufferDesc.Height, 0.0f, 1.0f };
+	uint32 sceneViewWidth = 1000;
+	uint32 screenViewHeight = 800;
+	float topLeftX = 1400.0f - sceneViewWidth;
+	float topLeftY = 0.0f;
+	ViewportInfo = {topLeftX, topLeftY, static_cast<float>(sceneViewWidth), static_cast<float>(screenViewHeight), 0.0f, 1.0f};
 }
 
 void CEngine::CreateFrameBuffer()
@@ -503,7 +496,7 @@ int CEngine::RenderPickIDAndRead(int mouseX, int mouseY)
     box.right  = box.left + 1;
     box.bottom = box.top  + 1;
     box.back   = 1;
-
+	box.left = box.left >= 1000 ? 999 :box.left; // 이것만으로 해결?
     DeviceContext->CopySubresourceRegion(PickingStagingTex, 0, 0, 0, 0, PickingTex, 0, &box);
 
     D3D11_MAPPED_SUBRESOURCE mapped{};
@@ -586,9 +579,9 @@ void CEngine::Update(float deltaTime)
 	//FVector up = {0.0f,1.0f,0.0f};
 	FVector up = CameraComponent.GetUp();
 
-
+	float aspectRatio = ViewportInfo.Width / ViewportInfo.Height;
 	FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up);
-	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),1.0f,0.1f,100.0f);
+	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(), aspectRatio, 0.1f, 100.0f);
 	//FMatrix projMatrix = FMatrix::MakeOrthographicMatrix(-10, 10, -10, 10, 0.1f, 100.0f); 
 	
 	FMatrix invView; 
@@ -612,12 +605,14 @@ void CEngine::Update(float deltaTime)
 			FVector outNear;
 			FRay mouseRay = FRay::ScreenToRay(gInput.GetX(), gInput.GetY(), invView, invProj,
 									 ViewportInfo.Width, ViewportInfo.Height, initNear, initFar);
+			//FRay mouseRay = FRay::ScreenToRay(gInput.GetX(), gInput.GetY(), invView, invProj,
+			//						1400,1000, initNear, initFar);
 			 
 			float t;
 			if(FRay::RayPlaneHit(mouseRay, modelPos, dragPlaneNormal,initHit, t))
 			{
 				initPos = modelPos; // initHit;
-				dragOffset = FVector(0.0f, 0.0f, 0.0f);//  modelPos - initHit;  
+				dragOffset = modelPos - initHit;  
 				initRatio = (initHit - initNear).Length() / (initFar - initNear).Length();   
 			}
 		}
@@ -634,10 +629,10 @@ void CEngine::Update(float deltaTime)
 		FVector curNear;
 		FVector curFar;
 		FRay mouseRay = FRay::ScreenToRay(gInput.GetX(),gInput.GetY(),invView,invProj,
-								 ViewportInfo.Width,ViewportInfo.Height,curNear,curFar);
+								 ViewportInfo.Width,ViewportInfo.Height,curNear,curFar); 
 
 		FVector moveOffset = (curFar - curNear);
-		FVector newPos = curNear + moveOffset * initRatio ;
+		FVector newPos = curNear + moveOffset * initRatio + dragOffset;
 
 		if(gInput.IsKeyDown('X') || gInput.IsKeyDown('Y') || gInput.IsKeyDown('Z'))
 		{
@@ -812,7 +807,7 @@ bool CEngine::InitWindow(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmd
 	DWORD style = WS_OVERLAPPEDWINDOW;   // 보더/타이틀 유지
 	DWORD ex    = 0;
 
-	RECT rc = {0,0,1024,1024};             // 원하는 "클라이언트" 크기
+	RECT rc = {0,0,1400,1000};             // 원하는 "클라이언트" 크기
 	AdjustWindowRectEx(&rc,style,FALSE,ex);  // 외곽 크기로 보정
 	int W = rc.right - rc.left;
 	int H = rc.bottom - rc.top;

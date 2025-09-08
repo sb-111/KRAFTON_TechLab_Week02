@@ -125,8 +125,9 @@ void UCameraComponent::UpdateAndSetVPData(ID3D11DeviceContext* context, float sc
 	FVector at = Front;
 	FVector up = Up;
 
+	float aspectRatio = screenWidth / screenHeight;
 	ViewProjectionCBufferData.View = FMatrix::MakeLookAt(eye,at,up);
-	ViewProjectionCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(Fov,1.0f,0.1f,100.0f);
+	ViewProjectionCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(Fov, aspectRatio, 0.1f, 100.0f);
 	//commonCBufferData.Perspective = FMatrix::MakeOrthographicMatrix(-10,10,-10,10,0.1f,100.0f);
 
 
