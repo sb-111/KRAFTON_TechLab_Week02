@@ -124,6 +124,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AActor.cpp" />
+    <ClCompile Include="UCameraComponent.cpp" />
     <ClCompile Include="CEngine.cpp" />
     <ClCompile Include="CScene.cpp" />
     <ClCompile Include="CSceneManager.cpp" />
@@ -151,6 +152,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AActor.h" />
+    <ClInclude Include="UCameraComponent.h" />
     <ClInclude Include="CEngine.h" />
     <ClInclude Include="ConsoleWindow.h" />
     <ClInclude Include="CScene.h" />
