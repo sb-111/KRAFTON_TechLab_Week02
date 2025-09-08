@@ -525,12 +525,23 @@ LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 }
 void CEngine::Update(float deltaTime)
 {
+
 	if(gInput.IsMouseDown(MouseButton::Left))
 	{
 		if(PickID != 0)
 		{
+			PickedPrimitiveID = PickID;
 			PickedPrimitive = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID);
 		}
+		else
+		{
+			PickedPrimitiveID = PickID;
+			PickedPrimitive = nullptr;
+		}
+	}
+	if(UObject::FindObject(PickedPrimitiveID) == nullptr)
+	{
+		PickedPrimitive = nullptr;
 	}
 
 	static int selectedActorIndex = 0;

@@ -1,6 +1,7 @@
 #include <windows.h>
 #include "Log.h"
 #include "CEngine.h"
+#include  "CHeapManager.h"
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nShowCmd)
 {

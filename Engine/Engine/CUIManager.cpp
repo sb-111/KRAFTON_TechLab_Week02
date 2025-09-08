@@ -1,6 +1,8 @@
 #include "CUIManager.h"
 #include "Log.h"
 #include "CEngine.h"
+#include "CHeapManager.h"
+
 
 CUIManager* CUIManager::Ins = nullptr;
 
@@ -9,6 +11,12 @@ void CUIManager::DrawInspector()
 	
 	ImGui::Begin("Inspector");
 	//UE_LOG("%d",PickTest);
+
+	//Heap
+	FString memSizeStr = "HeapMemory Size : " + to_string(CHeapManager::AllocMemory);
+	FString memCountStr = "HeapMemory Count : " + to_string(CHeapManager::AllocCount);
+	ImGui::Text(memSizeStr.c_str());
+	ImGui::Text(memCountStr.c_str());
 
 	//cam
 	ImGui::Text("Cam Edit");
