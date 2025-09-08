@@ -35,8 +35,7 @@ void CUIManager::DrawInspector()
 	}
 	CEngine::gpCEngine->CamPos = CEngine::gpCEngine->CameraComponent.GetPosition();
 	CEngine::gpCEngine->CamRot = CEngine::gpCEngine->CameraComponent.GetRotation();
-
-
+	 
 	//Transform
 	ImGui::Dummy(ImVec2(0.0f,20.0f));
 	ImGui::Text("Transform Edit");

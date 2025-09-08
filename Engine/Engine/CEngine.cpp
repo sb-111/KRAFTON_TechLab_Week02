@@ -116,6 +116,7 @@ CEngine* CEngine::gpCEngine = nullptr;
 void CEngine::Load()
 {
 	D3DUtil::CreateCBuffer(&CommonCBuffer,sizeof(FCommonConstantBuffer));
+	D3DUtil::CreateCBuffer(&ModelCBuffer,sizeof(FCommonConstantBuffer));
 	D3DUtil::CreateCBuffer(&PickingCBuffer,sizeof(FObjectPicking));
 	PSO::InitPSOResource();
 	CSceneManager::Ins->Init();
@@ -146,10 +147,10 @@ void CEngine::Render()
 	vp[1] = {W / 2.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
 	vp[2] = {0.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
 	vp[3] = {W / 2.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
-
-	FVector eye = FVector(0,0,-10);
-	FVector at = FVector::FRONT;
-	FVector up = {0.0f,1.0f,0.0f};
+	 
+	FVector eye = CameraComponent.GetPosition(); 
+	FVector at = CameraComponent.GetFront(); 
+	FVector up = CameraComponent.GetUp();
 
 	const FVector eyeTop    = {0,10,0};  // XZ 보기
 	const FVector atTop		= FVector::DOWN;
@@ -270,46 +271,73 @@ void CEngine::Render()
 } 
 
 void CEngine::RenderEditor()
-{   
-	DeviceContext->ClearRenderTargetView(FrameBufferRTV,ClearColor);
+{
+ 
+	DeviceContext->ClearRenderTargetView(FrameBufferRTV, ClearColor);
 	DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH,1.0f,0);
 
 	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
-	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
+	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST); 
 	 
 	D3D11_VIEWPORT oldVP = ViewportInfo;
 
 	const float gizmoSize = 120.0f;
 	const float gizmoMargin = 12.0f;
 
-	D3D11_VIEWPORT gizmoVP = {};
+	D3D11_VIEWPORT gizmoVP = ViewportInfo;
 	gizmoVP.TopLeftX = oldVP.TopLeftX + oldVP.Width - gizmoSize - gizmoMargin;
 	gizmoVP.TopLeftY = oldVP.TopLeftY + gizmoMargin;
 	gizmoVP.Width    = gizmoSize;
 	gizmoVP.Height   = gizmoSize;
 	gizmoVP.MinDepth = 0.0f;
 	gizmoVP.MaxDepth = 1.0f;
-
+	
 	D3D11_RECT scissor = {
 		(LONG)gizmoVP.TopLeftX,(LONG)gizmoVP.TopLeftY,
 		(LONG)(gizmoVP.TopLeftX + gizmoVP.Width),
 		(LONG)(gizmoVP.TopLeftY + gizmoVP.Height)
 	};
-
 	DeviceContext->RSSetViewports(1,&gizmoVP);
-	DeviceContext->RSSetScissorRects(1,&scissor);
-	 
+	DeviceContext->RSSetScissorRects(1,&scissor); 
+	
+	DeviceContext->VSSetConstantBuffers(0,1,&ModelCBuffer); 
 	DeviceContext->VSSetConstantBuffers(1,1,&CommonCBuffer); 
-	FCommonConstantBuffer commonCBufferData;
-	{
-		FVector eye = FVector(0,0,-10);
-		FVector at = FVector::FRONT;
-		FVector up = {0.0f,1.0f,0.0f};
 
-		FMatrix invView = FMatrix::MakeLookAtWithoutTranslation(eye,at,up);
-		invView.Transpose();
-		commonCBufferData.View = invView;
-		commonCBufferData.Perspective = FMatrix::MakeOrthographicMatrix(-1.2f,1.2f,-1.2f,1.2f,0.0f,1.0f);
+
+	FMatrix modelMat = FMatrix(
+	FVector4(1,0,0,0),
+	FVector4(0,1,0,0),
+	FVector4(0,0,1,0),
+	FVector4(0,0,0,1)
+	);
+	//FModelCBuffer buffer = modelMat.Model = modelMat;
+	
+
+	D3DUtil::CBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),ModelCBuffer,modelMat);
+	  
+	FCommonConstantBuffer commonCBufferData;
+	{ 
+		FVector eye = CameraComponent.GetPosition(); 
+		FVector at = CameraComponent.GetFront();  
+		FVector up = CameraComponent.GetUp();
+
+		//FMatrix view = FMatrix::MakeLookAt(eye,at,up); 
+		//FMatrix invView = FMatrix::MakeLookAtWithoutTranslation(eye,at,up);
+		//FMatrix invView = FMatrix::MakeOrthographicMatrix(-1.5, 1.5, -1.5, 1.5, 0.1f, 100);
+		//invView.Transpose();
+
+		// camera->world 회전(R), world->view 회전은 R^T
+		FMatrix Rcw = FMatrix::MakeLookAtWithoutTranslation(eye,at,up);
+	 	Rcw.Transpose();
+	 	FMatrix Rvw = Rcw;
+		
+		const float d = 50.0f;
+		FMatrix Tview = FMatrix::MakeTranslationMatrix(FVector4(0.0f,0.0f,+d , 0.0f));
+		 
+		commonCBufferData.View = Rvw * Tview;
+		float aspect = ViewportInfo.Width / ViewportInfo.Height;
+		commonCBufferData.Perspective = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),aspect, 0.1f, 100.0f);
+		//commonCBufferData.Perspective = FMatrix::MakeOrthographicMatrix(-1.2f, 1.2f, -1.2f, 1.2f, 0.1f, 100.0f);
 
 		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
 	}
@@ -320,11 +348,9 @@ void CEngine::RenderEditor()
 	PSO::AxisPSO->SetRenderState(); 
 
 	ID3D11Buffer* axisBuffer = GeometryVertexBufferManager::GetInstance().GetAxisVertexBuffer();
-	gpCEngine->GetDeviceContext()->IASetVertexBuffers(0,1,&axisBuffer,&stride,&offset);
-	gpCEngine->GetDeviceContext()->VSSetConstantBuffers(0,1,&CommonCBuffer);
+	gpCEngine->GetDeviceContext()->IASetVertexBuffers(0,1,&axisBuffer,&stride,&offset); 
 	gpCEngine->GetDeviceContext()->Draw(6,0);
-
-
+	 
 	//DeviceContext->RSSetState(nullptr);
 	//DeviceContext->RSSetViewports(1,&oldVP);
 	//DeviceContext->OMSetDepthStencilState(nullptr,0);
@@ -619,11 +645,16 @@ void CEngine::Update(float deltaTime)
 	static FVector dragPlaneNormal = FVector(0,0,-1); // 드래그할 평면의 법선벡터
 
 	// 현재 카메라 행렬 계산 (Render()에서 사용하는 것과 동일)
-	FVector eye = FVector(0,0,-10);
-	FVector at = FVector::FRONT;
-	FVector up = {0.0f,1.0f,0.0f};
+	//FVector eye = FVector(0,0,-10);
+	FVector eye = CameraComponent.GetPosition();
+	//FVector at = FVector::FRONT;
+	FVector at = CameraComponent.GetFront();
+	//FVector up = {0.0f,1.0f,0.0f};
+	FVector up = CameraComponent.GetUp();
+
+
 	FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up);
-	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(90.0f,1.0f,0.1f,100.0f); 
+	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),1.0f,0.1f,100.0f);
 	//FMatrix projMatrix = FMatrix::MakeOrthographicMatrix(-10, 10, -10, 10, 0.1f, 100.0f); 
 	
 	FMatrix invView; 

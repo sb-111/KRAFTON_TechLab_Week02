@@ -4,6 +4,8 @@
 namespace PSO
 {
 ID3D11DepthStencilState* SimpleDSS = nullptr;
+ID3D11DepthStencilState* AxisDSS = nullptr;
+
 ID3D11RasterizerState* RasterizerState = nullptr;
 ID3D11RasterizerState* AxisRasterizerState = nullptr;
 
@@ -26,6 +28,13 @@ void InitDSS()
 	desc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
 	desc.StencilEnable = false;
 	D3DUtil::CreateDepthStencilState(&SimpleDSS,desc);
+
+	D3D11_DEPTH_STENCIL_DESC axisDesc = {};
+	axisDesc.DepthEnable = true;
+	axisDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+	axisDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+	axisDesc.StencilEnable = false;
+	D3DUtil::CreateDepthStencilState(&AxisDSS, axisDesc); 
 }
 void InitRasterizerState()
 {
@@ -39,8 +48,8 @@ void InitRasterizerState()
  	axisDesc.FillMode              = D3D11_FILL_SOLID;
 	axisDesc.CullMode              = D3D11_CULL_NONE;
 	axisDesc.ScissorEnable         = TRUE;    
-	//axisDesc.MultisampleEnable     = TRUE;    // MSAA 쓰면 라인 품질↑
-	//axisDesc.AntialiasedLineEnable = TRUE;    // 라인 안티앨리어싱(하드웨어 의존)
+	//axisDesc.MultisampleEnable     = TRUE;     
+	//axisDesc.AntialiasedLineEnable = TRUE;     
 	D3DUtil::CreateRasterizerState(&AxisRasterizerState, axisDesc);
 }
 void InitShader()
@@ -70,10 +79,9 @@ void InitPSO()
 	AxisPSO->Inputlayout = SimpleInputLayout;
 	AxisPSO->VS = SimpleVS;
 	AxisPSO->PS = SimplePS;
-	//SimplePSO->DepthStencilState = SimpleDSS; 
-	 
-
+	AxisPSO->DepthStencilState = AxisDSS;
 }
+
 void InitPSOResource()
 {
 	InitDSS();

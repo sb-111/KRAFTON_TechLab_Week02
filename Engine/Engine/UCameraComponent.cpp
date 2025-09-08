@@ -100,11 +100,11 @@ void UCameraComponent::UpdatePositionByKey()
 		Position += MoveSpeed * Right;
 	}
 
-	if(gInput.IsKeyPressed('Q'))
+	if(gInput.IsKeyPressed('E'))
 	{
 		Position.Y += MoveSpeed;
 	}
-	if(gInput.IsKeyPressed('E'))
+	if(gInput.IsKeyPressed('Q'))
 	{
 		Position.Y -= MoveSpeed;
 	}
