@@ -523,12 +523,13 @@ FVector CEngine::GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY
 	FVector vUp = vCam2Obj.Cross(vLocalAxis);
 	vUp.Normalize();
 	FVector vPlaneNormal = vUp.Cross(vLocalAxis);
-	FRay mouseRay = FRay::ScreenToRay(viewportMouseX,viewportMouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
+	FRay mouseRay = FRay::ScreenToRay(viewportMouseX,viewportMouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane); 
+
 	FVector outHitPos;
 	float outT = 0; //이건뭐지?
 	if(FRay::RayPlaneHit(mouseRay,objPos,vPlaneNormal,outHitPos,outT))
 	{
-		outRatio = (outHitPos - outNearPlane).Length()  / (outFarPlane - outNearPlane).Length();
+		//outRatio = (outHitPos - outNearPlane).Length()  / (outFarPlane - outNearPlane).Length(); 
 		return outHitPos;
 	}
 	return FVector::ZERO;
@@ -579,14 +580,18 @@ void CEngine::Update(float deltaTime)
 	viewMatrix.Inverse(invView);
 	FMatrix invProj;
 	projMatrix.Inverse(invProj);
-	FVector outNearPlane = FVector(0.0f,0.0f,0.0f);
-	FVector outFarPlane = FVector(0.0f,0.0f,0.0f);
+	FVector outInitNear = FVector(0.0f,0.0f,0.0f);
+	FVector outInitFar = FVector(0.0f,0.0f,0.0f);
+
+	static float initRatio = 0.0f;
+	static FVector initMousePos = FVector(0,0,0);
+	static FVector initScale;
+	static FVector initLocalAxis;
 	//클릭 시
 	//빈공간 클릭인지 확인 = 선택된 오브젝트 제거
 	//오브젝트 클릭인지 확인 = 선택된 오브젝트 해당 오브젝트로 변경
 	//기즈모 클릭인지 확인 = 선택된 오브젝트 유지하며 기즈모 클릭상태로 변경
-
-	static float initRatio = 0.0f;
+	 
 	static FVector initRotation;
 
 	bool somethingSelected = false;
@@ -604,11 +609,12 @@ void CEngine::Update(float deltaTime)
 				PickedPrimitiveID = PickID;
 				PickedPrimitive = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID);
 				somethingSelected = true;
+				initScale = PickedPrimitive->GetRelativeScale3D();
 			}
 			else
 			{
 				SelectedGizmo = CSelectableGizmo::FindGizmo(PickID);
-				if(SelectedGizmo!= nullptr)
+				if(SelectedGizmo!= nullptr)  
 				{
 					bGizmoDraging = true;
 					DragStartScreenPos.X = mouseX;
@@ -617,7 +623,26 @@ void CEngine::Update(float deltaTime)
 					TranslatePlaneMouseStartPos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive,initRatio);
 					initRotation = PickedPrimitive->GetRelativeRotation();
 					TranslationGizmoDragStartObjPos = PickedPrimitive->GetRelativeLocation();
-
+                    
+					initScale = PickedPrimitive->GetRelativeScale3D();
+					switch(SelectedGizmo->GetAxis())
+					{
+					case EAxis::X:
+					{
+						initLocalAxis = PickedPrimitive->GetRight();
+					}
+					break;
+					case EAxis::Y:
+					{
+						initLocalAxis = PickedPrimitive->GetUp();
+					}
+					break;
+					case EAxis::Z:
+					{
+						initLocalAxis = PickedPrimitive->GetForward();
+					} 
+					break;
+					}
 				}
 			}
 		} 
@@ -635,35 +660,32 @@ void CEngine::Update(float deltaTime)
 		PickedPrimitive = nullptr;
 		bGizmoDraging = false;
 		SelectedGizmo = nullptr;
+	} 
+
+	if(InputManager::Get().IsMouseUp(MouseButton::Left))
+	{
+		bGizmoDraging = false;
 	}
 
 	if(bGizmoDraging)
 	{
-		FVector localAxis;
-		switch(SelectedGizmo->GetAxis())
-		{
-		case EAxis::X:
-		localAxis = PickedPrimitive->GetRight();
-		break;
-		case EAxis::Y:
-		localAxis = PickedPrimitive->GetUp();
-		break;
-		case EAxis::Z:
-		localAxis = PickedPrimitive->GetForward();
-			break;
-		}
 		switch(TransformGizmoMode)
 		{
 		case ETransformGizmo::Translate:
 		{
+			
+			float moveX = mouseX - DragStartScreenPos.X;
+			float moveY = mouseY - DragStartScreenPos.Y;
+			UE_LOG(("dragDis " +to_string(moveX) + to_string(moveY)).c_str());
 			FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive, initRatio);
 			FVector mouseMoveDisInPlane = curTranslatePlaneMousePos - TranslatePlaneMouseStartPos;
-			float moveDis = localAxis.Dot(mouseMoveDisInPlane);
+
+			float moveDis = initLocalAxis.Dot(mouseMoveDisInPlane);
 			if(moveDis > 0.5f)
 			{
 				int a=0;
 			}
-			FVector objMovePos = TranslationGizmoDragStartObjPos + localAxis * moveDis;
+			FVector objMovePos = TranslationGizmoDragStartObjPos + initLocalAxis * moveDis;
 			PickedPrimitive->SetRelativeLocation(objMovePos);
 		}
 		break;
@@ -673,31 +695,11 @@ void CEngine::Update(float deltaTime)
 				FVector mouseDelta = curTranslatePlaneMousePos - TranslatePlaneMouseStartPos;
 				float length = mouseDelta.Length() * 10.0f;
 				int sign = mouseDelta.X < 0 ? -1 : 1;
-
-				switch(SelectedGizmo->GetAxis())
-				{
-				case EAxis::X:
-				{					
-					PickedPrimitive->SetRelativeRotation(initRotation +
-					FQuat::QuatToEulerXYZ
-					(FQuat::FromAxisAngle(PickedPrimitive->GetRight(),length * sign)));
-				}
-				break;
-				case EAxis::Y:
-				{ 
-					PickedPrimitive->SetRelativeRotation(initRotation +
-					FQuat::QuatToEulerXYZ
-					(FQuat::FromAxisAngle(PickedPrimitive->GetUp(),length * sign))); 
-				}
-				break;
-				case EAxis::Z:
-				{ 
-					PickedPrimitive->SetRelativeRotation(initRotation +
-					FQuat::QuatToEulerXYZ
-					(FQuat::FromAxisAngle(PickedPrimitive->GetForward(),length * sign)));
-				}
-				break;
-				} 
+				 				
+				PickedPrimitive->SetRelativeRotation(initRotation +
+				FQuat::QuatToEulerXYZ
+				(FQuat::FromAxisAngle(initLocalAxis,length * sign)));
+				 
 				//FRay::ScreenToRay(mouseX,mouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
 
 				// 월드상의 기즈모 위치와 맞추기 위함
@@ -707,33 +709,37 @@ void CEngine::Update(float deltaTime)
 
 			case ETransformGizmo::Scale:
 			{
-				FVector pos = PickedPrimitive->GetWorldLocation();
-
-				FVector camPos = CameraComponent.GetPosition();
-				FVector objPos = PickedPrimitive->GetRelativeLocation();
-				FVector vCam2Obj = objPos - camPos;
-				FVector vLocalAxis = FVector(1,0,0);
-
-				FVector vUp = vCam2Obj.Cross(vLocalAxis);
-				vUp.Normalize(); 
-				FVector vPlaneNormal = vUp.Cross(vLocalAxis);
-
-				FRay mouseRay = FRay::ScreenToRay(mouseX,mouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
-				FVector outHitPos;
-				float outT = 0; 
-				if(FRay::RayPlaneHit(mouseRay,objPos,vPlaneNormal,outHitPos,outT))
+				FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive,initRatio);
+				FVector mouseWorldPos = (curTranslatePlaneMousePos - TranslatePlaneMouseStartPos);
+				switch(SelectedGizmo->GetAxis())
 				{
-					TranslatePlaneMouseStartPos = outHitPos;
-					//initRatio =  (outHitPos - outNearPlane).Length()  / (outFarPlane - outNearPlane).Length();
-					FVector mouseWorldPos = (outFarPlane - outNearPlane) * initRatio;
-					//UE_LOG("mouse delta: %.2f %.2f %.2f",mouseWorldPos.X,mouseWorldPos.Y,mouseWorldPos.Z);
+				case EAxis::X:
+				{
+					PickedPrimitive->SetRelativeScale3D(initScale + FVector(mouseWorldPos.X, 0,0));
+					FVector debugLocation = PickedPrimitive->GetRelativeLocation();
 				}
+				break;
+
+				case EAxis::Y:
+				{
+					PickedPrimitive->SetRelativeScale3D(initScale + FVector(0,mouseWorldPos.Y,0));
+					FVector debugLocation = PickedPrimitive->GetRelativeLocation(); 
+				}
+				break;
+				case EAxis::Z:
+				{ 
+					PickedPrimitive->SetRelativeScale3D(initScale + FVector(0,0,mouseWorldPos.Z));
+					FVector debugLocation = PickedPrimitive->GetRelativeLocation();
+				}
+				break;
+
+				}
+				
 			}
 		break;
 		}
 	}
-
-	#pragma endregion  
+	  
 }
 
 #pragma endregion

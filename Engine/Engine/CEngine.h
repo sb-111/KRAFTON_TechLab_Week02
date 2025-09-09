@@ -86,7 +86,8 @@ private:
 	void CreatePickDepth();
 	void InitScreenSize();
 	void ChangeScreenSize(int screenWidth,int screenHeight);
-	FVector GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* obj, float& outRatio);
+	FVector GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* obj, float& outRatio); 
+
 private:
 	D3D11_VIEWPORT ViewportInfo;
 	FLOAT ClearColor[4] = {0.025f,0.025f,0.025f,1.0f};

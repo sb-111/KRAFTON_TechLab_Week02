@@ -181,7 +181,14 @@ uint32_t TranslateArrow_Indices[] =
 	8,12,11,
 	8,9,12,
 };
-
+//FVertex ScaleArrow_Vertices[] =
+//{
+//
+//}
+//FVertex RotationCircle_Vertices[] =
+//{
+//
+//}
 
 void GeometryVertexBufferManager::LoadMeshes()
 {
