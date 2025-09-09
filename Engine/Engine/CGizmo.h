@@ -48,9 +48,9 @@ public:
 protected:
 	CMesh* pMesh;
 	CPipelineStateObject* PSO;
-	FVector Position;
-	FVector Rotation;
-	FVector Scale;
+	FVector Position = FVector::ZERO;
+	FVector Rotation = FVector::ZERO;
+	FVector Scale = FVector::ONE;
 	FVector4 Color;
 	ID3D11Buffer* ModelCBuffer;
 	ID3D11Buffer* GizmoColorCBuffer;

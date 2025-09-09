@@ -99,9 +99,6 @@
     <ClCompile Include="UCameraComponent.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="InputGlobal.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="CGizmo.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

@@ -8,7 +8,8 @@ ID3D11DepthStencilState* DepthGizmoDSS = nullptr;
 ID3D11DepthStencilState* NoDepthGizmoDSS = nullptr;
 
 ID3D11RasterizerState* RasterizerState = nullptr;
-ID3D11RasterizerState* GizmoRasterizerState = nullptr;
+ID3D11RasterizerState* GizmoCullBackRSS =nullptr;
+ID3D11RasterizerState* GizmoCullNoneRSS = nullptr;
 ID3D11RasterizerState* GridTerrainRasterizerState = nullptr;
 
 ID3D11InputLayout* SimpleInputLayout= nullptr;
@@ -23,7 +24,6 @@ ID3D11PixelShader* GizmoColorPS = nullptr;
 
 CPipelineStateObject* SimplePSO = nullptr;
 CPipelineStateObject* PickingPSO= nullptr; 
-CPipelineStateObject* DepthGizmoPSO = nullptr;
 CPipelineStateObject* GizmoWorldAxisPSO = nullptr;
 CPipelineStateObject* GizmoTransformPSO = nullptr;
 CPipelineStateObject* GridTerrainPSO = nullptr;
@@ -57,15 +57,13 @@ void InitRasterizerState()
 	desc.FillMode = D3D11_FILL_SOLID;
 	desc.FrontCounterClockwise = false;
 	D3DUtil::CreateRasterizerState(&RasterizerState, desc);
+	D3DUtil::CreateRasterizerState(&GizmoCullBackRSS, desc);
 
-	D3D11_RASTERIZER_DESC GizmoDesc = {};
- 	GizmoDesc.FillMode              = D3D11_FILL_SOLID;
-	GizmoDesc.CullMode              = D3D11_CULL_NONE;
-	GizmoDesc.FrontCounterClockwise = false;
-	//GizmoDesc.ScissorEnable         = TRUE;    
-	//GizmoDesc.MultisampleEnable     = TRUE;     
-	//GizmoDesc.AntialiasedLineEnable = TRUE;     
-	D3DUtil::CreateRasterizerState(&GizmoRasterizerState, GizmoDesc);
+	D3D11_RASTERIZER_DESC cullNoneDesc = {};
+	cullNoneDesc.FillMode              = D3D11_FILL_SOLID;
+	cullNoneDesc.CullMode              = D3D11_CULL_NONE;
+	cullNoneDesc.FrontCounterClockwise = false;
+	D3DUtil::CreateRasterizerState(&GizmoCullNoneRSS,desc);
 
 	D3D11_RASTERIZER_DESC gridTerrainDesc = {};
 	gridTerrainDesc.CullMode = D3D11_CULL_NONE;
@@ -99,26 +97,19 @@ void InitPSO()
 	PickingPSO->DepthStencilState = SimpleDSS;
 
 	GizmoWorldAxisPSO = new CPipelineStateObject();
-	GizmoWorldAxisPSO->RasterizerState = GizmoRasterizerState;
+	GizmoWorldAxisPSO->RasterizerState = GizmoCullNoneRSS;
 	GizmoWorldAxisPSO->Topology = D3D11_PRIMITIVE_TOPOLOGY_LINELIST;
 	GizmoWorldAxisPSO->Inputlayout = SimpleInputLayout;
 	GizmoWorldAxisPSO->VS = SimpleVS;
 	GizmoWorldAxisPSO->PS = SimplePS;
-	GizmoWorldAxisPSO->DepthStencilState = DepthGizmoDSS;
+	GizmoWorldAxisPSO->DepthStencilState = NoDepthGizmoDSS;
 
 	GizmoTransformPSO = new CPipelineStateObject();
-	GizmoTransformPSO->RasterizerState = GizmoRasterizerState;
+	GizmoTransformPSO->RasterizerState = GizmoCullBackRSS;
 	GizmoTransformPSO->Inputlayout = SimpleInputLayout;
 	GizmoTransformPSO->VS = SimpleVS;
 	GizmoTransformPSO->PS = GizmoColorPS;
 	GizmoTransformPSO->DepthStencilState = NoDepthGizmoDSS;
-
-	DepthGizmoPSO = new CPipelineStateObject();
-	DepthGizmoPSO->RasterizerState = GizmoRasterizerState;
-	DepthGizmoPSO->Inputlayout = SimpleInputLayout;
-	DepthGizmoPSO->VS = SimpleVS;
-	DepthGizmoPSO->PS = SimplePS;
-	DepthGizmoPSO->DepthStencilState = DepthGizmoDSS;
 
 	GridTerrainPSO = new CPipelineStateObject();
 	GridTerrainPSO->RasterizerState = GridTerrainRasterizerState;

@@ -65,8 +65,7 @@ private:
 	void Load();
 	void Update(float deltaTime);
 	void Render();
-	void RenderGizmoBeforeActor();
-	void RenderGizmoAfterActor();
+	void RenderGizmo();
 	void RenderActors();
 	void RenderOrtho();
 	void RenderPersp();
@@ -79,19 +78,15 @@ private:
 	//Picking
 	void CreatePickTargets();
 	void CreatePickDepth();
-	int RenderPickIDAndRead(int mouseX,int mouseY);
 	void ChangeScreenSize(int screenWidth,int screenHeight);
 
 private:
-	//bool m_bIsRunning;
-	unsigned int Stride = sizeof(FVertex);
-
 	D3D11_VIEWPORT ViewportInfo;
 	FLOAT ClearColor[4] = {0.025f,0.025f,0.025f,1.0f};
-
+	float PickingClearColor[4] = {0,0,0,0};
 	D3D11_VIEWPORT AxisViewportInfo;
 	D3D11_VIEWPORT FourViewportInfo[4];
-
+	
 	HWND HWnd;
 	CScene* PCurrentScene;
 

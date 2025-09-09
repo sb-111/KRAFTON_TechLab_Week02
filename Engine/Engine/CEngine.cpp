@@ -64,6 +64,8 @@ void CEngine::Render()
 
 	if(!bFourView)
 	{
+		FCommonConstantBuffer commonCBuffer = CameraComponent.GetCommonCBuffer();
+		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBuffer);
 		DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 		DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 		DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
@@ -76,23 +78,15 @@ void CEngine::Render()
 		ID3D11RenderTargetView* oldRTV = nullptr;
 		ID3D11DepthStencilView* oldDSV = nullptr;
 		DeviceContext->OMGetRenderTargets(1,&oldRTV,&oldDSV);
-
-		// clear black background
-		float clearID[4] = {0,0,0,0};
 		DeviceContext->OMSetRenderTargets(1,&PickingRTV,PickingDSV);
-		DeviceContext->ClearRenderTargetView(PickingRTV,clearID);
+		DeviceContext->ClearRenderTargetView(PickingRTV,PickingClearColor);
 		DeviceContext->ClearDepthStencilView(PickingDSV,D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL,1.0f,0);
-
-		// Draw All Actors For Picking
 		CSceneManager::Ins->GetScene().RenderScenePSO(PSO::PickingPSO);
 		D3DUtil::GetMouseTexBuffer(PickingStagingTex,PickingTex, PickID);
-
 		// 6) 상태 복원
 		DeviceContext->OMSetRenderTargets(1,&oldRTV,oldDSV); 
 
 		//씬 오브젝트 그리기
-		FCommonConstantBuffer commonCBuffer = CameraComponent.GetCommonCBuffer();
-		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBuffer);
 		CSceneManager::Ins->GetScene().RenderScene();
 
 		// 격자 평면(Grid Terrain) 후에 기즈모로 통합되서 보류
@@ -106,12 +100,46 @@ void CEngine::Render()
 		DeviceContext->VSSetConstantBuffers(0,1,&ModelCBuffer);
 		DeviceContext->Draw(6,0);
 
-		//월드Axis기즈모
-		RenderGizmoBeforeActor();
+		if(WorldAxisGizmo == nullptr)
+		{
+			WorldAxisGizmo = new CGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::AxisGizmoMeshID),PSO::GizmoWorldAxisPSO);
+			ScaleGizmo = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
+		}
+		DeviceContext->RSSetViewports(1,&ViewportInfo);
 
-		//Transform기즈모
-		//RenderGizmoAfterActor();
+		//트랜스폼 기즈모
+		if(PickedPrimitive!= nullptr)
+		{
+			FVector pickedPos = PickedPrimitive->GetRelativeLocation();
+			FVector pickedRot = PickedPrimitive->GetRelativeRotation();
+			modelMat = FMatrix::MakeModelMatrix(pickedPos,pickedRot,FVector::ONE);
+			FMatrix viewMat = CameraComponent.GetViewMat();
+			FVector4 viewPos = FVector4(pickedPos,1) * viewMat;
+			float d = 1 / tanf(CameraComponent.GetFOV() * 0.5f * PI /180.0f);
+			float scaleMulValue = viewPos.Z / d * 0.2f;
+			FVector pickedScale = FVector(scaleMulValue,scaleMulValue,scaleMulValue);
 
+			ScaleGizmo->SetPosition(pickedPos);
+			ScaleGizmo->SetRotation(pickedRot);
+			ScaleGizmo->SetScale(pickedScale);
+			ScaleGizmo->SetColor(FVector4(1,0,0,1));
+			ScaleGizmo->Render();
+		}
+		//월드 축
+		DeviceContext->RSSetViewports(1,&AxisViewportInfo);
+		FCommonConstantBuffer commonCBufferData;
+		{
+			// camera->world 회전(R), world->view 회전은 R^T
+			FMatrix rot = FMatrix::MakeLookAtWithoutTranslation(CameraComponent.GetFront(),CameraComponent.GetUp());
+			const float d = 50.0f;
+			FMatrix Tview = FMatrix::MakeTranslationMatrix(FVector4(0.0f,0.0f,+d,0.0f));
+
+			commonCBufferData.View = rot * Tview;
+			commonCBufferData.Perspective = CameraComponent.GetPerspectiveMat();
+			D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
+			WorldAxisGizmo->Render();
+
+		}
 	}
 	else
 	{
@@ -158,79 +186,6 @@ void CEngine::Render()
 }
 
 
-void CEngine::RenderGizmoBeforeActor()
-{
-	PSO::DepthGizmoPSO->SetRenderState();
-
-	//우측상단 월드축 기즈모
-	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
-
-	D3D11_VIEWPORT gizmoVP = ViewportInfo;
-	gizmoVP.TopLeftX = ViewportInfo.TopLeftX + ViewportInfo.Width - gizmoSize - gizmoMargin;
-	gizmoVP.TopLeftY = ViewportInfo.TopLeftY + gizmoMargin;
-	gizmoVP.Width    = gizmoSize;
-	gizmoVP.Height   = gizmoSize;
-
-	D3D11_RECT scissor = {
-		(LONG)gizmoVP.TopLeftX,(LONG)gizmoVP.TopLeftY,
-		(LONG)(gizmoVP.TopLeftX + gizmoVP.Width),
-		(LONG)(gizmoVP.TopLeftY + gizmoVP.Height)
-	};
-	DeviceContext->RSSetViewports(1,&gizmoVP);
-	DeviceContext->RSSetScissorRects(1,&scissor);
-
-	FCommonConstantBuffer commonCBufferData;
-	{
-		// camera->world 회전(R), world->view 회전은 R^T
-		FMatrix rot = FMatrix::MakeLookAtWithoutTranslation(CameraComponent.GetFront(),CameraComponent.GetUp());
-		const float d = 50.0f;
-		FMatrix Tview = FMatrix::MakeTranslationMatrix(FVector4(0.0f,0.0f,+d,0.0f));
-
-		commonCBufferData.View = rot * Tview;
-		float aspect = ViewportInfo.Width / ViewportInfo.Height;
-		commonCBufferData.Perspective = CameraComponent.GetPerspectiveMatrix(aspect);
-		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
-	}
-	DeviceContext->VSSetConstantBuffers(MODEL_CBUFFER,1,&ModelCBuffer);
-	DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
-	D3DUtil::CBufferUpdate(DeviceContext,ModelCBuffer,FMatrix::Identity);
-
-
-	GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::AxisGizmoMeshID)->Draw();
-}
-
-void CEngine::RenderGizmoAfterActor()
-{
-	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	DeviceContext->RSSetViewports(1,&ViewportInfo);
-
-	//Transform 기즈모
-	if(PickedPrimitive != nullptr)
-	{
-		DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
-
-		if(ScaleGizmo == nullptr)
-		{
-			ScaleGizmo = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID), PSO::GizmoTransformPSO);
-		}
-		FVector pickedPos = PickedPrimitive->GetRelativeLocation();
-		FVector pickedRot = PickedPrimitive->GetRelativeRotation();
-		FMatrix modelMat = FMatrix::MakeModelMatrix(pickedPos,pickedRot,FVector::ONE);
-		FMatrix viewMat = CameraComponent.GetViewMat();
-		FVector4 viewPos = FVector4(pickedPos,1) * viewMat;
-		float d = 1 / tanf(CameraComponent.GetFOV() * 0.5f * PI /180.0f);
-		float scaleMulValue = viewPos.Z / d * 0.2f;
-		FVector pickedScale = FVector(scaleMulValue,scaleMulValue,scaleMulValue);
-
-		ScaleGizmo->SetPosition(pickedPos);
-		ScaleGizmo->SetRotation(pickedRot);
-		ScaleGizmo->SetScale(pickedScale);
-		ScaleGizmo->SetColor(FVector4(1,0,0,1));
-
-		ScaleGizmo->Render();
-
-	}
-}
 bool CEngine::Run()
 {
 	//UE_LOG("hi");
@@ -336,6 +291,12 @@ void CEngine::ChangeScreenSize(int screenWidth,int screenHeight)
 	const float W = screenWidth;
 	const float H = screenHeight;
 	CameraComponent.SetScreenSize(screenWidth,screenHeight);
+
+	AxisViewportInfo = ViewportInfo;
+	AxisViewportInfo.TopLeftX = ViewportInfo.TopLeftX + ViewportInfo.Width - gizmoSize - gizmoMargin;
+	AxisViewportInfo.TopLeftY = ViewportInfo.TopLeftY + gizmoMargin;
+	AxisViewportInfo.Width    = gizmoSize;
+	AxisViewportInfo.Height   = gizmoSize;
 
 	FourViewportInfo[0] = {0.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
 	FourViewportInfo[1] = {W / 2.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
@@ -648,7 +609,7 @@ void CEngine::Release()
 
 	if(FrameBuffer)
 	{
-		FrameBuffer->Release();
+		//FrameBuffer->Release();
 		FrameBuffer = nullptr;
 	}
 	if(FrameBufferRTV)
@@ -794,8 +755,8 @@ void CEngine::CreateDeviceAndSwapChain(HWND hWindow)
 
 	// ����Ʈ ���� ����
 	//ViewportInfo = {0.0f,0.0f,(float)swapchaindesc.BufferDesc.Width,(float)swapchaindesc.BufferDesc.Height,0.0f,1.0f};
-	uint32 sceneViewWidth = 1000;
-	uint32 screenViewHeight = 800;
+	uint32 sceneViewWidth = 1400;
+	uint32 screenViewHeight = 1000;
 	float topLeftX = 1400.0f - sceneViewWidth;
 	float topLeftY = 0.0f;
 	ViewportInfo = {topLeftX,topLeftY,static_cast<float>(sceneViewWidth),static_cast<float>(screenViewHeight),0.0f,1.0f};
