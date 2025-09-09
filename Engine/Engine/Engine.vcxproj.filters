@@ -114,6 +114,9 @@
     <ClCompile Include="UClass.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="ResourcesManager.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ImGui\imconfig.h">
@@ -239,6 +242,9 @@
     <ClInclude Include="UClass.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="ResourcesManager.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="ShaderW0.hlsl">
@@ -251,6 +257,9 @@
       <Filter>Shader</Filter>
     </FxCompile>
     <FxCompile Include="GridTerrainVS.hlsl">
+      <Filter>Shader</Filter>
+    </FxCompile>
+    <FxCompile Include="GizmoColorPS.hlsl">
       <Filter>Shader</Filter>
     </FxCompile>
   </ItemGroup>
