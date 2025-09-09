@@ -89,6 +89,8 @@ void CEngine::Render()
 
 		// 6) 상태 복원
 		DeviceContext->OMSetRenderTargets(1,&oldRTV,oldDSV); 
+		oldRTV->Release();
+		oldDSV->Release();
 
 		//씬 오브젝트 그리기
 		FCommonConstantBuffer commonCBuffer = CameraComponent.GetCommonCBuffer();
@@ -791,13 +793,6 @@ void CEngine::Release()
 	{
 		DeviceContext->Release();
 		DeviceContext = nullptr;
-	}
-	ID3D11Debug* pDebug = nullptr;
-	if(SUCCEEDED(Device->QueryInterface(__uuidof(ID3D11Debug),(void**)&pDebug)))
-	{
-		// 출력 창에 참조가 해제되지 않은 모든 라이브 객체 목록을 상세히 출력합니다.
-		pDebug->ReportLiveDeviceObjects(D3D11_RLDO_DETAIL);
-		pDebug->Release();
 	}
 
 	/*PickID_SRV);
