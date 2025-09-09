@@ -20,10 +20,6 @@ public:
 
 	void UpdateAndSetVPData(ID3D11DeviceContext* context, float screenWidth,float screenHeight);
 
-
-	FMatrix GetOrthoMatrix(float left,float right,float botton,float top) const;
-	FMatrix GetPerspectiveMatrix(float ratio) const;
-
 	FVector GetUp() const
 	{
 		return Up;
@@ -60,11 +56,6 @@ public:
 		return rotation;
 	}
 
-	ID3D11Buffer** GetCBuffer()
-	{
-		return &ViewProjectionCBuffer;
-	}
-
 	/*FCommonConstantBuffer& GetVPCBufferData()
 	{
 		return VPCBufferData;
@@ -72,10 +63,12 @@ public:
 
 	void SetPosition(const FVector& pos)
 	{
+		bIsViewDirty = true;
 		Position = pos;
 	}
 	void SetRotation(const FVector& rot)
 	{
+		bIsViewDirty = true;
 		Pitch = rot.X;
 		Yaw = rot.Y;
 		Roll = rot.Z;
@@ -83,18 +76,22 @@ public:
 
 	void SetFOV(const float fov)
 	{
+		bIsPerspectiveDirty = true;
 		Fov = fov;
 	}
 	void SetScreenSize(const float screenWidth,const float screenHeight)
 	{
+		// 뷰포트 사이즈 바뀌었을 때도 더티플래그 설정
+		bIsPerspectiveDirty = true;
 		ScreenWidth = screenWidth;
 		ScreenHeight = screenHeight;
 	}
-	FCommonConstantBuffer GetCommonCBuffer(float width,float height);
+
 	FCommonConstantBuffer GetCommonCBuffer();
 
-	FMatrix GetViewMat() const;
-	FMatrix GetPerspectiveMat() const;
+	const FMatrix& GetViewMat();
+	const FMatrix& GetPerspectiveMat();
+	FMatrix GetOrthoMatrix(float left,float right,float botton,float top) const;
 
 private:
 	bool BEnableMouseDownStart;
@@ -123,11 +120,15 @@ private:
 	float Near;
 	float Far;
 
+	FMatrix ViewMatrix;
+	FMatrix PerspectiveMatrix;
+	bool bIsViewDirty = true;
+	bool bIsPerspectiveDirty = true;
+
 	float RotationSpeed;
 
 	float ScreenWidth;
 	float ScreenHeight;
 
 	FCommonConstantBuffer ViewProjectionCBufferData;
-	ID3D11Buffer* ViewProjectionCBuffer = nullptr; // 구조 자체를 바꿔야 해서 나중에 수정
 };

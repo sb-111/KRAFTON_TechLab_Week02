@@ -182,13 +182,14 @@ void CEngine::RenderGizmoBeforeActor()
 	FCommonConstantBuffer commonCBufferData;
 	{
 		// camera->world 회전(R), world->view 회전은 R^T
+
 		FMatrix rot = FMatrix::MakeLookAtWithoutTranslation(CameraComponent.GetFront(),CameraComponent.GetUp());
 		const float d = 50.0f;
 		FMatrix Tview = FMatrix::MakeTranslationMatrix(FVector4(0.0f,0.0f,+d,0.0f));
-
 		commonCBufferData.View = rot * Tview;
+
 		float aspect = ViewportInfo.Width / ViewportInfo.Height;
-		commonCBufferData.Perspective = CameraComponent.GetPerspectiveMatrix(aspect);
+		commonCBufferData.Perspective = CameraComponent.GetPerspectiveMat();
 		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
 	}
 	DeviceContext->VSSetConstantBuffers(MODEL_CBUFFER,1,&ModelCBuffer);
@@ -331,11 +332,108 @@ void CEngine::CreatePickDepth()
 
 #pragma endregion
 #pragma region WindowMessage
-void CEngine::ChangeScreenSize(int screenWidth,int screenHeight)
+void CEngine::ChangeScreenSize(int screenWidth, int screenHeight)
 {
+	WindowWidth = screenWidth;
+	WindowHeight = screenHeight;
+	// ImGui는 자체적으로 디바이스 객체들(RTV 포함) 리소스 먼저 해제해야함
+	ImGui_ImplDX11_InvalidateDeviceObjects();
+
+	DeviceContext->OMSetRenderTargets(0,nullptr,nullptr);
+
+	// 1. release references to swap chain's buffers : RTV, DSV
+	ULONG refCount;
+	refCount = DepthStencilTex->Release();
+	DepthStencilTex = nullptr;
+	if(refCount>0)
+	{
+		UE_LOG("DepthStencilTex exists!");
+	}
+	ULONG r1=  FrameBufferRTV->Release();
+	//refCount = FrameBufferRTV->Release();
+	FrameBufferRTV = nullptr;
+	if(r1>0)
+	{
+		UE_LOG("FrameBufferRTV exists!: %d",r1);
+	}
+	ULONG r2 = DepthStencilView->Release();
+	//refCount = DepthStencilView->Release();
+	DepthStencilView = nullptr;
+	if(r2>0)
+	{
+		UE_LOG("DepthStencilView exists!: %d",r2);
+	}
+	// 2. automatically choose the width and height to match the client rect for HWND
+	HRESULT hr;
+	hr = SwapChain->ResizeBuffers(0,screenWidth,screenHeight,DXGI_FORMAT_UNKNOWN,0); // width, height 변경
+	if(hr != S_OK)
+	{
+		UE_LOG("Failed resizing Swapchain's buffer!");
+	}
+
+	// 3. Get resized buffer from swapchain 
+	ID3D11Texture2D* backBuffer = nullptr;
+	hr = SwapChain->GetBuffer(0,__uuidof(ID3D11Texture2D),(void**)&backBuffer);
+	if(hr != S_OK)
+	{
+		UE_LOG("Failed getting Swapchain's buffer!");
+	}
+
+	// 4. Create RTV using frame buffer(back buffer)
+	D3D11_RENDER_TARGET_VIEW_DESC framebufferRTVdesc = {};
+	framebufferRTVdesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
+	framebufferRTVdesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
+	hr= Device->CreateRenderTargetView(backBuffer,&framebufferRTVdesc,&FrameBufferRTV);
+	backBuffer->Release(); // RTV를 위해 얻어온 백버퍼 해제
+	if(hr != S_OK)
+	{
+		UE_LOG("Failed creating RTV");
+	}
+
+	// 5. Create DepthStencilTexture
+	D3D11_TEXTURE2D_DESC depthDesc = {};
+	depthDesc.Width = screenWidth; // 변경된 창크기에 맞춤
+	depthDesc.Height = screenHeight;
+	depthDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	depthDesc.Usage = D3D11_USAGE_DEFAULT;
+	depthDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+	depthDesc.MipLevels = 1;
+	depthDesc.ArraySize = 1;
+	depthDesc.SampleDesc.Count = 1;
+	depthDesc.SampleDesc.Quality = 0;
+	hr = Device->CreateTexture2D(&depthDesc,nullptr,&DepthStencilTex);
+	if(hr != S_OK)
+	{
+		UE_LOG("Failed creating DepthStencilTexture");
+	}
+	// 6. Create DepthStencilView
+	D3D11_DEPTH_STENCIL_VIEW_DESC depthStencilViewDesc ={};
+	depthStencilViewDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	depthStencilViewDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
+	depthStencilViewDesc.Texture2D.MipSlice = 0;
+	hr = Device->CreateDepthStencilView(DepthStencilTex,&depthStencilViewDesc,&DepthStencilView);
+	if(hr != S_OK)
+	{
+		UE_LOG("Failed creating DepthStencilView");
+	}
+	// 7. Set RenderTarget using RTV, DSV
+	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
+
+	ImGui_ImplDX11_CreateDeviceObjects();
+
+	// 뷰포트 크기 재조정 후 카메라에 적용
+	ViewportInfo.TopLeftX = screenWidth * ViewportLeftMarginRatio;
+	ViewportInfo.TopLeftY = screenHeight * ViewportTopMarginRatio;
+	ViewportInfo.Width = screenWidth * ViewportWidthRatio;
+	ViewportInfo.Height = screenWidth * ViewportHeightRatio;
+	ViewportInfo.MinDepth = 0;
+	ViewportInfo.MaxDepth = 1;
+
+	CameraComponent.SetScreenSize(ViewportInfo.Width, ViewportInfo.Height);
+	//DeviceContext->RSSetViewports();
+
 	const float W = screenWidth;
 	const float H = screenHeight;
-	CameraComponent.SetScreenSize(screenWidth,screenHeight);
 
 	FourViewportInfo[0] = {0.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
 	FourViewportInfo[1] = {W / 2.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
@@ -365,91 +463,9 @@ LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 		uint32 width = LOWORD(lParam);
 		uint32 height = HIWORD(lParam);
 		if(width == 0 || height == 0) break;
-		WindowWidth = width;
-		WindowHeight = height;
-
-		// ImGui는 자체적으로 디바이스 객체들(RTV 포함) 리소스 먼저 해제해야함
-		ImGui_ImplDX11_InvalidateDeviceObjects();
-
-		DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
+		ChangeScreenSize(width,height);
 		
-		// 1. release references to swap chain's buffers : RTV, DSV
-		ULONG refCount;
-		refCount = DepthStencilTex->Release();
-		DepthStencilTex = nullptr;
-		if(refCount>0)
-		{
-			UE_LOG("FrameBufferRTV exists!");
-		}
-		refCount = FrameBufferRTV->Release();
-		FrameBufferRTV = nullptr;
-		if(refCount>0)
-		{
-			UE_LOG("FrameBufferRTV exists!");
-		}
-		refCount = DepthStencilView->Release();
-		DepthStencilView = nullptr;
-		if(refCount>0)
-		{
-			UE_LOG("DepthStencilView exists!");
-		}
-		// 2. automatically choose the width and height to match the client rect for HWND
-		HRESULT hr;
-		hr = SwapChain->ResizeBuffers(0, width, height, DXGI_FORMAT_UNKNOWN, 0); // width, height 변경
-		if(hr != S_OK)
-		{
-			UE_LOG("Failed resizing Swapchain's buffer!");
-		}
 
-		// 3. Get resized buffer from swapchain 
-		ID3D11Texture2D* backBuffer = nullptr;
-		hr = SwapChain->GetBuffer(0,__uuidof(ID3D11Texture2D),(void**)&backBuffer);
-		if(hr != S_OK)
-		{
-			UE_LOG("Failed getting Swapchain's buffer!");
-		}
-
-		// 4. Create RTV using frame buffer(back buffer)
-		D3D11_RENDER_TARGET_VIEW_DESC framebufferRTVdesc = {};
-		framebufferRTVdesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM_SRGB; 
-		framebufferRTVdesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
-		hr= Device->CreateRenderTargetView(backBuffer,&framebufferRTVdesc,&FrameBufferRTV);
-		backBuffer->Release(); // RTV를 위해 얻어온 백버퍼 해제
-		if(hr != S_OK)
-		{
-			UE_LOG("Failed creating RTV");
-		}
-
-		// 5. Create DepthStencilTexture
-		D3D11_TEXTURE2D_DESC depthDesc = {};
-		depthDesc.Width = width; // 변경된 창크기에 맞춤
-		depthDesc.Height = height;
-		depthDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-		depthDesc.Usage = D3D11_USAGE_DEFAULT;
-		depthDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
-		depthDesc.MipLevels = 1;
-		depthDesc.ArraySize = 1;
-		depthDesc.SampleDesc.Count = 1;
-		depthDesc.SampleDesc.Quality = 0;
-		hr = Device->CreateTexture2D(&depthDesc,nullptr,&DepthStencilTex);
-		if(hr != S_OK)
-		{
-			UE_LOG("Failed creating DepthStencilTexture");
-		}
-		// 6. Create DepthStencilView
-		D3D11_DEPTH_STENCIL_VIEW_DESC depthStencilViewDesc ={};
-		depthStencilViewDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-		depthStencilViewDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
-		depthStencilViewDesc.Texture2D.MipSlice = 0;
-		hr = Device->CreateDepthStencilView(DepthStencilTex, &depthStencilViewDesc, &DepthStencilView);
-		if(hr != S_OK)
-		{
-			UE_LOG("Failed creating DepthStencilView");
-		}
-		// 7. Set RenderTarget using RTV, DSV
-		DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
-
-		ImGui_ImplDX11_CreateDeviceObjects();
 	}
 	break;
 	default:
@@ -502,7 +518,7 @@ void CEngine::Update(float deltaTime)
 	FVector up = CameraComponent.GetUp();
 
 	float aspectRatio = ViewportInfo.Width / ViewportInfo.Height;
-	FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up);
+	FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up); // Comment: 이거 안쓰는거 아닙니까?
 	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),aspectRatio,0.1f,100.0f);
 	//FMatrix projMatrix = FMatrix::MakeOrthographicMatrix(-10, 10, -10, 10, 0.1f, 100.0f); 
 
@@ -743,11 +759,11 @@ void CEngine::Release()
 	PSO::ReleasePSOResource();
 	DeviceContext->OMSetRenderTargets(0,nullptr,nullptr);
 
-	if(FrameBuffer)
+	/*if(FrameBuffer)
 	{
 		FrameBuffer->Release();
 		FrameBuffer = nullptr;
-	}
+	}*/
 	if(FrameBufferRTV)
 	{
 		FrameBufferRTV->Release();
@@ -776,7 +792,13 @@ void CEngine::Release()
 		DeviceContext->Release();
 		DeviceContext = nullptr;
 	}
-
+	ID3D11Debug* pDebug = nullptr;
+	if(SUCCEEDED(Device->QueryInterface(__uuidof(ID3D11Debug),(void**)&pDebug)))
+	{
+		// 출력 창에 참조가 해제되지 않은 모든 라이브 객체 목록을 상세히 출력합니다.
+		pDebug->ReportLiveDeviceObjects(D3D11_RLDO_DETAIL);
+		pDebug->Release();
+	}
 
 	/*PickID_SRV);
 	PickID_RTV);
@@ -807,7 +829,7 @@ bool CEngine::Init(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	CUIManager::Ins = new CUIManager();
 	CameraComponent.Init(DeviceContext);
 	GeometryVertexBufferManager::Ins = new GeometryVertexBufferManager();
-	ChangeScreenSize(ViewportInfo.Width,ViewportInfo.Height);
+	//ChangeScreenSize(ViewportInfo.Width,ViewportInfo.Height);
 	return true;
 }
 bool CEngine::InitWindow(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,int nShowCmd)
@@ -846,7 +868,6 @@ bool CEngine::InitD3D()
 	//Picking Setting
 	CreatePickTargets();
 	CreatePickDepth();
-
 	return true;
 }
 
@@ -889,12 +910,16 @@ void CEngine::CreateDeviceAndSwapChain(HWND hWindow)
 	// ������ ���� ü���� ���� ��������
 	SwapChain->GetDesc(&swapchaindesc);
 
-	// ����Ʈ ���� ����
+	// 뷰포트 설정
 	//ViewportInfo = {0.0f,0.0f,(float)swapchaindesc.BufferDesc.Width,(float)swapchaindesc.BufferDesc.Height,0.0f,1.0f};
 	uint32 sceneViewWidth = 1000;
 	uint32 screenViewHeight = 800;
 	float topLeftX = 1400.0f - sceneViewWidth;
 	float topLeftY = 0.0f;
+	ViewportLeftMarginRatio = topLeftX / WindowWidth;
+	ViewportTopMarginRatio = topLeftY / WindowHeight;
+	ViewportWidthRatio = sceneViewWidth / WindowWidth;
+	ViewportHeightRatio = screenViewHeight / WindowHeight;
 	ViewportInfo = {topLeftX,topLeftY,static_cast<float>(sceneViewWidth),static_cast<float>(screenViewHeight),0.0f,1.0f};
 }
 
