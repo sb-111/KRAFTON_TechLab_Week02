@@ -108,7 +108,7 @@ void InitPSO()
 	GizmoTransformPSO->RasterizerState = GizmoCullBackRSS;
 	GizmoTransformPSO->Inputlayout = SimpleInputLayout;
 	GizmoTransformPSO->VS = SimpleVS;
-	GizmoTransformPSO->PS = SimplePS;
+	GizmoTransformPSO->PS = GizmoColorPS;
 	GizmoTransformPSO->DepthStencilState = DepthGizmoDSS;
 
 	GridTerrainPSO = new CPipelineStateObject();

@@ -186,22 +186,20 @@ void CEngine::RenderGizmos(bool mousePicking)
 
 	if(PickedPrimitive!= nullptr)
 	{
-		FVector pickedPos = PickedPrimitive->GetRelativeLocation();
-		FVector pickedRot = PickedPrimitive->GetRelativeRotation();
-		FMatrix viewMat = CameraComponent.GetViewMat();
-		FVector4 viewPos = FVector4(pickedPos,1) * viewMat;
-		float d = 1 / tanf(CameraComponent.GetFOV() * 0.5f * PI /180.0f);
-		float scaleMulValue = viewPos.Z / d * 0.2f;
-		FVector pickedScale = FVector(scaleMulValue,scaleMulValue,scaleMulValue);
-		ScaleGizmoX->SetScale(pickedScale);
 		ScaleGizmoX->SetTransformGizmoZ(PickedPrimitive);
+		ScaleGizmoY->SetTransformGizmoY(PickedPrimitive);
+		ScaleGizmoZ->SetTransformGizmoX(PickedPrimitive);
 		if(mousePicking)
 		{
 			ScaleGizmoX->RenderPSO(PSO::PickingPSO);
+			ScaleGizmoY->RenderPSO(PSO::PickingPSO);
+			ScaleGizmoZ->RenderPSO(PSO::PickingPSO);
 		}
 		else
 		{
 			ScaleGizmoX->Render();
+			ScaleGizmoY->Render();
+			ScaleGizmoZ->Render();
 		}
 	}
 
