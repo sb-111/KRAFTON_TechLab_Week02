@@ -75,6 +75,35 @@ FVector USceneComponent::GetRelativeScale3D()
 	return RelativeScale3D;
 }
 
+FVector USceneComponent::GetForward()
+{
+	FMatrix rotMat =
+		FQuat::MakeRotationMatrix(FVector(1,0,0),RelativeRotation.X)*
+		FQuat::MakeRotationMatrix(FVector(0,1,0),RelativeRotation.Y)*
+		FQuat::MakeRotationMatrix(FVector(0,0,1),RelativeRotation.Z);
+
+	return FVector(rotMat.M[2][0],rotMat.M[2][1],rotMat.M[2][2]);
+}
+
+FVector USceneComponent::GetRight()
+{
+	FMatrix rotMat =
+		FQuat::MakeRotationMatrix(FVector(1,0,0),RelativeRotation.X)*
+		FQuat::MakeRotationMatrix(FVector(0,1,0),RelativeRotation.Y)*
+		FQuat::MakeRotationMatrix(FVector(0,0,1),RelativeRotation.Z);
+
+	return FVector(rotMat.M[0][0],rotMat.M[0][1],rotMat.M[0][2]);
+}
+
+FVector USceneComponent::GetUp()
+{
+	FMatrix rotMat =
+		FQuat::MakeRotationMatrix(FVector(1,0,0),RelativeRotation.X)*
+		FQuat::MakeRotationMatrix(FVector(0,1,0),RelativeRotation.Y)*
+		FQuat::MakeRotationMatrix(FVector(0,0,1),RelativeRotation.Z);
+
+	return FVector(rotMat.M[1][0],rotMat.M[1][1],rotMat.M[1][2]);
+}
 
 FVector USceneComponent::GetWorldLocation()
 {

@@ -21,6 +21,10 @@ public:
 	FVector GetRelativeRotation();
 	FVector GetRelativeScale3D();
 
+	FVector GetUp();
+	FVector GetForward();
+	FVector GetRight();
+
 	FVector GetWorldLocation();
 	FVector GetWorldRotation();
 	FVector GetWorldScale3D();

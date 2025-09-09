@@ -512,6 +512,15 @@ void CEngine::Update(float deltaTime)
 		{
 		case ETransformGizmo::Translate:
 		{
+			//VCam2Obj카메라에서 오브젝트까지의 벡터
+			//VObjAxis
+			//VUp = VObjAxis X VCam2Obj 외적벡터
+			//VUp X VObjAxis 벡터를 법선으로 하고 오브젝트 위치를 지나는 평면 생성
+			//클릭 시작한 위치 평면에 투영시키고 
+			//현재 마우스 위치 평면에 투영시켜서 벡터생성 VMouseMoveInPlane
+			//VMouseMoveInPlane이 움직인 벡터 VObjAxis에 정사영 하면 거리 나옴
+			FVector VCam = CameraComponent.GetPosition();
+			
 			float moveX = mouseX - DragStartScreenPos.X;
 			float moveY = mouseY - DragStartScreenPos.Y;
 			UE_LOG(("dragDis " +to_string(moveX) + to_string(moveY)).c_str());
