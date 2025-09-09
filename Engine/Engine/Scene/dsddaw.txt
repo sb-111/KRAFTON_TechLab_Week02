@@ -1,0 +1,15 @@
+[{
+    "USceneComponent" : {
+      "EComponentType" : 1,
+      "RelativeLocation" : [4.058167, 2.995684, -21.206781],
+      "RelativeRotation" : [11.339989, -8.485704, 0.000000],
+      "RelativeScale3D" : [1.000000, 1.000000, 1.000000]
+    }
+  }, {
+    "USceneComponent" : {
+      "EComponentType" : 0,
+      "RelativeLocation" : [0.000000, 0.000000, 0.000000],
+      "RelativeRotation" : [-206.325455, 0.000000, -0.000000],
+      "RelativeScale3D" : [1.000000, 1.000000, 1.000000]
+    }
+  }]

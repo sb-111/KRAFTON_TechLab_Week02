@@ -9,7 +9,10 @@
 class UPrimitiveComponent : public USceneComponent
 {
 public:
-	UPrimitiveComponent() = default;
+	UPrimitiveComponent() 
+	{
+		ClassPrivate = StaticClass();
+	}
 	virtual ~UPrimitiveComponent() 
 	{
 		if(ConstantBuffer)
@@ -23,6 +26,17 @@ public:
 	virtual void UpdateConstantBuffer() = 0;
 	virtual void Render(bool usePSO = true);
 
+	static UClass* StaticClass()
+	{
+		static UClass* Singleton = nullptr;
+		if(!Singleton)
+		{
+			Singleton = UClass::GetPrivateStaticClass(
+				"UPrimitiveComponent",
+				USceneComponent::StaticClass); // UClass* (*RegisterNativeClass)()
+		}
+		return Singleton;
+	}
 protected:
 	// ======= 공유 데이터 (GeometryVetexBufferManager로부터 포인터를 받아옴) =======
 	CMesh* pMesh = nullptr;

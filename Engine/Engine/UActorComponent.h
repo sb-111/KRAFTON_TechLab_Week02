@@ -6,7 +6,10 @@ class UActorComponent : public UObject
 	friend class AActor; // AActor는 protected, private 접근 가능하도록
 
 public:
-	UActorComponent(): bIsActive(true) {}
+	UActorComponent(): bIsActive(true) 
+	{
+		ClassPrivate = StaticClass();
+	}
 	//UActorComponent(AActor* owner) : OwnerActor(owner), bIsActive(true) {}
 	virtual ~UActorComponent() {}
 
@@ -21,6 +24,17 @@ public:
 		OwnerActor = owner;
 	}
 
+	static UClass* StaticClass()
+	{
+		static UClass* Singleton = nullptr;
+		if(!Singleton)
+		{
+			Singleton = UClass::GetPrivateStaticClass(
+				"UActorComponent",
+				UObject::StaticClass); // UClass* (*RegisterNativeClass)()
+		}
+		return Singleton;
+	}
 protected:
 	// ======== 컴포넌트 생명 주기 ======== 
 	virtual void InitializeComponents() {} 

@@ -28,6 +28,17 @@ public:
 	void UpdateModelMatrix();
 	void UpdateModelMatrix(FMatrix modelMatrix);
 
+	static UClass* StaticClass()
+	{
+		static UClass* Singleton = nullptr;
+		if(!Singleton)
+		{
+			Singleton = UClass::GetPrivateStaticClass(
+				"USceneComponent",
+				UActorComponent::StaticClass); // UClass* (*RegisterNativeClass)()
+		}
+		return Singleton;
+	}
 private:
 	FVector RelativeLocation = FVector::ZERO;
 	FVector RelativeRotation = FVector::ZERO;

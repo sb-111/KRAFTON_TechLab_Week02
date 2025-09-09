@@ -3,7 +3,7 @@
 
 USceneComponent::USceneComponent()
 {
-
+	ClassPrivate = StaticClass();
 }
 
 USceneComponent::~USceneComponent()

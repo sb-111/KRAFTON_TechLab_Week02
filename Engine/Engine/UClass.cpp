@@ -2,7 +2,11 @@
 
 UClass * UClass::GetPrivateStaticClass(FString className,UClass* (*parentStaticClass)())
 {
-    UClass* parentClass = (*parentStaticClass)();
+    UClass* parentClass = nullptr;
+    if(parentStaticClass)
+    {
+        parentClass = (*parentStaticClass)();
+    }
 
     UClass* newClass = new UClass("className",parentClass);
 

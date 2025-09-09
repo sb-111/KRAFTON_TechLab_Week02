@@ -9,6 +9,8 @@ public:
 		ParentClass(parentClass)
 	{}
 
+	~UClass() = default;
+
 	static UClass* GetPrivateStaticClass(FString className,UClass* (*parentStaticClass)());
 
 	UClass* GetParentClass() const

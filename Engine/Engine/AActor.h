@@ -6,7 +6,9 @@
 class AActor : public UObject {
 public:
 
-	AActor(){};
+	AActor(){
+		ClassPrivate = StaticClass();
+	};
 	virtual ~AActor()
 	{
 		int i = GetUUID();
@@ -42,6 +44,17 @@ public:
 	// ======= 루트 컴포넌트 접근 =======
 	USceneComponent* GetRootComponent() const;
 
+	static UClass* StaticClass()
+	{
+		static UClass* Singleton = nullptr;
+		if(!Singleton)
+		{
+			Singleton = UClass::GetPrivateStaticClass(
+				"AActor",
+				UObject::StaticClass); // UClass* (*RegisterNativeClass)()
+		}
+		return Singleton;
+	}
 protected:
 protected:
 	USceneComponent* RootComponent;				// 루트 컴포넌트(USceneComponent)를 통해 AActor의 월드 위치, 회전, 크기 담당
