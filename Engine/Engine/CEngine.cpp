@@ -536,6 +536,8 @@ FVector CEngine::GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY
 
 FVector TranslatePlaneMouseStartPos;
 FVector TranslateGizmoPickedOriginPos;
+FVector TranslationGizmoDragStartObjPos;
+
 void CEngine::Update(float deltaTime)
 {
 	if(InputManager::Get().IsKeyDown(VK_SPACE))
@@ -561,7 +563,7 @@ void CEngine::Update(float deltaTime)
 	int mouseY = InputManager::Get().GetY();
 	int viewportMouseX = mouseX - ViewportInfo.TopLeftX;
 	int viewportMouseY = mouseY - ViewportInfo.TopLeftY;
-	UE_LOG((to_string(viewportMouseX) +" "  + to_string(viewportMouseY)).c_str());
+	//UE_LOG((to_string(viewportMouseX) +" "  + to_string(viewportMouseY)).c_str());
 	CameraComponent.UpdateAngleAndDirection(mouseX,mouseY,ViewportInfo);
 	CameraComponent.UpdatePositionByKey();
 
@@ -573,7 +575,6 @@ void CEngine::Update(float deltaTime)
 	float aspectRatio = ViewportInfo.Width / ViewportInfo.Height;
 	FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up);
 	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),aspectRatio,_Near, _Far);
-
 	FMatrix invView;
 	viewMatrix.Inverse(invView);
 	FMatrix invProj;
@@ -587,6 +588,11 @@ void CEngine::Update(float deltaTime)
 
 	static float initRatio = 0.0f;
 	bool somethingSelected = false;
+	if(bGizmoDraging && InputManager::Get().IsMouseUp(MouseButton::Left))
+	{
+		bGizmoDraging = false;
+		SelectedGizmo = nullptr;
+	}
 	if(InputManager::Get().IsMouseDown(MouseButton::Left))
 	{
 		if(PickID != 0)
@@ -607,6 +613,8 @@ void CEngine::Update(float deltaTime)
 					DragStartScreenPos.Y = mouseY;
 					somethingSelected = true;
 					TranslatePlaneMouseStartPos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive,initRatio);
+					TranslationGizmoDragStartObjPos = PickedPrimitive->GetRelativeLocation();
+
 				}
 			}
 		} 
@@ -626,23 +634,34 @@ void CEngine::Update(float deltaTime)
 		SelectedGizmo = nullptr;
 	}
 
-	if(InputManager::Get().IsMouseUp(MouseButton::Left))
-	{
-		bGizmoDraging = false;
-	}
-
 	if(bGizmoDraging)
 	{
+		FVector localAxis;
+		switch(SelectedGizmo->GetAxis())
+		{
+		case EAxis::X:
+		localAxis = PickedPrimitive->GetRight();
+		break;
+		case EAxis::Y:
+		localAxis = PickedPrimitive->GetUp();
+		break;
+		case EAxis::Z:
+		localAxis = PickedPrimitive->GetForward();
+			break;
+		}
 		switch(TransformGizmoMode)
 		{
 		case ETransformGizmo::Translate:
 		{
-			
-			float moveX = mouseX - DragStartScreenPos.X;
-			float moveY = mouseY - DragStartScreenPos.Y;
-			UE_LOG(("dragDis " +to_string(moveX) + to_string(moveY)).c_str());
 			FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive, initRatio);
-			
+			FVector mouseMoveDisInPlane = curTranslatePlaneMousePos - TranslatePlaneMouseStartPos;
+			float moveDis = localAxis.Dot(mouseMoveDisInPlane);
+			if(moveDis > 0.5f)
+			{
+				int a=0;
+			}
+			FVector objMovePos = TranslationGizmoDragStartObjPos + localAxis * moveDis;
+			PickedPrimitive->SetRelativeLocation(objMovePos);
 		}
 		break;
 			case ETransformGizmo::Rotation:
@@ -670,7 +689,7 @@ void CEngine::Update(float deltaTime)
 					TranslatePlaneMouseStartPos = outHitPos;
 					//initRatio =  (outHitPos - outNearPlane).Length()  / (outFarPlane - outNearPlane).Length();
 					FVector mouseWorldPos = (outFarPlane - outNearPlane) * initRatio;
-					UE_LOG("mouse delta: %.2f %.2f %.2f",mouseWorldPos.X,mouseWorldPos.Y,mouseWorldPos.Z);
+					//UE_LOG("mouse delta: %.2f %.2f %.2f",mouseWorldPos.X,mouseWorldPos.Y,mouseWorldPos.Z);
 				}
 			}
 		break;
