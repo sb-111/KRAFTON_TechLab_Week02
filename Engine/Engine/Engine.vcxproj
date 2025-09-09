@@ -127,6 +127,7 @@
     <ClCompile Include="CGizmo.cpp" />
     <ClCompile Include="CSelectableGizmo.cpp" />
     <ClCompile Include="CMesh.cpp" />
+    <ClCompile Include="ResourcesManager.cpp" />
     <ClCompile Include="UCameraComponent.cpp" />
     <ClCompile Include="CEngine.cpp" />
     <ClCompile Include="CHeapManager.cpp" />
@@ -162,6 +163,7 @@
     <ClInclude Include="FRay.h" />
     <ClInclude Include="MathUtil.h" />
     <ClInclude Include="CMesh.h" />
+    <ClInclude Include="ResourcesManager.h" />
     <ClInclude Include="UCameraComponent.h" />
     <ClInclude Include="CEngine.h" />
     <ClInclude Include="CHeapManager.h" />

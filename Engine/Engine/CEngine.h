@@ -100,6 +100,7 @@ private:
 	
 	ID3D11Buffer* CommonCBuffer = nullptr;
 	ID3D11Buffer* ModelCBuffer = nullptr;
+	ID3D11Buffer* GridCBuffer = nullptr;
 
 	//테스트용 임시
 	ID3D11Buffer* CubeVertexBuffer = nullptr;

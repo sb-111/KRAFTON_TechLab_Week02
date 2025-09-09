@@ -28,3 +28,8 @@ struct FCommonConstantBuffer
 	FMatrix View;
 	FMatrix Perspective;
 };
+
+struct FGridConstBuffer
+{
+	FVector4 CamPos;
+};
