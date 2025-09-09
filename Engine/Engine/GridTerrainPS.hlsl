@@ -1,30 +1,32 @@
+Texture2D gridTexture : register(t0);
+SamplerState gridSampler : register(s0);
+
 struct PS_INPUT
 {
     float4 posH : SV_POSITION; // Transformed position
     float4 posW : COLOR;
 };
 
-float4 mainPS(PS_INPUT input) : SV_Target
+cbuffer GridCBuffer : register(b0)
 {
-    // 설정
-    float gridScale = 1.0; // 격자 간격 (1 단위)
-    float lineWidth = 0.02; // 선 두께
-    float4 lineColor = float4(0.25, 0.25, 0.25, 1.0); // 격자선 색
+    float4 CamPos;
+};
 
-    // y=0 plane 위 월드 xz 사용
-    float2 g = input.posW.xz * gridScale;
-
-    // 셀 중심에서의 거리 (0.5 기준)
-    float2 cell = 0.5 - abs(frac(g) - 0.5);
-    float distToLine = min(cell.x, cell.y);
-
-    // AA 제거: 단순 비교로 선 여부 결정
-    float edge = (distToLine < lineWidth) ? 1.0 : 0.0;
+float4 mainPS(PS_INPUT input) : SV_Target
+{ 
+    float2 uv = float2(input.posW.x, input.posW.z) + float2(10.0f, 10.0f);
+    uv /= 20.0f; 
     
-    if(edge == 0)
-    {
-        discard;
-    }
+    //uint texW, texH, mipLevels;
+    //gridTexture.GetDimensions(texW, texH, mipLevels);
+
+    //float lod = length(CamPos.xyz - input.posW.xyz) * 0.05; // 임의 스케일
+     
+    //lod = clamp(lod, 0.0, (float) (1));
     
-    return lineColor * edge;
+    //float dist = length(CamPos.xyz - input.posW.xyz);
+    
+    //float4 color = gridTexture.SampleLevel(gridSampler, uv, 1);
+    float4 color = gridTexture.Sample(gridSampler, uv);
+    return color;
 }

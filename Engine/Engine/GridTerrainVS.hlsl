@@ -28,7 +28,6 @@ PS_INPUT mainVS(VS_INPUT input)
     output.color = output.position;
     
     output.position = mul(View, output.position);
-    output.position = mul(Perspective, output.position);
-    
+    output.position = mul(Perspective, output.position); 
     return output;
 }

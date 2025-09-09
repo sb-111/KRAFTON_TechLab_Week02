@@ -24,6 +24,8 @@
 #include "GeometryVertexBufferManager.h" 
 #include "FRay.h"
 
+#include "ResourcesManager.h"
+
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam);
 CEngine* CEngine::gpCEngine = nullptr;
 
@@ -47,9 +49,13 @@ void CEngine::Load()
 {
 	D3DUtil::CreateCBuffer(&CommonCBuffer,sizeof(FCommonConstantBuffer));
 	D3DUtil::CreateCBuffer(&ModelCBuffer,sizeof(FCommonConstantBuffer));
+	D3DUtil::CreateCBuffer(&GridCBuffer,sizeof(FGridConstBuffer));
 	D3DUtil::CreateCBuffer(&PickingCBuffer,sizeof(FObjectPicking));
 	PSO::InitPSOResource();
-	GeometryVertexBufferManager::Ins->LoadMeshes();
+	
+	GeometryVertexBufferManager::Ins->LoadMeshes();	
+	ResourcesManager::Ins->Init();
+	ResourcesManager::Ins->GetTexture(L".\\grid.png");
 	CSceneManager::Ins->Init();
 	CSceneManager::Ins->LoadScene(CSceneManager::Ins->GetCurSceneName()); //가장 마지막
 }
@@ -101,9 +107,16 @@ void CEngine::Render()
 		PSO::GridTerrainPSO->SetRenderState();
 		ID3D11Buffer* girdTerrainVertexBuffer = GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::PlaneMeshID)->VertexBuffer;
 		DeviceContext->IASetVertexBuffers(0,1,&girdTerrainVertexBuffer,&stride,&offset);
-		FMatrix modelMat = FMatrix::MakeScaleMatrix(100.0f);
-		D3DUtil::CBufferUpdate(DeviceContext,ModelCBuffer,modelMat);
+		
+		FMatrix modelMat = FMatrix::MakeScaleMatrix(20.0f) * FMatrix::MakeTranslationMatrix(FVector4(CameraComponent.GetPosition().X,0.0f, CameraComponent.GetPosition().Z,1.0f));
 		DeviceContext->VSSetConstantBuffers(0,1,&ModelCBuffer);
+		D3DUtil::CBufferUpdate(DeviceContext,ModelCBuffer,modelMat); 
+
+		FGridConstBuffer gridBuffer;
+		gridBuffer.CamPos = FVector4(CameraComponent.GetPosition(),1.0f);
+		D3DUtil::CBufferUpdate(DeviceContext,GridCBuffer, gridBuffer); 
+		DeviceContext->PSSetConstantBuffers(0,1,&GridCBuffer); 
+		ResourcesManager::Ins->BindPixelShader(0, L".\\grid.png"); 
 		DeviceContext->Draw(6,0);
 
 		//월드Axis기즈모
@@ -710,6 +723,9 @@ bool CEngine::Init(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	CUIManager::Ins = new CUIManager();
 	CameraComponent.Init(DeviceContext);
 	GeometryVertexBufferManager::Ins = new GeometryVertexBufferManager();
+
+	ResourcesManager::Ins = new ResourcesManager();
+
 	ChangeScreenSize(ViewportInfo.Width,ViewportInfo.Height);
 	return true;
 }
