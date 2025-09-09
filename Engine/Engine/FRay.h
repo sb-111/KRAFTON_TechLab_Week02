@@ -48,9 +48,9 @@ struct FRay
 	static bool RayPlaneHit(const FRay& r,const FVector& p0,FVector& N,FVector& outHit,float& outT)
 	{
 		// normal dot ( p - p )  
-		N.Normalize();
+		N.Normalize(); //PLANE NORMAL
 
-		float denom = N.Dot(r.Dir);
+		float denom = N.Dot(r.Dir); //PLANENORMAL DOT RAYDIR
 
 		if(abs(denom) < 1e-10) return false;
 

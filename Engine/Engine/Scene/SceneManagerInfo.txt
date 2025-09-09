@@ -1,4 +1,4 @@
 {
-  "CurSceneName" : "asd",
-  "SceneNames" : ["DefaultScene", "asd"]
+  "CurSceneName" : "DefaultScene",
+  "SceneNames" : ["DefaultScene"]
 }

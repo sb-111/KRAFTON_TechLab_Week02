@@ -459,12 +459,70 @@ LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 	}
 	return 0;
 }
-FVector TranslatePlaneMouseStartPos;
 
+FVector CEngine::GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* selectObj)
+{
+	//VCam2Obj카메라에서 오브젝트까지의 벡터
+	//VObjAxis
+	//VUp = VObjAxis X VCam2Obj 외적벡터
+	//VUp X VObjAxis 벡터를 법선으로 하고 오브젝트 위치를 지나는 평면 생성
+	//클릭 시작한 위치 평면에 투영시키고 
+	//현재 마우스 위치 평면에 투영시켜서 벡터생성 VMouseMoveInPlane
+	//VMouseMoveInPlane이 움직인 벡터 VObjAxis에 정사영 하면 거리 나옴
+	FVector eye = CameraComponent.GetPosition();
+	FVector at = CameraComponent.GetFront();
+	FVector up = CameraComponent.GetUp();
+	float _Near = CameraComponent.GetNear();
+	float _Far = CameraComponent.GetFar();
+	float aspectRatio = ViewportInfo.Width / ViewportInfo.Height;
+	FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up);
+	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),aspectRatio,_Near,_Far);
+	FMatrix invView;
+	viewMatrix.Inverse(invView);
+	FMatrix invProj;
+	projMatrix.Inverse(invProj);
+	FVector outNearPlane = FVector(0.0f,0.0f,0.0f);
+
+	FVector outFarPlane = FVector(0.0f,0.0f,0.0f);
+	FVector camPos = CameraComponent.GetPosition();
+	FVector objPos = PickedPrimitive->GetRelativeLocation();
+	FVector vCam2Obj = objPos - camPos;
+	FVector vLocalAxis;
+	//거리 짧으면 취소
+	switch(SelectedGizmo->GetAxis())
+	{
+	case EAxis::X:
+	vLocalAxis = PickedPrimitive->GetRight();
+	break;
+	case EAxis::Y:
+	vLocalAxis = PickedPrimitive->GetUp();
+	break;
+	case EAxis::Z:
+	vLocalAxis = PickedPrimitive->GetForward();
+	break;
+	}
+	FVector vUp = vCam2Obj.Cross(vLocalAxis);
+	vUp.Normalize();
+	FVector vPlaneNormal = vUp.Cross(vLocalAxis);
+	FRay mouseRay = FRay::ScreenToRay(viewportMouseX,viewportMouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
+	FVector outHitPos;
+	float outT = 0; //이건뭐지?
+	if(FRay::RayPlaneHit(mouseRay,objPos,vPlaneNormal,outHitPos,outT))
+	{
+		return outHitPos;
+
+	}
+}
+
+FVector TranslatePlaneMouseStartPos;
+FVector TranslateGizmoPickedOriginPos;
 void CEngine::Update(float deltaTime)
 {
 	int mouseX = InputManager::Get().GetX();
 	int mouseY = InputManager::Get().GetY();
+	int viewportMouseX = mouseX - ViewportInfo.TopLeftX;
+	int viewportMouseY = mouseY - ViewportInfo.TopLeftY;
+	UE_LOG((to_string(viewportMouseX) +" "  + to_string(viewportMouseY)).c_str());
 	CameraComponent.UpdateAngleAndDirection(mouseX,mouseY,ViewportInfo);
 	CameraComponent.UpdatePositionByKey();
 
@@ -508,42 +566,8 @@ void CEngine::Update(float deltaTime)
 					DragStartScreenPos.X = mouseX;
 					DragStartScreenPos.Y = mouseY;
 					somethingSelected = true;
-
-					//VCam2Obj카메라에서 오브젝트까지의 벡터
-					//VObjAxis
-					//VUp = VObjAxis X VCam2Obj 외적벡터
-					//VUp X VObjAxis 벡터를 법선으로 하고 오브젝트 위치를 지나는 평면 생성
-					//클릭 시작한 위치 평면에 투영시키고 
-					//현재 마우스 위치 평면에 투영시켜서 벡터생성 VMouseMoveInPlane
-					//VMouseMoveInPlane이 움직인 벡터 VObjAxis에 정사영 하면 거리 나옴
-					FVector camPos = CameraComponent.GetPosition();
-					FVector objPos = PickedPrimitive->GetRelativeLocation();
-					FVector vCam2Obj = objPos - camPos;
-					FVector vLocalAxis;
-					//거리 짧으면 취소
-					switch(SelectedGizmo->GetAxis())
-					{
-					case EAxis::X:
-					vLocalAxis = PickedPrimitive->GetRight();
-					break;
-					case EAxis::Y:
-					vLocalAxis = PickedPrimitive->GetUp();
-					break;
-					case EAxis::Z:
-					vLocalAxis = PickedPrimitive->GetForward();
-					break;
-					}
-					FVector vUp = vCam2Obj.Cross(vLocalAxis);
-					vUp.Normalize();
-					FVector vPlaneNormal = vUp.Cross(vLocalAxis);
-					FRay mouseRay = FRay::ScreenToRay(mouseX,mouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
-					FVector outHitPos;
-					float outT = 0; //이건뭐지?
-					if(FRay::RayPlaneHit(mouseRay,objPos,vPlaneNormal,outHitPos,outT))
-					{
-						TranslatePlaneMouseStartPos = outHitPos;
-
-					}
+					TranslateGizmoPickedOriginPos = PickedPrimitive->GetRelativeLocation();
+					TranslatePlaneMouseStartPos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);	
 				}
 			}
 		} 
@@ -577,7 +601,7 @@ void CEngine::Update(float deltaTime)
 			float moveX = mouseX - DragStartScreenPos.X;
 			float moveY = mouseY - DragStartScreenPos.Y;
 			UE_LOG(("dragDis " +to_string(moveX) + to_string(moveY)).c_str());
-
+			FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);
 			
 		}
 		break;
