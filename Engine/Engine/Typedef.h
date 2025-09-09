@@ -4,6 +4,8 @@
 #include <unordered_map>
 typedef unsigned int uint32;
 
+typedef int int32;
+
 template<typename T>
 using TArray = std::vector<T>;
 
