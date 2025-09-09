@@ -52,6 +52,7 @@ public:
 	static FMatrix MakeRotationXMatrix(const float degree);
 	static FMatrix MakeRotationYMatrix(const float degree);
 	static FMatrix MakeRotationZMatrix(const float degree);
+	static FMatrix MakeEulerMatrix(const FVector& rotDegree);
 
 	static FMatrix MakeTranslationMatrix(const FVector& tranlation);
 	static FMatrix MakeTranslationMatrix(const FVector4& tranlation);

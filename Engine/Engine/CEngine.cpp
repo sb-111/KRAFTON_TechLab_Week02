@@ -59,9 +59,15 @@ void CEngine::Load()
 	GeometryVertexBufferManager::Ins->LoadMeshes();
 	
 	WorldAxisGizmo = new CGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::AxisGizmoMeshID),PSO::GizmoWorldAxisPSO);
-	TranslateGizmo = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
-	RotationGizmo = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
-	ScaleGizmo = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
+	TranslateGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
+	TranslateGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
+	TranslateGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
+	RotationGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
+	RotationGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
+	RotationGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
+	ScaleGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
+	ScaleGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
+	ScaleGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
 	
 	CSceneManager::Ins->Init();
 	CSceneManager::Ins->LoadScene(CSceneManager::Ins->GetCurSceneName()); //가장 마지막
@@ -187,15 +193,15 @@ void CEngine::RenderGizmos(bool mousePicking)
 		float d = 1 / tanf(CameraComponent.GetFOV() * 0.5f * PI /180.0f);
 		float scaleMulValue = viewPos.Z / d * 0.2f;
 		FVector pickedScale = FVector(scaleMulValue,scaleMulValue,scaleMulValue);
-		ScaleGizmo->SetScale(pickedScale);
-		ScaleGizmo->SetTransformGizmo(PickedPrimitive);
+		ScaleGizmoX->SetScale(pickedScale);
+		ScaleGizmoX->SetTransformGizmoZ(PickedPrimitive);
 		if(mousePicking)
 		{
-			ScaleGizmo->RenderPSO(PSO::PickingPSO);
+			ScaleGizmoX->RenderPSO(PSO::PickingPSO);
 		}
 		else
 		{
-			ScaleGizmo->Render();
+			ScaleGizmoX->Render();
 		}
 	}
 
@@ -512,148 +518,159 @@ void CEngine::Update(float deltaTime)
 		bGizmoDraging = false;
 	}
 
+	if(InputManager::Get().IsMouseUp(MouseButton::Left))
+	{
+		bGizmoDraging = false;
+	}
+
 	if(bGizmoDraging)
 	{
 		switch(TransformGizmoMode)
 		{
 		case ETransformGizmo::Translate:
+		{
+			float moveX = mouseX - DragStartScreenPos.X;
+			float moveY = mouseY - DragStartScreenPos.Y;
+			UE_LOG(("dragDis " +to_string(moveX) + to_string(moveY)).c_str());
 
+			
+		}
 		break;
-		case ETransformGizmo::Rotation:
+			case ETransformGizmo::Rotation:
 		break;
 		case ETransformGizmo::Scale:
 		break;
 		}
 	}
 
-	static int selectedActorIndex = 0;
-	static bool isPickingDragging = false;
-	static FVector initPos = FVector(0.0f,0.0f,0.0f);
-	static FVector4 initScale = FVector4(0.0f,0.0f,0.0f,0.0f);
-	static FVector initRot = FVector(0.0f,0.0f,0.0f);
+	//static int selectedActorIndex = 0;
+	//static bool isPickingDragging = false;
+	//static FVector initPos = FVector(0.0f,0.0f,0.0f);
+	//static FVector4 initScale = FVector4(0.0f,0.0f,0.0f,0.0f);
+	//static FVector initRot = FVector(0.0f,0.0f,0.0f);
 
-	static FVector initHit = FVector(0.0f,0.0f,0.0f);
-	static FVector initNear = FVector(0.0f,0.0f,0.0f);
-	static FVector initFar = FVector(0.0f,0.0f,0.0f);
-	//static FVector initRatio = FVector(0.0f, 0.0f, 0.0f);
-	static float initRatio = 0.0f;
+	//static FVector initHit = FVector(0.0f,0.0f,0.0f);
+	//static FVector initNear = FVector(0.0f,0.0f,0.0f);
+	//static FVector initFar = FVector(0.0f,0.0f,0.0f);
+	////static FVector initRatio = FVector(0.0f, 0.0f, 0.0f);
+	//static float initRatio = 0.0f;
 
-	static FVector fixPos = FVector(0.0f,0.0f,0.0f);
+	//static FVector fixPos = FVector(0.0f,0.0f,0.0f);
 
-	static FVector dragOffset; // 오브젝트 중심과 클릭 지점의 오프셋
-	static FVector dragPlaneNormal = FVector(0,0,-1); // 드래그할 평면의 법선벡터
+	//static FVector dragOffset; // 오브젝트 중심과 클릭 지점의 오프셋
+	//static FVector dragPlaneNormal = FVector(0,0,-1); // 드래그할 평면의 법선벡터
 
-	FVector eye = CameraComponent.GetPosition();
-	FVector at = CameraComponent.GetFront();
-	FVector up = CameraComponent.GetUp();
+	//FVector eye = CameraComponent.GetPosition();
+	//FVector at = CameraComponent.GetFront();
+	//FVector up = CameraComponent.GetUp();
 
-	float aspectRatio = ViewportInfo.Width / ViewportInfo.Height;
-	FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up); // Comment: 이거 안쓰는거 아닙니까?
-	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),aspectRatio,0.1f,100.0f);
-	//FMatrix projMatrix = FMatrix::MakeOrthographicMatrix(-10, 10, -10, 10, 0.1f, 100.0f); 
+	//float aspectRatio = ViewportInfo.Width / ViewportInfo.Height;
+	//FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up);
+	//FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),aspectRatio,0.1f,100.0f);
+	////FMatrix projMatrix = FMatrix::MakeOrthographicMatrix(-10, 10, -10, 10, 0.1f, 100.0f); 
 
-	FMatrix invView;
-	viewMatrix.Inverse(invView);
-	FMatrix invProj;
-	projMatrix.Inverse(invProj);
+	//FMatrix invView;
+	//viewMatrix.Inverse(invView);
+	//FMatrix invProj;
+	//projMatrix.Inverse(invProj);
 
-	//Translation
-	#pragma region Translation
-	// 마우스 클릭으로 오브젝트 선택 (피킹)
-	if(InputManager::Get().IsMouseDown(MouseButton::Left))
-	{
-		if(PickedPrimitive!= nullptr)
-		{
-			isPickingDragging = true;
-			FVector modelPos = PickedPrimitive->GetRelativeLocation();
-			 
-			FVector outNear;
-			FRay mouseRay = FRay::ScreenToRay(mouseX, mouseY, invView, invProj,
-									 ViewportInfo.Width, ViewportInfo.Height, initNear, initFar);
-			 
-			dragPlaneNormal = CameraComponent.GetPosition() - modelPos;
-			dragPlaneNormal.Normalize();
+	////Translation
+	//#pragma region Translation
+	//// 마우스 클릭으로 오브젝트 선택 (피킹)
+	//if(InputManager::Get().IsMouseDown(MouseButton::Left))
+	//{
+	//	if(PickedPrimitive!= nullptr)
+	//	{
+	//		isPickingDragging = true;
+	//		FVector modelPos = PickedPrimitive->GetRelativeLocation();
+	//		 
+	//		FVector outNear;
+	//		FRay mouseRay = FRay::ScreenToRay(mouseX, mouseY, invView, invProj,
+	//								 ViewportInfo.Width, ViewportInfo.Height, initNear, initFar);
+	//		 
+	//		dragPlaneNormal = CameraComponent.GetPosition() - modelPos;
+	//		dragPlaneNormal.Normalize();
 
-			float t;
-			if(FRay::RayPlaneHit(mouseRay, modelPos, dragPlaneNormal,initHit, t))
-			{
-				initPos = modelPos; // initHit;
-				dragOffset = modelPos - initHit;  
-				initRatio = (initHit - initNear).Length() / (initFar - initNear).Length();   
-				initRot = PickedPrimitive->GetRelativeRotation();
-			}
-		}
-	}
+	//		float t;
+	//		if(FRay::RayPlaneHit(mouseRay, modelPos, dragPlaneNormal,initHit, t))
+	//		{
+	//			initPos = modelPos; // initHit;
+	//			dragOffset = modelPos;// - initHit;
+	//			initRatio = (initHit - initNear).Length() / (initFar - initNear).Length();   
+	//			initRot = PickedPrimitive->GetRelativeRotation();
+	//		}
+	//	}
+	//}
 
-	// 마우스 드래그로 오브젝트 이동
-	if(InputManager::Get().IsMouseDrag(MouseButton::Left) && isPickingDragging)
-	{
-		if(PickedPrimitive!= nullptr)
-		{
-			// 선택된 액터의 현재 Transform을 GUI 변수에 로드
+	//// 마우스 드래그로 오브젝트 이동
+	//if(InputManager::Get().IsMouseDrag(MouseButton::Left) && isPickingDragging)
+	//{
+	//	if(PickedPrimitive!= nullptr)
+	//	{
+	//		// 선택된 액터의 현재 Transform을 GUI 변수에 로드
 
-			// world 좌표 발생
-			FVector curNear;
-			FVector curFar;
-			FRay mouseRay = FRay::ScreenToRay(InputManager::Get().GetX(),InputManager::Get().GetY(),invView,invProj,
-									 ViewportInfo.Width,ViewportInfo.Height,curNear,curFar);
+	//		// world 좌표 발생
+	//		FVector curNear;
+	//		FVector curFar;
+	//		FRay mouseRay = FRay::ScreenToRay(InputManager::Get().GetX(),InputManager::Get().GetY(),invView,invProj,
+	//								 ViewportInfo.Width,ViewportInfo.Height,curNear,curFar);
 
 
-			FVector relativeA = initHit - initPos;
-			FVector curHit;
-			float t;
-			if(FRay::RayPlaneHit(mouseRay, initPos,dragPlaneNormal,curHit,t))
-			{
-				UE_LOG("Hit");
-				FVector relativeB = curHit - initPos;
-				
-				relativeA.Normalize();
-				relativeB.Normalize();
-				
-				float aDotb = relativeA.Dot(relativeB); 
-				float factor = 0.5f * PI * (1 - aDotb); 
+	//		FVector relativeA = initHit - initPos;
+	//		FVector curHit;
+	//		float t;
+	//		if(FRay::RayPlaneHit(mouseRay, initPos,dragPlaneNormal,curHit,t))
+	//		{
+	//			//UE_LOG("Hit");
+	//			FVector relativeB = curHit - initPos;
+	//			
+	//			relativeA.Normalize();
+	//			relativeB.Normalize();
+	//			
+	//			float aDotb = relativeA.Dot(relativeB); 
+	//			float factor = 0.5f * PI * (1 - aDotb); 
 
-				FVector meshToCam = mouseRay.Origin - curHit;
-				meshToCam.Normalize();
-				FVector axis = FVector(1,0,0);
-				float sign = (meshToCam.Dot(relativeA.Cross(relativeB))) * (meshToCam.Dot(axis));
-				sign  = sign < 0 ? -1 : 1 ;
-				// FMatrix A = // rotation 만 적용된 부모의 Model Matrix;
-				// FMatrix B = // rotation만 적용된 메쉬의 Model Matrix;
-				// FMatrix C = // factor와 sign으로 만들어진 Rotation Matrix;
-				// 최종 회전 된 Matrix  = A -1  * C * A * B
-				// radian값을 추출해서 rotation에 입력
-				//initRot;
-				FVector rotVec = initRot;
-				FMatrix B = FQuat::MakeRotationMatrixFromXYZ(rotVec);
-				FMatrix invB ;
-				B.Inverse(invB);
-				FVector rotVec1 = FQuat::EulerXYZ_FromMatrix(B); 
+	//			FVector meshToCam = mouseRay.Origin - curHit;
+	//			meshToCam.Normalize();
+	//			FVector axis = FVector(1,0,0);
+	//			float sign = (meshToCam.Dot(relativeA.Cross(relativeB))) * (meshToCam.Dot(axis));
+	//			sign  = sign < 0 ? -1 : 1 ;
+	//			// FMatrix A = // rotation 만 적용된 부모의 Model Matrix;
+	//			// FMatrix B = // rotation만 적용된 메쉬의 Model Matrix;
+	//			// FMatrix C = // factor와 sign으로 만들어진 Rotation Matrix;
+	//			// 최종 회전 된 Matrix  = A -1  * C * A * B
+	//			// radian값을 추출해서 rotation에 입력
+	//			//initRot;
+	//			FVector rotVec = initRot;
+	//			FMatrix B = FQuat::MakeRotationMatrixFromXYZ(rotVec);
+	//			FMatrix invB ;
+	//			B.Inverse(invB);
+	//			FVector rotVec1 = FQuat::EulerXYZ_FromMatrix(B); 
 
-				FMatrix C = FQuat::MakeRotationMatrix(FVector(1,0,0),factor * sign*180/PI*20);
-				//FMatrix C = FMatrix::MakeRotationXMatrix(factor * sign * 180 / PI * 20);
-				FVector rotVec2 = FQuat::EulerXYZ_FromMatrix(C);
+	//			FMatrix C = FQuat::MakeRotationMatrix(FVector(1,0,0),factor * sign*180/PI*20);
+	//			//FMatrix C = FMatrix::MakeRotationXMatrix(factor * sign * 180 / PI * 20);
+	//			FVector rotVec2 = FQuat::EulerXYZ_FromMatrix(C);
 
-				UE_LOG("rot %.2f %.2f %.2f",rotVec2.X,rotVec2.Y,rotVec2.Z);
-				UE_LOG("factor, sign: %.2f %.2f",factor,sign);
-				UE_LOG("rot Vec1, rotVec2: (%.2f, %.2f ,%.2f), (%.2f, %.2f, %.2f)",
-					rotVec1.X,rotVec1.Y,rotVec1.Z,rotVec2.X, rotVec2.Y,rotVec2.Z);
+	//			/*UE_LOG("rot %.2f %.2f %.2f",rotVec2.X,rotVec2.Y,rotVec2.Z);
+	//			UE_LOG("factor, sign: %.2f %.2f",factor,sign);
+	//			UE_LOG("rot Vec1, rotVec2: (%.2f, %.2f ,%.2f), (%.2f, %.2f, %.2f)",
+	//				rotVec1.X,rotVec1.Y,rotVec1.Z,rotVec2.X, rotVec2.Y,rotVec2.Z);*/
 
-				FVector rot = rotVec1 + rotVec2;
-				PickedPrimitive->SetRelativeRotation(rot);
-				
-				//FVector degVec = FQuat::EulerXYZ_FromMatrix(invB * C * B);
-				//rotVec =  initRot + degVec ;
-				 
-				//rootComponent->UpdateModelMatrix(C * B);
- 			}
-		}
-	}
-	if(InputManager::Get().IsMouseUp(MouseButton::Left))
-	{
-		//PickActorID = RenderPickIDAndRead(-1, -1);
-		isPickingDragging = false;
-	} 
+	//			FVector rot = rotVec1 + rotVec2;
+	//			PickedPrimitive->SetRelativeRotation(rot);
+	//			
+	//			//FVector degVec = FQuat::EulerXYZ_FromMatrix(invB * C * B);
+	//			//rotVec =  initRot + degVec ;
+	//			 
+	//			//rootComponent->UpdateModelMatrix(C * B);
+ //			}
+	//	}
+	//}
+	//if(InputManager::Get().IsMouseUp(MouseButton::Left))
+	//{
+	//	//PickActorID = RenderPickIDAndRead(-1, -1);
+	//	isPickingDragging = false;
+	//} 
 	#pragma endregion  
 }
 
@@ -688,9 +705,15 @@ void CEngine::Release()
 	PSO::ReleasePSOResource();
 	DeviceContext->OMSetRenderTargets(0,nullptr,nullptr);
 	delete WorldAxisGizmo;
-	delete TranslateGizmo;
-	delete RotationGizmo;
-	delete ScaleGizmo;
+	delete TranslateGizmoX;
+	delete TranslateGizmoY;
+	delete TranslateGizmoZ;
+	delete RotationGizmoX;
+	delete RotationGizmoY;
+	delete RotationGizmoZ;
+	delete ScaleGizmoX;
+	delete ScaleGizmoY;
+	delete ScaleGizmoZ;
 
 	/*if(FrameBuffer)
 	{

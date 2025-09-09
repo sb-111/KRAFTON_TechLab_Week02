@@ -79,7 +79,7 @@ void CScene::RenderScene()
 		uint32 uuid = primitive->GetUUID();
 
 		// RTTI test
-		UE_LOG("RTTI test: UUID %d", uuid);
+		/*UE_LOG("RTTI test: UUID %d", uuid);
 
 		if(primitive->IsA(UCubeComponent::StaticClass()))
 		{
@@ -105,7 +105,7 @@ void CScene::RenderScene()
 		if(primitive->IsA(AActor::StaticClass()))
 		{
 			UE_LOG("RTTI test: this is AActor");
-		}
+		}*/
 		//
 
 		pickingData.ObjectID = uuid;

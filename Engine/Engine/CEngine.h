@@ -141,9 +141,15 @@ public:
 	bool bGizmoDraging = false;
 	FVector DragStartScreenPos;
 	CGizmo* WorldAxisGizmo;
-	CSelectableGizmo* TranslateGizmo;
-	CSelectableGizmo* RotationGizmo;
-	CSelectableGizmo* ScaleGizmo;
+	CSelectableGizmo* TranslateGizmoX;
+	CSelectableGizmo* TranslateGizmoY;
+	CSelectableGizmo* TranslateGizmoZ;
+	CSelectableGizmo* RotationGizmoX;
+	CSelectableGizmo* RotationGizmoY;
+	CSelectableGizmo* RotationGizmoZ;
+	CSelectableGizmo* ScaleGizmoX;
+	CSelectableGizmo* ScaleGizmoY;
+	CSelectableGizmo* ScaleGizmoZ;
 
 private:
 };

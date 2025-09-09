@@ -26,7 +26,9 @@ public:
 		GUSelectableGizmoPop(ArrayIdx);
 	}
 
-	void SetTransformGizmo(USceneComponent* component);
+	void SetTransformGizmoX(USceneComponent* component);
+	void SetTransformGizmoY(USceneComponent* component);
+	void SetTransformGizmoZ(USceneComponent* component);
 	virtual void Render() override;
 	virtual void RenderPSO(CPipelineStateObject* pso) override;
 	
