@@ -1,6 +1,7 @@
 #include "CSelectableGizmo.h"
 #include "CEngine.h"
 TArray<CSelectableGizmo*> CSelectableGizmo::GUSelectableGizmo;
+
 void CSelectableGizmo::SetTransformGizmoX(USceneComponent* sceneCompo)
 {
 	FVector pickedPos = sceneCompo->GetRelativeLocation();
@@ -26,6 +27,7 @@ void CSelectableGizmo::SetTransformGizmoX(USceneComponent* sceneCompo)
 	SetRotation(quat);
 	SetColor(FVector4(1,0,0,1));
 }
+
 void CSelectableGizmo::SetTransformGizmoY(USceneComponent* sceneCompo)
 {
 	FVector pickedPos = sceneCompo->GetRelativeLocation();
@@ -49,6 +51,7 @@ void CSelectableGizmo::SetTransformGizmoY(USceneComponent* sceneCompo)
 	SetColor(FVector4(0,1,0,1));
 
 }
+
 void CSelectableGizmo::SetTransformGizmoZ(USceneComponent* sceneCompo)
 {
 	FVector pickedPos = sceneCompo->GetRelativeLocation();
@@ -62,8 +65,7 @@ void CSelectableGizmo::SetTransformGizmoZ(USceneComponent* sceneCompo)
 	SetPosition(sceneCompo->GetRelativeLocation());
 	FQuat quat = FQuat::EulerToQuat(sceneCompo->GetRelativeRotation());
 	SetRotation(quat);
-	SetColor(FVector4(0,0,1,1));
-
+	SetColor(FVector4(0,0,1,1)); 
 }
 
 void CSelectableGizmo::Render()

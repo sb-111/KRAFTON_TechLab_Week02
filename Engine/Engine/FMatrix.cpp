@@ -679,6 +679,8 @@ FMatrix FQuat::MakeRotationMatrixFromXYZ(const FVector & eulerDeg)
 }  
  
 FQuat FQuat::operator*(const FQuat & b) const
+
+
 {
 	const FQuat& a = *this;
 	return FQuat(

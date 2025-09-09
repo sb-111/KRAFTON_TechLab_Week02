@@ -101,6 +101,7 @@ void CEngine::Render()
 		DeviceContext->ClearRenderTargetView(PickingRTV,PickingClearColor);
 		DeviceContext->ClearDepthStencilView(PickingDSV,D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL,1.0f,0);
 		CSceneManager::Ins->GetScene().RenderScenePSO(PSO::PickingPSO);
+
 		RenderGizmos(true);
 		D3DUtil::GetMouseTexBuffer(PickingStagingTex,PickingTex, PickID);
 		// 6) 상태 복원
@@ -189,6 +190,7 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 		TranslateGizmoX->SetTransformGizmoX(PickedPrimitive);
 		TranslateGizmoY->SetTransformGizmoY(PickedPrimitive);
 		TranslateGizmoZ->SetTransformGizmoZ(PickedPrimitive);
+
 		if(isMousePickingDraw)
 		{
 			TranslateGizmoX->RenderPSO(PSO::PickingPSO);
@@ -200,6 +202,23 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 			TranslateGizmoX->Render();
 			TranslateGizmoY->Render();
 			TranslateGizmoZ->Render();
+		}
+
+		ScaleGizmoX->SetTransformGizmoX(PickedPrimitive);
+		ScaleGizmoY->SetTransformGizmoY(PickedPrimitive);
+		ScaleGizmoZ->SetTransformGizmoZ(PickedPrimitive);
+
+		if(isMousePickingDraw)
+		{
+			ScaleGizmoX->RenderPSO(PSO::PickingPSO);
+			ScaleGizmoY->RenderPSO(PSO::PickingPSO);
+			ScaleGizmoZ->RenderPSO(PSO::PickingPSO);
+		}
+		else
+		{
+			ScaleGizmoX->Render();
+			ScaleGizmoY->Render();
+			ScaleGizmoZ->Render();
 		}
 	}
 
@@ -460,7 +479,7 @@ LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 	return 0;
 }
 
-FVector CEngine::GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* selectObj)
+FVector CEngine::GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* selectObj, float& outRatio)
 {
 	//VCam2Obj카메라에서 오브젝트까지의 벡터
 	//VObjAxis
@@ -509,15 +528,35 @@ FVector CEngine::GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY
 	float outT = 0; //이건뭐지?
 	if(FRay::RayPlaneHit(mouseRay,objPos,vPlaneNormal,outHitPos,outT))
 	{
+		outRatio = (outHitPos - outNearPlane).Length()  / (outFarPlane - outNearPlane).Length();
 		return outHitPos;
-
 	}
+	return FVector::ZERO;
 }
 
 FVector TranslatePlaneMouseStartPos;
 FVector TranslateGizmoPickedOriginPos;
 void CEngine::Update(float deltaTime)
 {
+	if(InputManager::Get().IsKeyDown(VK_SPACE))
+	{
+		int next = ((int)TransformGizmoMode + 1) % (int)ETransformGizmo::Count;
+		TransformGizmoMode = (ETransformGizmo)next; 
+		
+		switch(next)
+		{
+		case 0:
+		UE_LOG("Translation");
+		break;
+		case 1:
+		UE_LOG("Rotation");
+		break;
+		case 2:
+		UE_LOG("Scale");
+		break; 
+		}
+	}
+
 	int mouseX = InputManager::Get().GetX();
 	int mouseY = InputManager::Get().GetY();
 	int viewportMouseX = mouseX - ViewportInfo.TopLeftX;
@@ -546,6 +585,7 @@ void CEngine::Update(float deltaTime)
 	//오브젝트 클릭인지 확인 = 선택된 오브젝트 해당 오브젝트로 변경
 	//기즈모 클릭인지 확인 = 선택된 오브젝트 유지하며 기즈모 클릭상태로 변경
 
+	static float initRatio = 0.0f;
 	bool somethingSelected = false;
 	if(InputManager::Get().IsMouseDown(MouseButton::Left))
 	{
@@ -566,11 +606,11 @@ void CEngine::Update(float deltaTime)
 					DragStartScreenPos.X = mouseX;
 					DragStartScreenPos.Y = mouseY;
 					somethingSelected = true;
-					TranslateGizmoPickedOriginPos = PickedPrimitive->GetRelativeLocation();
-					TranslatePlaneMouseStartPos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);	
+					TranslatePlaneMouseStartPos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive,initRatio);
 				}
 			}
 		} 
+
 		if(somethingSelected == false)
 		{
 			PickedPrimitiveID = PickID;
@@ -601,13 +641,38 @@ void CEngine::Update(float deltaTime)
 			float moveX = mouseX - DragStartScreenPos.X;
 			float moveY = mouseY - DragStartScreenPos.Y;
 			UE_LOG(("dragDis " +to_string(moveX) + to_string(moveY)).c_str());
-			FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);
+			FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive, initRatio);
 			
 		}
 		break;
 			case ETransformGizmo::Rotation:
+
 		break;
-		case ETransformGizmo::Scale:
+
+			case ETransformGizmo::Scale:
+			{
+				FVector pos = PickedPrimitive->GetWorldLocation();
+
+				FVector camPos = CameraComponent.GetPosition();
+				FVector objPos = PickedPrimitive->GetRelativeLocation();
+				FVector vCam2Obj = objPos - camPos;
+				FVector vLocalAxis = FVector(1,0,0);
+
+				FVector vUp = vCam2Obj.Cross(vLocalAxis);
+				vUp.Normalize(); 
+				FVector vPlaneNormal = vUp.Cross(vLocalAxis);
+
+				FRay mouseRay = FRay::ScreenToRay(mouseX,mouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
+				FVector outHitPos;
+				float outT = 0; 
+				if(FRay::RayPlaneHit(mouseRay,objPos,vPlaneNormal,outHitPos,outT))
+				{
+					TranslatePlaneMouseStartPos = outHitPos;
+					//initRatio =  (outHitPos - outNearPlane).Length()  / (outFarPlane - outNearPlane).Length();
+					FVector mouseWorldPos = (outFarPlane - outNearPlane) * initRatio;
+					UE_LOG("mouse delta: %.2f %.2f %.2f",mouseWorldPos.X,mouseWorldPos.Y,mouseWorldPos.Z);
+				}
+			}
 		break;
 		}
 	}
