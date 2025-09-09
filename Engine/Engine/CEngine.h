@@ -71,7 +71,7 @@ private:
 	void Load();
 	void Update(float deltaTime);
 	void Render();
-	void RenderGizmos(bool mousePicking = false);
+	void RenderGizmos(bool isMousePickingDraw = false);
 
 	 
 	void Release();

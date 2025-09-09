@@ -173,9 +173,9 @@ void CEngine::Render()
 	}
 }
 
-void CEngine::RenderGizmos(bool mousePicking)
+void CEngine::RenderGizmos(bool isMousePickingDraw)
 {
-	if(mousePicking)
+	if(isMousePickingDraw)
 	{
 		DeviceContext->ClearDepthStencilView(PickingDSV,D3D11_CLEAR_DEPTH,1.0f,0);
 	}
@@ -189,7 +189,7 @@ void CEngine::RenderGizmos(bool mousePicking)
 		ScaleGizmoX->SetTransformGizmoZ(PickedPrimitive);
 		ScaleGizmoY->SetTransformGizmoY(PickedPrimitive);
 		ScaleGizmoZ->SetTransformGizmoX(PickedPrimitive);
-		if(mousePicking)
+		if(isMousePickingDraw)
 		{
 			ScaleGizmoX->RenderPSO(PSO::PickingPSO);
 			ScaleGizmoY->RenderPSO(PSO::PickingPSO);
@@ -204,7 +204,7 @@ void CEngine::RenderGizmos(bool mousePicking)
 	}
 
 
-	if(mousePicking == false)
+	if(isMousePickingDraw == false)
 	{
 		//월드 축
 		DeviceContext->RSSetViewports(1,&AxisViewportInfo);
