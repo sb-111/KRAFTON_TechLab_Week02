@@ -408,6 +408,7 @@ void CEngine::Update(float deltaTime)
 	static bool isPickingDragging = false;
 	static FVector initPos = FVector(0.0f,0.0f,0.0f);
 	static FVector4 initScale = FVector4(0.0f,0.0f,0.0f,0.0f);
+	static FVector initRot = FVector(0.0f,0.0f,0.0f);
 
 	static FVector initHit = FVector(0.0f,0.0f,0.0f);
 	static FVector initNear = FVector(0.0f,0.0f,0.0f);
@@ -460,6 +461,7 @@ void CEngine::Update(float deltaTime)
 				initPos = modelPos; // initHit;
 				dragOffset = modelPos - initHit;  
 				initRatio = (initHit - initNear).Length() / (initFar - initNear).Length();   
+				initRot = rootComponent->GetRelativeRotation();
 			}
 		}
 	}
@@ -484,31 +486,47 @@ void CEngine::Update(float deltaTime)
 			float t;
 			if(FRay::RayPlaneHit(mouseRay, initPos,dragPlaneNormal,curHit,t))
 			{
+				UE_LOG("Hit");
 				FVector relativeB = curHit - initPos;
 				
-				//relativeA.Normalize();
-				//relativeB.Normalize();
-				float aDotb = relativeA.Dot(relativeB);
-
+				relativeA.Normalize();
+				relativeB.Normalize();
+				
+				float aDotb = relativeA.Dot(relativeB); 
 				float factor = 0.5f * PI * (1 - aDotb); 
 
 				FVector meshToCam = mouseRay.Origin - curHit;
 				meshToCam.Normalize();
 				FVector axis = FVector(1,0,0);
 				float sign = (meshToCam.Dot(relativeA.Cross(relativeB))) * (meshToCam.Dot(axis));
-
+				sign  = sign < 0 ? -1 : 1 ;
 				// FMatrix A = // rotation 만 적용된 부모의 Model Matrix;
 				// FMatrix B = // rotation만 적용된 메쉬의 Model Matrix;
 				// FMatrix C = // factor와 sign으로 만들어진 Rotation Matrix;
 				// 최종 회전 된 Matrix  = A -1  * C * A * B
 				// radian값을 추출해서 rotation에 입력
+				//initRot;
+				FVector rotVec = initRot;
+				FMatrix B = FVector::MakeRotationMatrixFromEulerXYZ(rotVec); 
+				FMatrix invB ;
+				B.Inverse(invB);
+				FVector rotVec1 = FQuat::EulerXYZ_FromMatrix(B);
 
-				FMatrix B = rootComponent->GetModelMatrix(); 
-				FMatrix C = FMatrix::MakeRotationXMatrix(factor * sign * 10);
+				FMatrix C = FMatrix::MakeRotationXMatrix(factor * sign * 180 / PI * 20);
+				FVector rotVec2 = FQuat::EulerXYZ_FromMatrix(C);
 
+				UE_LOG("rot %.2f %.2f %.2f",rotVec2.X,rotVec2.Y,rotVec2.Z);
+				UE_LOG("factor, sign: %.2f %.2f",factor,sign);
+				UE_LOG("rot Vec1, rotVec2: (%.2f, %.2f ,%.2f), (%.2f, %.2f, %.2f)",
+					rotVec1.X,rotVec1.Y,rotVec1.Z,rotVec2.X, rotVec2.Y,rotVec2.Z);
+
+				FVector rot = rotVec1 + rotVec2;
+				rootComponent->SetRelativeRotation(rot);
 				
-				UE_LOG("factor: %.2f, sign: %.2f",factor,sign);  
-				rootComponent->UpdateModelMatrix(C * B);
+				//FVector degVec = FQuat::EulerXYZ_FromMatrix(invB * C * B);
+				//rotVec =  initRot + degVec ;
+				 
+				//rootComponent->UpdateModelMatrix(C * B);
  			}
 		}
 	}

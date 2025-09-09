@@ -20,7 +20,8 @@ public:
 	float LengthSquared() const;
 	void Normalize(); 
 	FVector Direction() const ; 
-
+	
+	static FMatrix MakeRotationMatrixFromEulerXYZ(const FVector& eulerDeg);
 	static FVector Lerp(const FVector& v1, const FVector& v2, float t);  
 
 	static const FVector RIGHT;

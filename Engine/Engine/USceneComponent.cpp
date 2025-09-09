@@ -140,6 +140,7 @@ void USceneComponent::UpdateModelMatrix()
 		// 나의 Model Matrix = 계산한 상대 행렬
 		// my model matrix is just relative matrix calculated 
 		ModelMatrix = relativeMatrix;
+		 
 	}
 	else
 	{
