@@ -14,7 +14,7 @@ cbuffer GridCBuffer : register(b0)
 
 float4 mainPS(PS_INPUT input) : SV_Target
 { 
-    float2 uv = float2(input.posW.x, input.posW.z) + float2(10.0f, 10.0f);
+    float2 uv = float2(input.posWorld.x, input.posWorld.z) + float2(10.0f, 10.0f);
     uv /= 20.0f; 
     
     //uint texW, texH, mipLevels;
