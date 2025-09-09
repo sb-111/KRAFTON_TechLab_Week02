@@ -85,7 +85,16 @@ public:
 	{
 		Fov = fov;
 	}
-	FCommonConstantBuffer GetCommonCBuffer(float width, float height);
+	void SetScreenSize(const float screenWidth,const float screenHeight)
+	{
+		ScreenWidth = screenWidth;
+		ScreenHeight = screenHeight;
+	}
+	FCommonConstantBuffer GetCommonCBuffer(float width,float height);
+	FCommonConstantBuffer GetCommonCBuffer();
+
+	FMatrix GetViewMat() const;
+	FMatrix GetPerspectiveMat() const;
 
 private:
 	bool BEnableMouseDownStart;

@@ -65,7 +65,26 @@ UPrimitiveComponent* CScene::GetPrimitiveComponent(int uuid) const
 	return nullptr;
 }
 
-void CScene::RenderScene(CPipelineStateObject* pso)
+void CScene::RenderScene()
+{
+	SceneActorSort();
+	TArray<UPrimitiveComponent*> renderComponents;
+	GetPrimitiveComponentsInScene(renderComponents);
+
+	FObjectPicking pickingData;
+	pickingData.Pick = CEngine::gpCEngine->GetPickID();
+
+	for(UPrimitiveComponent* primitive : renderComponents)
+	{
+		uint32 uuid = primitive->GetUUID();
+		pickingData.ObjectID = uuid;
+		D3DUtil::CBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),CEngine::gpCEngine->GetPickingCBuffer(),pickingData);
+		primitive->UpdateConstantBuffer();
+		primitive->Render();
+	}
+}
+
+void CScene::RenderScenePSO(CPipelineStateObject* pso)
 {
 	SceneActorSort();
 	TArray<UPrimitiveComponent*> renderComponents;
@@ -81,7 +100,7 @@ void CScene::RenderScene(CPipelineStateObject* pso)
 		pickingData.ObjectID = uuid;
 		D3DUtil::CBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),CEngine::gpCEngine->GetPickingCBuffer(),pickingData);
 		primitive->UpdateConstantBuffer();
-		primitive->Render();
+		primitive->Render(false);
 	}
 }
 

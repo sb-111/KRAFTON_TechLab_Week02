@@ -3,6 +3,8 @@
 #include <windowsx.h> 
 #include "FVector.h" 
 #include "CUIManager.h"
+#include "Typedef.h"
+#include "D3DUtil.h"
 
 #include "Log.h"
 
@@ -58,6 +60,7 @@ public:
 	// 마우스 버튼이 방금 떼어졌는지 (한 프레임만)
 	bool IsMouseUp(MouseButton button) const;
 
+	D3D11_BOX GetMouseBox();
 	#pragma endregion
 
 

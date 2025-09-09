@@ -12,13 +12,14 @@
 
 #include "CUIManager.h"
 #include "UCameraComponent.h"
-#include "CGizmo.h"
+#include "CSelectableGizmo.h"
 
 
 
 #define PICKING_CBUFFER 2
 #define COMMON_CBUFFER 1
 #define MODEL_CBUFFER 0
+#define GIZMOCOLOR_CBUFFER 3
 
 class CEngine
 {
@@ -64,7 +65,8 @@ private:
 	void Load();
 	void Update(float deltaTime);
 	void Render();
-	void RenderEditor();
+	void RenderGizmoBeforeActor();
+	void RenderGizmoAfterActor();
 	void RenderActors();
 	void RenderOrtho();
 	void RenderPersp();
@@ -78,6 +80,7 @@ private:
 	void CreatePickTargets();
 	void CreatePickDepth();
 	int RenderPickIDAndRead(int mouseX,int mouseY);
+	void ChangeScreenSize(int screenWidth,int screenHeight);
 
 private:
 	//bool m_bIsRunning;
@@ -87,6 +90,7 @@ private:
 	FLOAT ClearColor[4] = {0.025f,0.025f,0.025f,1.0f};
 
 	D3D11_VIEWPORT AxisViewportInfo;
+	D3D11_VIEWPORT FourViewportInfo[4];
 
 	HWND HWnd;
 	CScene* PCurrentScene;
@@ -118,7 +122,7 @@ private:
 	ID3D11DepthStencilView* PickingDSV;
 
 	ID3D11Buffer* PickingCBuffer = nullptr;
-	UINT PickID = 0;
+	uint32 PickID = 0;
 	UPrimitiveComponent* PickedPrimitive = nullptr;
 	uint32 PickedPrimitiveID = 0;
 
@@ -128,9 +132,7 @@ public:
 	bool bFourView;
 
 	CGizmo* WorldAxisGizmo;
-	CGizmo* ScaleGizmoX;
-	CGizmo* ScaleGizmoY;
-	CGizmo* ScaleGizmoZ;
+	CGizmo* ScaleGizmo;
 
 private:
 };

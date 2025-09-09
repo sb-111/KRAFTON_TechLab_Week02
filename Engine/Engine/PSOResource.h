@@ -6,7 +6,8 @@
 namespace PSO
 {
 extern ID3D11DepthStencilState* SimpleDSS;
-extern ID3D11DepthStencilState* GizmoDSS;
+extern ID3D11DepthStencilState* DepthGizmoDSS;
+extern ID3D11DepthStencilState* NoDepthGizmoDSS;
 
 extern ID3D11RasterizerState* RasterizerState;
 extern ID3D11RasterizerState* GizmoRasterizerState;
@@ -20,10 +21,12 @@ extern ID3D11VertexShader* GridTerrainVS;
 extern ID3D11PixelShader* SimplePS;
 extern ID3D11PixelShader* PickingPS;
 extern ID3D11PixelShader* GridTerrainPS;
+extern ID3D11PixelShader* GizmoColorPS;
 
 extern CPipelineStateObject* SimplePSO;
 extern CPipelineStateObject* PickingPSO;
-extern CPipelineStateObject* GizmoPSO;
+extern CPipelineStateObject* DepthGizmoPSO;
+extern CPipelineStateObject* GizmoTransformPSO;
 extern CPipelineStateObject* GridTerrainPSO;
 
 

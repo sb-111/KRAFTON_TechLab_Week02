@@ -445,7 +445,7 @@ FMatrix FMatrix::MakeTranslationMatrix(const FVector4& tranlation)
 
 FMatrix FMatrix::MakeModelMatrix(const FVector& pos,const FVector& rot,const FVector& scale)
 {
-	return MakeTranslationMatrix(pos) * MakeRotationXMatrix(rot.X)*  MakeRotationXMatrix(rot.Y)* MakeRotationXMatrix(rot.Z)* MakeScaleMatrix(scale);
+	return  MakeScaleMatrix(scale)* MakeRotationXMatrix(rot.X)*  MakeRotationXMatrix(rot.Y)* MakeRotationXMatrix(rot.Z)*MakeTranslationMatrix(pos);
 }
 FMatrix FMatrix::MakeLookAt(const FVector& eye,const FVector& at,const FVector& up)
 { 

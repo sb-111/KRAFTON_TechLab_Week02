@@ -10,8 +10,9 @@
 class CGizmo
 {
 public:
-	CGizmo(CMesh* pmesh);
-
+	CGizmo() = delete;
+	CGizmo(CMesh* pmesh, CPipelineStateObject* pso);
+	virtual ~CGizmo();
 
 
 	const FVector& GetPosition() const
@@ -38,15 +39,22 @@ public:
 	{
 		Scale = scale;
 	}
+	void SetColor(const FVector4& color)
+	{
+		Color = color;
+	}
+	virtual void Render();
 
 protected:
 	CMesh* pMesh;
+	CPipelineStateObject* PSO;
 	FVector Position;
 	FVector Rotation;
 	FVector Scale;
+	FVector4 Color;
 	ID3D11Buffer* ModelCBuffer;
+	ID3D11Buffer* GizmoColorCBuffer;
 	
 
-	virtual void Render();
 
 };

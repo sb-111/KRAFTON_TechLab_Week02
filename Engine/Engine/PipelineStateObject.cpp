@@ -5,6 +5,7 @@ void CPipelineStateObject::SetRenderState()
 {
 	CEngine::gpCEngine->GetDeviceContext()->OMSetBlendState(BlendState, nullptr, 0xffffffff);
 	CEngine::gpCEngine->GetDeviceContext()->OMSetDepthStencilState(DepthStencilState, 0);
+	CEngine::gpCEngine->GetDeviceContext()->IASetPrimitiveTopology(Topology);
 
 	CEngine::gpCEngine->GetDeviceContext()->RSSetState(RasterizerState);
 	CEngine::gpCEngine->GetDeviceContext()->IASetInputLayout(Inputlayout);

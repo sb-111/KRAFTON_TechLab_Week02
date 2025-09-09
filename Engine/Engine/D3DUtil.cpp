@@ -1,6 +1,21 @@
 #include "D3DUtil.h"
 #include "CEngine.h"
+#include "InputManager.h"
 
+void D3DUtil::GetMouseTexBuffer(ID3D11Texture2D* stagingTex,ID3D11Texture2D* tex, uint32& data)
+{
+	D3D11_BOX box = InputManager::Get().GetMouseBox();
+
+	CEngine::gpCEngine->GetDeviceContext()->CopySubresourceRegion(stagingTex,0,0,0,0,tex,0,&box);
+
+	D3D11_MAPPED_SUBRESOURCE mapped{};
+	CEngine::gpCEngine->GetDeviceContext()->Map(stagingTex,0,D3D11_MAP_READ,0,&mapped);
+	// 행 pitch 고려: 1픽셀만 읽으므로 첫 DWORD
+	int picked = *(int*)mapped.pData;
+	CEngine::gpCEngine->GetDeviceContext()->Unmap(stagingTex,0);
+
+	data = picked;
+}
 
 void D3DUtil::CreateCBuffer(ID3D11Buffer** cBuffer,UINT size)
 {

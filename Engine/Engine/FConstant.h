@@ -11,6 +11,10 @@ struct FConstants
 	FVector Offset;
 	float Radius;  
 };
+struct FGizmoColorCBuffer
+{
+	FVector4 Color;
+};
 
 struct FObjectPicking
 {

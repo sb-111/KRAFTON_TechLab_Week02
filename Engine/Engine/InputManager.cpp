@@ -58,6 +58,19 @@ void InputManager::ProcessMessage(UINT msg,WPARAM wParam,LPARAM lParam)
 
 	}
 }
+
+
+D3D11_BOX InputManager::GetMouseBox()
+{
+	D3D11_BOX box = {};
+	box.left   = (uint32)mouse.CurPos.X >= 1000 ? 999 : (uint32)mouse.CurPos.X ;
+	box.top    = (uint32)mouse.CurPos.Y >= 800  ? 799 : (uint32)mouse.CurPos.Y;
+	box.front  = 0;
+	box.right  = box.left + 1;
+	box.bottom = box.top  + 1;
+	box.back   = 1;
+	return box;
+}
 bool InputManager::IsMouseDown(MouseButton button) const
 {
 	switch(button)

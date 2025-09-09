@@ -10,7 +10,7 @@
 UCubeComponent::UCubeComponent()
 {
 	pMesh = GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::CubeMeshID);
-
+	pPSO = PSO::SimplePSO;
 	// 상수 버퍼 생성
 	FMatrix modelMat = GetModelMatrix();
 	D3DUtil::CreateCBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),&ConstantBuffer, modelMat, sizeof(FModelCBuffer));

@@ -20,7 +20,8 @@ public:
 	void DestroySceneComponent(UPrimitiveComponent* primitive);
 	UPrimitiveComponent* GetPrimitiveComponent(int uuid) const;
 
-	void RenderScene(CPipelineStateObject* pso);
+	void RenderScene();
+	void RenderScenePSO(CPipelineStateObject* pso);
 	const AActor*const* GetActorsArray(int& count);
 	
 private:

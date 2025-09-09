@@ -3,7 +3,6 @@
 #include "Log.h"
 #include "UCameraComponent.h"
 #include "InputManager.h"
-#include "InputGlobal.h"
 #include "MathUtil.h"
 
 UCameraComponent::UCameraComponent()
@@ -27,7 +26,7 @@ void UCameraComponent::Init(ID3D11DeviceContext * context)
 
 void UCameraComponent::UpdateAngleAndDirection(float mouseX,float mouseY,const D3D11_VIEWPORT& viewportInfo)
 {
-	if(!gInput.IsMouseDrag(MouseButton::Right))
+	if(!InputManager::Get().IsMouseDrag(MouseButton::Right))
 	{
 		BEnableMouseDownStart = true;
 		return;
@@ -101,28 +100,28 @@ void UCameraComponent::UpdateAngleAndDirectionByRotation(float pitch,float yaw, 
 
 void UCameraComponent::UpdatePositionByKey()
 {
-	if(gInput.IsKeyPressed('W'))
+	if(InputManager::Get().IsKeyPressed('W'))
 	{
 		Position += MoveSpeed * Front;
 	}
-	if(gInput.IsKeyPressed('A'))
+	if(InputManager::Get().IsKeyPressed('A'))
 	{
 		Position += MoveSpeed * Right * -1.0f;
 	}
-	if(gInput.IsKeyPressed('S'))
+	if(InputManager::Get().IsKeyPressed('S'))
 	{
 		Position += MoveSpeed * Front * -1.0f;
 	}
-	if(gInput.IsKeyPressed('D'))
+	if(InputManager::Get().IsKeyPressed('D'))
 	{
 		Position += MoveSpeed * Right;
 	}
 
-	if(gInput.IsKeyPressed('E'))
+	if(InputManager::Get().IsKeyPressed('E'))
 	{
 		Position.Y += MoveSpeed;
 	}
-	if(gInput.IsKeyPressed('Q'))
+	if(InputManager::Get().IsKeyPressed('Q'))
 	{
 		Position.Y -= MoveSpeed;
 	}
@@ -138,6 +137,28 @@ FCommonConstantBuffer UCameraComponent::GetCommonCBuffer(float width, float heig
 	// UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
 	//UpdatePositionByKey();
 	return data;
+}
+
+FCommonConstantBuffer UCameraComponent::GetCommonCBuffer()
+{
+	FCommonConstantBuffer data;
+
+	data.View = FMatrix::MakeLookAt(Position,Front,Up);
+	float aspectRatio = ScreenWidth / ScreenHeight;
+	data.Perspective = FMatrix::MakePerspectiveMatrix(Fov,aspectRatio,0.1f,100.0f);
+	// 이건 업데이트에서 해야하는데
+	// UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
+	//UpdatePositionByKey();
+	return data;
+}
+
+FMatrix UCameraComponent::GetViewMat() const
+{
+	return FMatrix::MakeLookAt(Position,Front,Up);
+}
+FMatrix UCameraComponent::GetPerspectiveMat() const
+{
+	return  FMatrix::MakePerspectiveMatrix(Fov,ScreenWidth / ScreenHeight,0.1f,100.0f);
 }
 //void UCameraComponent::UpdateAndSetVPData(ID3D11DeviceContext* context, float screenWidth,float screenHeight)
 //{

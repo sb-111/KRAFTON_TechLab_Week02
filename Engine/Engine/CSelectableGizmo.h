@@ -1,20 +1,22 @@
 #pragma once
+#include "CGizmo.h"
 #include "D3DUtil.h"
 #include "PipelineStateObject.h"
 
-class CSelectableGizmo
+class CSelectableGizmo : public CGizmo
 {
 public:
 	
 private:
-	UINT32 MousePickingColor;
+	uint32 MousePickingColor;
 
 public:
-	
-	CSelectableGizmo()
+	CSelectableGizmo() = delete;
+	CSelectableGizmo(CMesh* pMesh, CPipelineStateObject* pso): CGizmo(pMesh, pso)
 	{
-		static UINT32 SelectableGizmoIdx = 0xffffffff;
+		static uint32 SelectableGizmoIdx = 0xffffffff;
 		MousePickingColor = SelectableGizmoIdx--;
+
 	}
 
 

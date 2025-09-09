@@ -19,7 +19,6 @@
 
 //input
 #include "InputManager.h"
-#include "InputGlobal.h"
 
 //Editer Redner
 #include "GeometryVertexBufferManager.h" 
@@ -57,169 +56,113 @@ void CEngine::Load()
 
 void CEngine::Render()
 {
-	PickID = RenderPickIDAndRead(gInput.GetX(),gInput.GetY());
-
 	DeviceContext->ClearRenderTargetView(FrameBufferRTV,ClearColor);
 	DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH,1.0f,0);
 	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
-
-	//먼저렌더링해야함
-	RenderEditor();
-
-	RenderActors();
-}
-
-int CEngine::RenderPickIDAndRead(int mouseX,int mouseY)
-{
-	if(mouseX < 0 || mouseY < 0 || bFourView) return 0;
-
-	//상태 백업
-	ID3D11RenderTargetView* oldRTV = nullptr;
-	ID3D11DepthStencilView* oldDSV = nullptr;
-	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	DeviceContext->OMGetRenderTargets(1,&oldRTV,&oldDSV);
-
-	// clear black background
-	float clearID[4] = {0,0,0,0};
-	DeviceContext->OMSetRenderTargets(1,&PickingRTV,PickingDSV);
-	DeviceContext->ClearRenderTargetView(PickingRTV,clearID);
-	DeviceContext->ClearDepthStencilView(PickingDSV,D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL,1.0f,0);
-
-	//picking pipeline 
 	DeviceContext->RSSetViewports(1,&ViewportInfo);
-	DeviceContext->OMSetBlendState(nullptr,nullptr,0xffffffff);
 
-	FObjectPicking pickingData;
-	pickingData.Pick = 0.0f;
-	pickingData.ObjectID = 1;
-
-	D3DUtil::CBufferUpdate(DeviceContext,PickingCBuffer,pickingData);
-	DeviceContext->PSSetConstantBuffers(0,1,&PickingCBuffer);
-
-	// Draw All Actors For Picking
-	CSceneManager::Ins->GetScene().RenderScene(PSO::PickingPSO);
-
-
-	// 5) 1×1만 스테이징으로 복사 → Map
-	D3D11_BOX box{};
-	box.left   = (uint32)mouseX >= 1000 ? 999 : (uint32)mouseX;
-	box.top    = (uint32)mouseY >= 800  ? 799 : (uint32)mouseY;
-	box.front  = 0;
-	box.right  = box.left + 1;
-	box.bottom = box.top  + 1;
-	box.back   = 1;
-
-	DeviceContext->CopySubresourceRegion(PickingStagingTex,0,0,0,0,PickingTex,0,&box);
-
-	D3D11_MAPPED_SUBRESOURCE mapped{};
-	DeviceContext->Map(PickingStagingTex,0,D3D11_MAP_READ,0,&mapped);
-	// 행 pitch 고려: 1픽셀만 읽으므로 첫 DWORD
-	int picked = *(int*)mapped.pData;
-	DeviceContext->Unmap(PickingStagingTex,0);
-
-	// 6) 상태 복원
-	DeviceContext->OMSetRenderTargets(1,&oldRTV,oldDSV);
-	if(oldRTV) oldRTV->Release();
-	if(oldDSV) oldDSV->Release();
-
-	return picked; // 0 == 히트 없음 
-}
-void CEngine::RenderActors()
-{
-	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
-	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
-	DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 
 	if(!bFourView)
 	{
-		RenderPersp();
-	} else
-	{
-		RenderOrtho();
-	}
-}
-void CEngine::RenderOrtho()
-{
-	const float W = ViewportInfo.Width;
-	const float H = ViewportInfo.Height;
-
-	D3D11_VIEWPORT vp[4] = {};
-	vp[0] = {0.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
-	vp[1] = {W / 2.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
-	vp[2] = {0.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
-	vp[3] = {W / 2.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
-
-	// camera
-	FVector eye = CameraComponent.GetPosition();
-	FVector at = CameraComponent.GetFront();
-	FVector up = CameraComponent.GetUp();
-
-	FCommonConstantBuffer commonCBufferData;
-
-	float fovY = CameraComponent.GetFOV() * PI / 180.f;
-	float D = (eye.Length() - CameraComponent.GetNear());
-	float halfH = D * tanf(fovY * 0.5f); //월드상 카메라 높이 길이
-	float halfW = halfH * (vp[0].Width / vp[0].Height);
-	FMatrix orthoMat = CameraComponent.GetOrthoMatrix(halfW,halfW,halfH,halfH);
-	FMatrix perspectiveMat = CameraComponent.GetPerspectiveMatrix(W/H);
-	for(int i = 0; i < 4; i++)
-	{
-		if(i < 3)
-		{
-			switch(i)
-			{
-			case 0: //front
-			commonCBufferData.View = FMatrix::MakeLookAt(eyeFront,atFront,upFront);
-			break;
-			case 1: //top
-			commonCBufferData.View = FMatrix::MakeLookAt(eyeTop,atTop,upTop);
-			break;
-			case 2: //right
-			commonCBufferData.View = FMatrix::MakeLookAt(eyeRight,atRight,upRight);
-			break;
-			}
-			commonCBufferData.Perspective = orthoMat;
-
-		} else
-		{
-			commonCBufferData.View = FMatrix::MakeLookAt(eye,at,up);
-			commonCBufferData.Perspective = perspectiveMat;
-		}
-
-		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
-		DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
 		DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 		DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
-		DeviceContext->RSSetViewports(1,&vp[i]);
-		CSceneManager::Ins->GetScene().RenderScene(PSO::SimplePSO);
+		DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
+
+		//마우스 피킹용 그리기
+		int mouseX = InputManager::Get().GetX();
+		int mouseY = InputManager::Get().GetX();
+
+		//상태 백업
+		ID3D11RenderTargetView* oldRTV = nullptr;
+		ID3D11DepthStencilView* oldDSV = nullptr;
+		DeviceContext->OMGetRenderTargets(1,&oldRTV,&oldDSV);
+
+		// clear black background
+		float clearID[4] = {0,0,0,0};
+		DeviceContext->OMSetRenderTargets(1,&PickingRTV,PickingDSV);
+		DeviceContext->ClearRenderTargetView(PickingRTV,clearID);
+		DeviceContext->ClearDepthStencilView(PickingDSV,D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL,1.0f,0);
+
+		// Draw All Actors For Picking
+		CSceneManager::Ins->GetScene().RenderScenePSO(PSO::PickingPSO);
+		D3DUtil::GetMouseTexBuffer(PickingStagingTex,PickingTex, PickID);
+
+		// 6) 상태 복원
+		DeviceContext->OMSetRenderTargets(1,&oldRTV,oldDSV); 
+
+		//씬 오브젝트 그리기
+		FCommonConstantBuffer commonCBuffer = CameraComponent.GetCommonCBuffer();
+		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBuffer);
+		CSceneManager::Ins->GetScene().RenderScene();
+
+		// 격자 평면(Grid Terrain) 후에 기즈모로 통합되서 보류
+		UINT stride = sizeof(FVertex);
+		UINT offset = 0;
+		PSO::GridTerrainPSO->SetRenderState();
+		ID3D11Buffer* girdTerrainVertexBuffer = GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::PlaneMeshID)->VertexBuffer;
+		DeviceContext->IASetVertexBuffers(0,1,&girdTerrainVertexBuffer,&stride,&offset);
+		FMatrix modelMat = FMatrix::MakeScaleMatrix(100.0f);
+		D3DUtil::CBufferUpdate(DeviceContext,ModelCBuffer,modelMat);
+		DeviceContext->VSSetConstantBuffers(0,1,&ModelCBuffer);
+		DeviceContext->Draw(6,0);
+
+		//월드Axis기즈모
+		RenderGizmoBeforeActor();
+
+		//Transform기즈모
+		//RenderGizmoAfterActor();
+
+	}
+	else
+	{
+		FVector eye = CameraComponent.GetPosition();
+		FVector at = CameraComponent.GetFront();
+		FVector up = CameraComponent.GetUp();
+
+		FCommonConstantBuffer commonCBufferData;
+
+		float fovY = CameraComponent.GetFOV() * PI / 180.f;
+		float D = (eye.Length() - CameraComponent.GetNear());
+		float halfH = D * tanf(fovY * 0.5f); //월드상 카메라 높이 길이
+		float halfW = halfH * (FourViewportInfo[0].Width / FourViewportInfo[0].Height);
+		FMatrix orthoMat = CameraComponent.GetOrthoMatrix(halfW,halfW,halfH,halfH);
+		for(int i = 0; i < 4; i++)
+		{
+			if(i < 3)
+			{
+				switch(i)
+				{
+				case 0: //front
+				commonCBufferData.View = FMatrix::MakeLookAt(eyeFront,atFront,upFront);
+				break;
+				case 1: //top
+				commonCBufferData.View = FMatrix::MakeLookAt(eyeTop,atTop,upTop);
+				break;
+				case 2: //right
+				commonCBufferData.View = FMatrix::MakeLookAt(eyeRight,atRight,upRight);
+				break;
+				}
+				commonCBufferData.Perspective = orthoMat;
+
+			} else
+			{
+				commonCBufferData = CameraComponent.GetCommonCBuffer();
+			}
+
+			D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
+			DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
+			DeviceContext->RSSetViewports(1,&FourViewportInfo[i]);
+			CSceneManager::Ins->GetScene().RenderScene();
+		}
 	}
 }
-void CEngine::RenderPersp()
-{
-	// camera
-	FCommonConstantBuffer cbufferData = CameraComponent.GetCommonCBuffer(ViewportInfo.Width,ViewportInfo.Height);
-	D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,cbufferData);
-	DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
-	DeviceContext->VSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
-	DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
-	DeviceContext->RSSetViewports(1,&ViewportInfo);
 
-	CSceneManager::Ins->GetScene().RenderScene(PSO::SimplePSO);
 
-	// 격자 평면(Grid Terrain)
-	UINT stride = sizeof(FVertex);
-	UINT offset = 0;
-	PSO::GridTerrainPSO->SetRenderState();
-	ID3D11Buffer* girdTerrainVertexBuffer = GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::PlaneMeshID)->VertexBuffer;
-	DeviceContext->IASetVertexBuffers(0,1,&girdTerrainVertexBuffer,&stride,&offset);
-	FMatrix modelMat = FMatrix::MakeScaleMatrix(100.0f);
-	D3DUtil::CBufferUpdate(DeviceContext,ModelCBuffer,modelMat);
-	DeviceContext->VSSetConstantBuffers(0,1,&ModelCBuffer);
-	DeviceContext->Draw(6,0);
-}
-void CEngine::RenderEditor()
+void CEngine::RenderGizmoBeforeActor()
 {
+	PSO::DepthGizmoPSO->SetRenderState();
+
+	//우측상단 월드축 기즈모
 	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
 
 	D3D11_VIEWPORT gizmoVP = ViewportInfo;
@@ -236,10 +179,6 @@ void CEngine::RenderEditor()
 	DeviceContext->RSSetViewports(1,&gizmoVP);
 	DeviceContext->RSSetScissorRects(1,&scissor);
 
-	DeviceContext->VSSetConstantBuffers(MODEL_CBUFFER,1,&ModelCBuffer);
-	DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
-	D3DUtil::CBufferUpdate(DeviceContext,ModelCBuffer,FMatrix::Identity);
-
 	FCommonConstantBuffer commonCBufferData;
 	{
 		// camera->world 회전(R), world->view 회전은 R^T
@@ -252,12 +191,46 @@ void CEngine::RenderEditor()
 		commonCBufferData.Perspective = CameraComponent.GetPerspectiveMatrix(aspect);
 		D3DUtil::CBufferUpdate(DeviceContext,CommonCBuffer,commonCBufferData);
 	}
+	DeviceContext->VSSetConstantBuffers(MODEL_CBUFFER,1,&ModelCBuffer);
+	DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
+	D3DUtil::CBufferUpdate(DeviceContext,ModelCBuffer,FMatrix::Identity);
 
-	PSO::GizmoPSO->SetRenderState();
 
 	GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::AxisGizmoMeshID)->Draw();
 }
 
+void CEngine::RenderGizmoAfterActor()
+{
+	DeviceContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	DeviceContext->RSSetViewports(1,&ViewportInfo);
+
+	//Transform 기즈모
+	if(PickedPrimitive != nullptr)
+	{
+		DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
+
+		if(ScaleGizmo == nullptr)
+		{
+			ScaleGizmo = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID), PSO::GizmoTransformPSO);
+		}
+		FVector pickedPos = PickedPrimitive->GetRelativeLocation();
+		FVector pickedRot = PickedPrimitive->GetRelativeRotation();
+		FMatrix modelMat = FMatrix::MakeModelMatrix(pickedPos,pickedRot,FVector::ONE);
+		FMatrix viewMat = CameraComponent.GetViewMat();
+		FVector4 viewPos = FVector4(pickedPos,1) * viewMat;
+		float d = 1 / tanf(CameraComponent.GetFOV() * 0.5f * PI /180.0f);
+		float scaleMulValue = viewPos.Z / d * 0.2f;
+		FVector pickedScale = FVector(scaleMulValue,scaleMulValue,scaleMulValue);
+
+		ScaleGizmo->SetPosition(pickedPos);
+		ScaleGizmo->SetRotation(pickedRot);
+		ScaleGizmo->SetScale(pickedScale);
+		ScaleGizmo->SetColor(FVector4(1,0,0,1));
+
+		ScaleGizmo->Render();
+
+	}
+}
 bool CEngine::Run()
 {
 	//UE_LOG("hi");
@@ -358,6 +331,17 @@ void CEngine::CreatePickDepth()
 
 #pragma endregion
 #pragma region WindowMessage
+void CEngine::ChangeScreenSize(int screenWidth,int screenHeight)
+{
+	const float W = screenWidth;
+	const float H = screenHeight;
+	CameraComponent.SetScreenSize(screenWidth,screenHeight);
+
+	FourViewportInfo[0] = {0.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
+	FourViewportInfo[1] = {W / 2.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
+	FourViewportInfo[2] = {0.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
+	FourViewportInfo[3] = {W / 2.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
+}
 LRESULT CALLBACK WndProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 {
 	return CEngine::gpCEngine->MsgProc(hWnd,message,wParam,lParam);
@@ -368,7 +352,7 @@ LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 	{
 		return true;
 	}
-	gInput.ProcessMessage(message,wParam,lParam);
+	InputManager::Get().ProcessMessage(message,wParam,lParam);
 	switch(message)
 	{
 	case WM_DESTROY:
@@ -382,11 +366,11 @@ LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 }
 void CEngine::Update(float deltaTime)
 {
-	CameraComponent.UpdateAngleAndDirection(gInput.GetX(),gInput.GetY(),ViewportInfo);
+	CameraComponent.UpdateAngleAndDirection(InputManager::Get().GetX(),InputManager::Get().GetY(),ViewportInfo);
 	CameraComponent.UpdatePositionByKey();
 	// UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
 
-	if(gInput.IsMouseDown(MouseButton::Left))
+	if(InputManager::Get().IsMouseDown(MouseButton::Left))
 	{
 		if(PickID != 0)
 		{
@@ -540,7 +524,7 @@ void CEngine::Update(float deltaTime)
 	//Translation
 	#pragma region Scaling
 	// 마우스 클릭으로 오브젝트 선택 (피킹)
-	if(gInput.IsMouseDown(MouseButton::Left) && gInput.IsKeyPressed('V'))
+	if(InputManager::Get().IsMouseDown(MouseButton::Left) && InputManager::Get().IsKeyPressed('V'))
 	{
 		if(PickID > 0)
 		{
@@ -551,7 +535,7 @@ void CEngine::Update(float deltaTime)
 			FVector4 modelScale = FVector4(rootComponent->GetRelativeScale3D(),0.0f);
 
 			FVector outNear;
-			FRay mouseRay = FRay::ScreenToRay(gInput.GetX(),gInput.GetY(),invView,invProj,
+			FRay mouseRay = FRay::ScreenToRay(InputManager::Get().GetX(),InputManager::Get().GetY(),invView,invProj,
 									 ViewportInfo.Width,ViewportInfo.Height,initNear,initFar);
 
 			dragPlaneNormal = CameraComponent.GetPosition() - modelPos;
@@ -571,7 +555,7 @@ void CEngine::Update(float deltaTime)
 	}
 
 	// 마우스 드래그로 오브젝트 이동
-	if(gInput.IsMouseDrag(MouseButton::Left)  && gInput.IsKeyPressed('V') && isPickingDragging)
+	if(InputManager::Get().IsMouseDrag(MouseButton::Left)  && InputManager::Get().IsKeyPressed('V') && isPickingDragging)
 	{
 		if(PickID > 0)
 		{
@@ -581,7 +565,7 @@ void CEngine::Update(float deltaTime)
 		// world 좌표 발생
 		FVector curNear;
 		FVector curFar;
-		FRay mouseRay = FRay::ScreenToRay(gInput.GetX(),gInput.GetY(),invView,invProj,
+		FRay mouseRay = FRay::ScreenToRay(InputManager::Get().GetX(),InputManager::Get().GetY(),invView,invProj,
 								 ViewportInfo.Width,ViewportInfo.Height,curNear,curFar);
 
 		float factor = 1.0f;
@@ -627,7 +611,7 @@ void CEngine::Update(float deltaTime)
 
 	}
 
-	if(gInput.IsMouseUp(MouseButton::Left))
+	if(InputManager::Get().IsMouseUp(MouseButton::Left))
 	{
 		//PickActorID = RenderPickIDAndRead(-1, -1);
 		isPickingDragging = false;
@@ -730,6 +714,7 @@ bool CEngine::Init(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	CUIManager::Ins = new CUIManager();
 	CameraComponent.Init(DeviceContext);
 	GeometryVertexBufferManager::Ins = new GeometryVertexBufferManager();
+	ChangeScreenSize(ViewportInfo.Width,ViewportInfo.Height);
 	return true;
 }
 bool CEngine::InitWindow(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,int nShowCmd)
