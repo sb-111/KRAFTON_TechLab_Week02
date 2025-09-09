@@ -426,20 +426,7 @@ void CEngine::ChangeScreenSize(int screenWidth, int screenHeight)
 
 	CameraComponent.SetScreenSize(ViewportInfo.Width, ViewportInfo.Height);
 	//DeviceContext->RSSetViewports();
-
-	const float W = screenWidth;
-	const float H = screenHeight;
-
-	AxisViewportInfo = ViewportInfo;
-	AxisViewportInfo.TopLeftX = ViewportInfo.TopLeftX + ViewportInfo.Width - gizmoSize - gizmoMargin;
-	AxisViewportInfo.TopLeftY = ViewportInfo.TopLeftY + gizmoMargin;
-	AxisViewportInfo.Width    = gizmoSize;
-	AxisViewportInfo.Height   = gizmoSize;
-
-	FourViewportInfo[0] = {0.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
-	FourViewportInfo[1] = {W / 2.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
-	FourViewportInfo[2] = {0.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
-	FourViewportInfo[3] = {W / 2.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
+	InitScreenSize();
 }
 LRESULT CALLBACK WndProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 {
@@ -778,8 +765,9 @@ bool CEngine::Init(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,i
 	GeometryVertexBufferManager::Ins = new GeometryVertexBufferManager();
 
 	ResourcesManager::Ins = new ResourcesManager();
-
+	InitScreenSize();
 	//ChangeScreenSize(ViewportInfo.Width,ViewportInfo.Height);
+
 	return true;
 }
 bool CEngine::InitWindow(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,int nShowCmd)
@@ -833,6 +821,22 @@ bool CEngine::InitImGui()
 }
 
 
+void CEngine::InitScreenSize()
+{
+	const float W = ViewportInfo.Width;
+	const float H = ViewportInfo.Height;
+
+	AxisViewportInfo = ViewportInfo;
+	AxisViewportInfo.TopLeftX = ViewportInfo.TopLeftX + ViewportInfo.Width - gizmoSize - gizmoMargin;
+	AxisViewportInfo.TopLeftY = ViewportInfo.TopLeftY + gizmoMargin;
+	AxisViewportInfo.Width    = gizmoSize;
+	AxisViewportInfo.Height   = gizmoSize;
+
+	FourViewportInfo[0] = {0.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
+	FourViewportInfo[1] = {W / 2.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
+	FourViewportInfo[2] = {0.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
+	FourViewportInfo[3] = {W / 2.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
+}
 
 void CEngine::CreateDeviceAndSwapChain(HWND hWindow)
 {

@@ -82,6 +82,7 @@ private:
 	//Picking
 	void CreatePickTargets();
 	void CreatePickDepth();
+	void InitScreenSize();
 	void ChangeScreenSize(int screenWidth,int screenHeight);
 
 private:
