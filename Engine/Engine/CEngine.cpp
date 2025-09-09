@@ -608,7 +608,15 @@ void CEngine::Update(float deltaTime)
 		}
 		break;
 			case ETransformGizmo::Rotation:
+			{
+				float moveX = mouseX - DragStartScreenPos.X;
+				float moveY = mouseY - DragStartScreenPos.Y;
 
+				FRay::ScreenToRay(mouseX,mouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
+
+				// 월드상의 기즈모 위치와 맞추기 위함
+				FVector pos = PickedPrimitive->GetWorldLocation(); 
+			}
 		break;
 
 			case ETransformGizmo::Scale:
