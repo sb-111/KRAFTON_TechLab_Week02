@@ -375,6 +375,99 @@ LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 	// signal the the app should quit
 	PostQuitMessage(0);
 	break;
+	case WM_SIZE:
+	if(SwapChain)
+	{
+		uint32 width = LOWORD(lParam);
+		uint32 height = HIWORD(lParam);
+		if(width == 0 || height == 0) break;
+		WindowWidth = width;
+		WindowHeight = height;
+
+		// ImGui는 자체적으로 디바이스 객체들(RTV 포함) 리소스 먼저 해제해야함
+		ImGui_ImplDX11_InvalidateDeviceObjects();
+
+		DeviceContext->OMSetRenderTargets(0, nullptr, nullptr);
+		
+		// 1. release references to swap chain's buffers : RTV, DSV
+		ULONG refCount;
+		refCount = DepthStencilTex->Release();
+		DepthStencilTex = nullptr;
+		if(refCount>0)
+		{
+			UE_LOG("FrameBufferRTV exists!");
+		}
+		refCount = FrameBufferRTV->Release();
+		FrameBufferRTV = nullptr;
+		if(refCount>0)
+		{
+			UE_LOG("FrameBufferRTV exists!");
+		}
+		refCount = DepthStencilView->Release();
+		DepthStencilView = nullptr;
+		if(refCount>0)
+		{
+			UE_LOG("DepthStencilView exists!");
+		}
+		// 2. automatically choose the width and height to match the client rect for HWND
+		HRESULT hr;
+		hr = SwapChain->ResizeBuffers(0, width, height, DXGI_FORMAT_UNKNOWN, 0); // width, height 변경
+		if(hr != S_OK)
+		{
+			UE_LOG("Failed resizing Swapchain's buffer!");
+		}
+
+		// 3. Get resized buffer from swapchain 
+		ID3D11Texture2D* backBuffer = nullptr;
+		hr = SwapChain->GetBuffer(0,__uuidof(ID3D11Texture2D),(void**)&backBuffer);
+		if(hr != S_OK)
+		{
+			UE_LOG("Failed getting Swapchain's buffer!");
+		}
+
+		// 4. Create RTV using frame buffer(back buffer)
+		D3D11_RENDER_TARGET_VIEW_DESC framebufferRTVdesc = {};
+		framebufferRTVdesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM_SRGB; 
+		framebufferRTVdesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
+		hr= Device->CreateRenderTargetView(backBuffer,&framebufferRTVdesc,&FrameBufferRTV);
+		backBuffer->Release(); // RTV를 위해 얻어온 백버퍼 해제
+		if(hr != S_OK)
+		{
+			UE_LOG("Failed creating RTV");
+		}
+
+		// 5. Create DepthStencilTexture
+		D3D11_TEXTURE2D_DESC depthDesc = {};
+		depthDesc.Width = width; // 변경된 창크기에 맞춤
+		depthDesc.Height = height;
+		depthDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+		depthDesc.Usage = D3D11_USAGE_DEFAULT;
+		depthDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+		depthDesc.MipLevels = 1;
+		depthDesc.ArraySize = 1;
+		depthDesc.SampleDesc.Count = 1;
+		depthDesc.SampleDesc.Quality = 0;
+		hr = Device->CreateTexture2D(&depthDesc,nullptr,&DepthStencilTex);
+		if(hr != S_OK)
+		{
+			UE_LOG("Failed creating DepthStencilTexture");
+		}
+		// 6. Create DepthStencilView
+		D3D11_DEPTH_STENCIL_VIEW_DESC depthStencilViewDesc ={};
+		depthStencilViewDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+		depthStencilViewDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
+		depthStencilViewDesc.Texture2D.MipSlice = 0;
+		hr = Device->CreateDepthStencilView(DepthStencilTex, &depthStencilViewDesc, &DepthStencilView);
+		if(hr != S_OK)
+		{
+			UE_LOG("Failed creating DepthStencilView");
+		}
+		// 7. Set RenderTarget using RTV, DSV
+		DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
+
+		ImGui_ImplDX11_CreateDeviceObjects();
+	}
+	break;
 	default:
 	return DefWindowProc(hWnd,message,wParam,lParam);
 	}
@@ -746,7 +839,7 @@ bool CEngine::InitWindow(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmd
 	DWORD style = WS_OVERLAPPEDWINDOW;   // 보더/타이틀 유지
 	DWORD ex    = 0;
 
-	RECT rc = {0,0,1400,1000};             // 원하는 "클라이언트" 크기
+	RECT rc = {0,0,WindowWidth,WindowHeight};             // 원하는 "클라이언트" 크기
 	AdjustWindowRectEx(&rc,style,FALSE,ex);  // 외곽 크기로 보정
 	int W = rc.right - rc.left;
 	int H = rc.bottom - rc.top;
@@ -833,11 +926,12 @@ void CEngine::CreateFrameBuffer()
 
 	D3D11_TEXTURE2D_DESC frameBufferDesc = {};
 	FrameBuffer->GetDesc(&frameBufferDesc);
-
+	// RTV에 백버퍼 참조 넘겨줬으니 무조건 해제하세요!!
+	FrameBuffer->Release();
 
 	//Create Depth
 	D3D11_TEXTURE2D_DESC depthTex = {};
-	depthTex.Width =	frameBufferDesc.Width;
+	depthTex.Width =	frameBufferDesc.Width; // 지금은 백버퍼 사이즈에 맞췄는데, 뷰포트 크기에 맞춰야 하나?
 	depthTex.Height = frameBufferDesc.Height;
 	depthTex.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
 	depthTex.Usage = D3D11_USAGE_DEFAULT;

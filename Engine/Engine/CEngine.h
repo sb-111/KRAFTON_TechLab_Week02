@@ -122,6 +122,9 @@ private:
 	UPrimitiveComponent* PickedPrimitive = nullptr;
 	uint32 PickedPrimitiveID = 0;
 
+	uint32 WindowWidth = 1400;
+	uint32 WindowHeight = 1000;
+
 public:
 	static CEngine* gpCEngine;
 	UCameraComponent CameraComponent;
