@@ -4,6 +4,10 @@
 #include "PipelineStateObject.h"
 #include "USceneComponent.h"
 
+enum class EAxis
+{
+	X,Y,Z
+};
 class CSelectableGizmo : public CGizmo
 {
 public:
@@ -11,15 +15,17 @@ public:
 private:
 	uint32 MousePickID;
 	uint32 ArrayIdx;
+	EAxis Axis;
 	static TArray<CSelectableGizmo*> GUSelectableGizmo;
 
 public:
 	CSelectableGizmo() = delete;
-	CSelectableGizmo(CMesh* pMesh, CPipelineStateObject* pso): CGizmo(pMesh, pso)
+	CSelectableGizmo(CMesh* pMesh, CPipelineStateObject* pso,EAxis axis): CGizmo(pMesh, pso)
 	{
 		static uint32 SelectableGizmoIdx = 0xffffffff;
 		MousePickID = SelectableGizmoIdx--;
 		ArrayIdx = GUSelectableGizmoPush(this);
+		Axis = axis;
 	}
 	virtual ~CSelectableGizmo() override
 	{
@@ -29,6 +35,10 @@ public:
 	void SetTransformGizmoX(USceneComponent* component);
 	void SetTransformGizmoY(USceneComponent* component);
 	void SetTransformGizmoZ(USceneComponent* component);
+	EAxis GetAxis()
+	{
+		return Axis;
+	}
 	virtual void Render() override;
 	virtual void RenderPSO(CPipelineStateObject* pso) override;
 	

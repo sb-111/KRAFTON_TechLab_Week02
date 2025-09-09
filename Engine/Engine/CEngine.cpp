@@ -59,15 +59,15 @@ void CEngine::Load()
 	GeometryVertexBufferManager::Ins->LoadMeshes();
 	
 	WorldAxisGizmo = new CGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::AxisGizmoMeshID),PSO::GizmoWorldAxisPSO);
-	TranslateGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
-	TranslateGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
-	TranslateGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
-	RotationGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
-	RotationGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
-	RotationGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
-	ScaleGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
-	ScaleGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
-	ScaleGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO);
+	TranslateGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::X);
+	TranslateGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Y);
+	TranslateGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Z);
+	RotationGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::X);
+	RotationGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Y);
+	RotationGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Z);
+	ScaleGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::X);
+	ScaleGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Y);
+	ScaleGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Z);
 	
 	CSceneManager::Ins->Init();
 	CSceneManager::Ins->LoadScene(CSceneManager::Ins->GetCurSceneName()); //가장 마지막
@@ -459,19 +459,36 @@ LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 	}
 	return 0;
 }
+FVector TranslatePlaneMouseStartPos;
+
 void CEngine::Update(float deltaTime)
 {
 	int mouseX = InputManager::Get().GetX();
 	int mouseY = InputManager::Get().GetY();
 	CameraComponent.UpdateAngleAndDirection(mouseX,mouseY,ViewportInfo);
 	CameraComponent.UpdatePositionByKey();
-	// UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
 
+	FVector eye = CameraComponent.GetPosition();
+	FVector at = CameraComponent.GetFront();
+	FVector up = CameraComponent.GetUp();
+	float _Near = CameraComponent.GetNear();
+	float _Far = CameraComponent.GetFar();
+	float aspectRatio = ViewportInfo.Width / ViewportInfo.Height;
+	FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up);
+	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),aspectRatio,_Near, _Far);
 
+	FMatrix invView;
+	viewMatrix.Inverse(invView);
+	FMatrix invProj;
+	projMatrix.Inverse(invProj);
+	FVector outNearPlane = FVector(0.0f,0.0f,0.0f);
+	FVector outFarPlane = FVector(0.0f,0.0f,0.0f);
 	//클릭 시
 	//빈공간 클릭인지 확인 = 선택된 오브젝트 제거
 	//오브젝트 클릭인지 확인 = 선택된 오브젝트 해당 오브젝트로 변경
 	//기즈모 클릭인지 확인 = 선택된 오브젝트 유지하며 기즈모 클릭상태로 변경
+
+	bool somethingSelected = false;
 	if(InputManager::Get().IsMouseDown(MouseButton::Left))
 	{
 		if(PickID != 0)
@@ -480,18 +497,60 @@ void CEngine::Update(float deltaTime)
 			{
 				PickedPrimitiveID = PickID;
 				PickedPrimitive = CSceneManager::Ins->GetScene().GetPrimitiveComponent(PickID);
+				somethingSelected = true;
 			}
-			else if(CSelectableGizmo::FindGizmo(PickID)!= nullptr)
+			else
 			{
-				bGizmoDraging = true;
-				DragStartScreenPos.X = mouseX;
-				DragStartScreenPos.Y = mouseY;
+				SelectedGizmo = CSelectableGizmo::FindGizmo(PickID);
+				if(SelectedGizmo!= nullptr)
+				{
+					bGizmoDraging = true;
+					DragStartScreenPos.X = mouseX;
+					DragStartScreenPos.Y = mouseY;
+					somethingSelected = true;
+
+					//VCam2Obj카메라에서 오브젝트까지의 벡터
+					//VObjAxis
+					//VUp = VObjAxis X VCam2Obj 외적벡터
+					//VUp X VObjAxis 벡터를 법선으로 하고 오브젝트 위치를 지나는 평면 생성
+					//클릭 시작한 위치 평면에 투영시키고 
+					//현재 마우스 위치 평면에 투영시켜서 벡터생성 VMouseMoveInPlane
+					//VMouseMoveInPlane이 움직인 벡터 VObjAxis에 정사영 하면 거리 나옴
+					FVector camPos = CameraComponent.GetPosition();
+					FVector objPos = PickedPrimitive->GetRelativeLocation();
+					FVector vCam2Obj = objPos - camPos;
+					FVector vLocalAxis;
+					//거리 짧으면 취소
+					switch(SelectedGizmo->GetAxis())
+					{
+					case EAxis::X:
+					vLocalAxis = PickedPrimitive->GetRight();
+					break;
+					case EAxis::Y:
+					vLocalAxis = PickedPrimitive->GetUp();
+					break;
+					case EAxis::Z:
+					vLocalAxis = PickedPrimitive->GetForward();
+					break;
+					}
+					FVector vUp = vCam2Obj.Cross(vLocalAxis);
+					vUp.Normalize();
+					FVector vPlaneNormal = vUp.Cross(vLocalAxis);
+					FRay mouseRay = FRay::ScreenToRay(mouseX,mouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
+					FVector outHitPos;
+					float outT = 0; //이건뭐지?
+					if(FRay::RayPlaneHit(mouseRay,objPos,vPlaneNormal,outHitPos,outT))
+					{
+						TranslatePlaneMouseStartPos = outHitPos;
+					}
+				}
 			}
 		} 
-		else
+		if(somethingSelected == false)
 		{
 			PickedPrimitiveID = PickID;
 			PickedPrimitive = nullptr;
+			SelectedGizmo = nullptr;
 		}
 	}
 
@@ -499,6 +558,7 @@ void CEngine::Update(float deltaTime)
 	{
 		PickedPrimitive = nullptr;
 		bGizmoDraging = false;
+		SelectedGizmo = nullptr;
 	}
 
 	if(InputManager::Get().IsMouseUp(MouseButton::Left))
@@ -512,14 +572,6 @@ void CEngine::Update(float deltaTime)
 		{
 		case ETransformGizmo::Translate:
 		{
-			//VCam2Obj카메라에서 오브젝트까지의 벡터
-			//VObjAxis
-			//VUp = VObjAxis X VCam2Obj 외적벡터
-			//VUp X VObjAxis 벡터를 법선으로 하고 오브젝트 위치를 지나는 평면 생성
-			//클릭 시작한 위치 평면에 투영시키고 
-			//현재 마우스 위치 평면에 투영시켜서 벡터생성 VMouseMoveInPlane
-			//VMouseMoveInPlane이 움직인 벡터 VObjAxis에 정사영 하면 거리 나옴
-			FVector VCam = CameraComponent.GetPosition();
 			
 			float moveX = mouseX - DragStartScreenPos.X;
 			float moveY = mouseY - DragStartScreenPos.Y;

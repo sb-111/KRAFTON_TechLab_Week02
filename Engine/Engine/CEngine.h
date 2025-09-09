@@ -21,6 +21,7 @@
 #define MODEL_CBUFFER 0
 #define GIZMOCOLOR_CBUFFER 3
 
+
 enum class ETransformGizmo
 {
 	Translate,
@@ -139,6 +140,7 @@ public:
 	UCameraComponent CameraComponent;
 	bool bFourView;
 	ETransformGizmo TransformGizmoMode = ETransformGizmo::Translate;
+	CSelectableGizmo* SelectedGizmo;
 	bool bGizmoDraging = false;
 	FVector DragStartScreenPos;
 	CGizmo* WorldAxisGizmo;
