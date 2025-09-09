@@ -2,8 +2,8 @@
    
 cbuffer PickCB : register(PICKING_CBUFFER)
 {
-    int Pick;
-    int ObjectID;
+    uint Pick;
+    uint ObjectID;
     int2 Padding;
 }
 uint mainPS() : SV_Target

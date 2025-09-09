@@ -13,7 +13,7 @@ UCameraComponent::UCameraComponent()
 	,Pitch(0.0f)
 	,Position{0.0f,0.0f,-10.0f}
 	,MoveSpeed(0.2f)
-	,Fov(30.0f)
+	,Fov(90.0f)
 	,Near(0.1f)
 	,Far(100.0f)
 	,RotationSpeed(1.0f)

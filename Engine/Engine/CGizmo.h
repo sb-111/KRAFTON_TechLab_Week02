@@ -21,15 +21,22 @@ public:
 	}
 	void SetPosition(const FVector& pos)
 	{
+		bIsDirty = true;
 		Position = pos;
 	}
-	const FVector& GetRotation() const
+	const FQuat& GetRotation() const
 	{
 		return Rotation;
 	}
-	void SetRotation(const FVector& rot)
+	void SetEuler(const FVector& eulerDegree)
 	{
-		Rotation = rot;
+		bIsDirty = true;
+		Rotation = FQuat::EulerToQuat(eulerDegree);
+	}
+	void SetRotation(const FQuat& quat)
+	{
+		bIsDirty = true;
+		Rotation = quat;
 	}
 	const FVector& GetScale() const
 	{
@@ -37,6 +44,7 @@ public:
 	}
 	void SetScale(const FVector& scale)
 	{
+		bIsDirty = true;
 		Scale = scale;
 	}
 	void SetColor(const FVector4& color)
@@ -44,14 +52,18 @@ public:
 		Color = color;
 	}
 	virtual void Render();
+	virtual void RenderPSO(CPipelineStateObject* pso);
+	const FMatrix& GetModelMat();
 
 protected:
 	CMesh* pMesh;
 	CPipelineStateObject* PSO;
 	FVector Position = FVector::ZERO;
-	FVector Rotation = FVector::ZERO;
+	FQuat Rotation = FQuat::Identity;
 	FVector Scale = FVector::ONE;
 	FVector4 Color;
+	FMatrix ModelMat;
+	bool bIsDirty = true;
 	ID3D11Buffer* ModelCBuffer;
 	ID3D11Buffer* GizmoColorCBuffer;
 	

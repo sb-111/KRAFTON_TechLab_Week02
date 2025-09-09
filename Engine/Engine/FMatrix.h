@@ -116,8 +116,8 @@ struct FQuat
 		return (v < lo) ? lo : (v > hi ? hi : v);
 	}
 
-	FQuat EulerToQuat(const FVector& eulerDeg);
-	FVector QuatToEulerZYX(const FQuat& q);
+	static FQuat EulerToQuat(const FVector& eulerDeg);
+	static FVector QuatToEulerZYX(const FQuat& q);
 	static FVector EulerXYZ_FromMatrix(const FMatrix& R_deg); 
 	   
 };

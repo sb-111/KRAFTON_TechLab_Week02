@@ -317,6 +317,6 @@ bool CSceneManager::CheckExistSceneFilePath(const string& sceneFilePath)
 string CSceneManager::GetSceneFilePath(const string& sceneName)
 {
 	string path = SceneFolderPath;
-	path.append(sceneName + ".txt");
+	path.append(sceneName + ".Scene");
 	return path;
 }

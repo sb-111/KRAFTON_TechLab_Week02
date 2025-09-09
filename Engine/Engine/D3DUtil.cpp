@@ -11,7 +11,8 @@ void D3DUtil::GetMouseTexBuffer(ID3D11Texture2D* stagingTex,ID3D11Texture2D* tex
 	D3D11_MAPPED_SUBRESOURCE mapped{};
 	CEngine::gpCEngine->GetDeviceContext()->Map(stagingTex,0,D3D11_MAP_READ,0,&mapped);
 	// 행 pitch 고려: 1픽셀만 읽으므로 첫 DWORD
-	int picked = *(int*)mapped.pData;
+	uint32 picked = *(uint32*)mapped.pData;
+
 	CEngine::gpCEngine->GetDeviceContext()->Unmap(stagingTex,0);
 
 	data = picked;

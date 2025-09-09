@@ -21,6 +21,12 @@
 #define MODEL_CBUFFER 0
 #define GIZMOCOLOR_CBUFFER 3
 
+enum class ETransformGizmo
+{
+	Translate,
+	Rotation,
+	Scale
+};
 class CEngine
 {
 public:
@@ -65,10 +71,8 @@ private:
 	void Load();
 	void Update(float deltaTime);
 	void Render();
-	void RenderGizmo();
-	void RenderActors();
-	void RenderOrtho();
-	void RenderPersp();
+	void RenderGizmos(bool mousePicking = false);
+
 	 
 	void Release();
 
@@ -129,9 +133,13 @@ public:
 	static CEngine* gpCEngine;
 	UCameraComponent CameraComponent;
 	bool bFourView;
-
+	ETransformGizmo TransformGizmoMode = ETransformGizmo::Translate;
+	bool bGizmoDraging = false;
+	FVector DragStartScreenPos;
 	CGizmo* WorldAxisGizmo;
-	CGizmo* ScaleGizmo;
+	CSelectableGizmo* TranslateGizmo;
+	CSelectableGizmo* RotationGizmo;
+	CSelectableGizmo* ScaleGizmo;
 
 private:
 };

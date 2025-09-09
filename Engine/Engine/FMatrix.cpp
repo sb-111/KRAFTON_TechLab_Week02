@@ -9,6 +9,7 @@
 
 const FMatrix FMatrix::Identity = { FVector4(1,0,0,0),FVector4(0,1,0,0),FVector4(0,0,1,0),FVector4(0,0,0,1) };
 
+const FQuat FQuat::Identity = FQuat(1,0,0,0);
 
 FMatrix::FMatrix()
 {

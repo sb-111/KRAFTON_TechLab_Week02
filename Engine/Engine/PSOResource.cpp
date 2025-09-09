@@ -102,14 +102,14 @@ void InitPSO()
 	GizmoWorldAxisPSO->Inputlayout = SimpleInputLayout;
 	GizmoWorldAxisPSO->VS = SimpleVS;
 	GizmoWorldAxisPSO->PS = SimplePS;
-	GizmoWorldAxisPSO->DepthStencilState = NoDepthGizmoDSS;
+	GizmoWorldAxisPSO->DepthStencilState = DepthGizmoDSS;
 
 	GizmoTransformPSO = new CPipelineStateObject();
 	GizmoTransformPSO->RasterizerState = GizmoCullBackRSS;
 	GizmoTransformPSO->Inputlayout = SimpleInputLayout;
 	GizmoTransformPSO->VS = SimpleVS;
-	GizmoTransformPSO->PS = GizmoColorPS;
-	GizmoTransformPSO->DepthStencilState = NoDepthGizmoDSS;
+	GizmoTransformPSO->PS = SimplePS;
+	GizmoTransformPSO->DepthStencilState = DepthGizmoDSS;
 
 	GridTerrainPSO = new CPipelineStateObject();
 	GridTerrainPSO->RasterizerState = GridTerrainRasterizerState;
