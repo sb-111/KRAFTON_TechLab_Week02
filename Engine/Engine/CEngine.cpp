@@ -186,20 +186,20 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 
 	if(PickedPrimitive!= nullptr)
 	{
-		ScaleGizmoX->SetTransformGizmoZ(PickedPrimitive);
-		ScaleGizmoY->SetTransformGizmoY(PickedPrimitive);
-		ScaleGizmoZ->SetTransformGizmoX(PickedPrimitive);
+		TranslateGizmoX->SetTransformGizmoX(PickedPrimitive);
+		TranslateGizmoY->SetTransformGizmoY(PickedPrimitive);
+		TranslateGizmoZ->SetTransformGizmoZ(PickedPrimitive);
 		if(isMousePickingDraw)
 		{
-			ScaleGizmoX->RenderPSO(PSO::PickingPSO);
-			ScaleGizmoY->RenderPSO(PSO::PickingPSO);
-			ScaleGizmoZ->RenderPSO(PSO::PickingPSO);
+			TranslateGizmoX->RenderPSO(PSO::PickingPSO);
+			TranslateGizmoY->RenderPSO(PSO::PickingPSO);
+			TranslateGizmoZ->RenderPSO(PSO::PickingPSO);
 		}
 		else
 		{
-			ScaleGizmoX->Render();
-			ScaleGizmoY->Render();
-			ScaleGizmoZ->Render();
+			TranslateGizmoX->Render();
+			TranslateGizmoY->Render();
+			TranslateGizmoZ->Render();
 		}
 	}
 
@@ -542,6 +542,7 @@ void CEngine::Update(float deltaTime)
 					if(FRay::RayPlaneHit(mouseRay,objPos,vPlaneNormal,outHitPos,outT))
 					{
 						TranslatePlaneMouseStartPos = outHitPos;
+
 					}
 				}
 			}
