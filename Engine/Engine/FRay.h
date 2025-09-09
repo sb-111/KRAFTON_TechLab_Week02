@@ -25,7 +25,7 @@ struct FRay
 
 		auto Unproject = [&](FVector4 p)
 		{
-			FVector4 v = p *invProj;
+			FVector4 v = p * invProj;
 			FVector4 w = v * invView;
 			w /= w.W;
 			return FVector(w.X,w.Y,w.Z);
@@ -64,4 +64,24 @@ struct FRay
 
 		return true;
 	}
+
+	//static bool RayPlaneHit(const FRay& r,FVector& localAxis,FVector& outHit)
+	//{
+	//	// normal dot ( p - p )  
+	//	N.Normalize();
+
+	//	float denom = N.Dot(r.Dir);
+
+	//	if(abs(denom) < 1e-10) return false;
+
+	//	float dew =(p0 - r.Origin).Dot(N);
+
+	//	float t = dew / denom;
+	//	if(t < 0.0f) return false;
+
+	//	outHit = r.Origin + r.Dir * t;
+	//	outT = t;
+
+	//	return true;
+	//}
 };

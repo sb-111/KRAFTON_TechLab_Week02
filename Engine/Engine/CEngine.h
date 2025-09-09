@@ -26,7 +26,8 @@ enum class ETransformGizmo
 {
 	Translate,
 	Rotation,
-	Scale
+	Scale,
+	Count,
 };
 class CEngine
 {
