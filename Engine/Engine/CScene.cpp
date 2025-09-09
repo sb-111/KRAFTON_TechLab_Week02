@@ -77,6 +77,37 @@ void CScene::RenderScene()
 	for(UPrimitiveComponent* primitive : renderComponents)
 	{
 		uint32 uuid = primitive->GetUUID();
+
+		// RTTI test
+		UE_LOG("RTTI test: UUID %d", uuid);
+
+		if(primitive->IsA(UCubeComponent::StaticClass()))
+		{
+			UE_LOG("RTTI test: this is Cube");
+		}
+		if(primitive->IsA(UPrimitiveComponent::StaticClass()))
+		{
+			UE_LOG("RTTI test: this is UPrimitiveComponent");
+		}
+		if(primitive->IsA(USceneComponent::StaticClass()))
+		{
+			UE_LOG("RTTI test: this is USceneComponent");
+		}
+		if(primitive->IsA(UActorComponent::StaticClass()))
+		{
+			UE_LOG("RTTI test: this is UActorComponent");
+		}
+		if(primitive->IsA(UObject::StaticClass()))
+		{
+			UE_LOG("RTTI test: this is UObject");
+		}
+
+		if(primitive->IsA(AActor::StaticClass()))
+		{
+			UE_LOG("RTTI test: this is AActor");
+		}
+		//
+
 		pickingData.ObjectID = uuid;
 		D3DUtil::CBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),CEngine::gpCEngine->GetPickingCBuffer(),pickingData);
 		primitive->UpdateConstantBuffer();
