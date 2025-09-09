@@ -128,6 +128,10 @@ private:
 
 	uint32 WindowWidth = 1400;
 	uint32 WindowHeight = 1000;
+	float ViewportLeftMarginRatio;
+	float ViewportWidthRatio;
+	float ViewportTopMarginRatio;
+	float ViewportHeightRatio;
 
 public:
 	static CEngine* gpCEngine;

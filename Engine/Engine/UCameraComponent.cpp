@@ -21,7 +21,6 @@ UCameraComponent::UCameraComponent()
 
 void UCameraComponent::Init(ID3D11DeviceContext * context)
 {
-	D3DUtil::CreateCBufferUpdate(context, &ViewProjectionCBuffer,ViewProjectionCBufferData,sizeof(FCommonConstantBuffer));
 }
 
 void UCameraComponent::UpdateAngleAndDirection(float mouseX,float mouseY,const D3D11_VIEWPORT& viewportInfo)
@@ -100,69 +99,76 @@ void UCameraComponent::UpdateAngleAndDirectionByRotation(float pitch,float yaw, 
 	Pitch = pitch;
 	Yaw = yaw;
 	Roll = roll;
+
+	bIsViewDirty = true;
 }
 
 void UCameraComponent::UpdatePositionByKey()
 {
+	bool bIsMoved = false;
 	if(InputManager::Get().IsKeyPressed('W'))
 	{
 		Position += MoveSpeed * Front;
+		bIsMoved = true;
 	}
 	if(InputManager::Get().IsKeyPressed('A'))
 	{
 		Position += MoveSpeed * Right * -1.0f;
+		bIsMoved = true;
 	}
 	if(InputManager::Get().IsKeyPressed('S'))
 	{
 		Position += MoveSpeed * Front * -1.0f;
+		bIsMoved = true;
 	}
 	if(InputManager::Get().IsKeyPressed('D'))
 	{
 		Position += MoveSpeed * Right;
+		bIsMoved = true;
 	}
-
 	if(InputManager::Get().IsKeyPressed('E'))
 	{
 		Position.Y += MoveSpeed;
+		bIsMoved = true;
 	}
 	if(InputManager::Get().IsKeyPressed('Q'))
 	{
 		Position.Y -= MoveSpeed;
+		bIsMoved = true;
+	}
+	if(bIsMoved)
+	{
+		bIsViewDirty = true;
 	}
 }
-FCommonConstantBuffer UCameraComponent::GetCommonCBuffer(float width, float height)
-{
-	FCommonConstantBuffer data;
 
-	data.View = FMatrix::MakeLookAt(Position, Front, Up);
-	float aspectRatio = width / height;
-	data.Perspective = FMatrix::MakePerspectiveMatrix(Fov,aspectRatio,0.1f,100.0f);
-	// 이건 업데이트에서 해야하는데
-	// UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
-	//UpdatePositionByKey();
-	return data;
-}
 
 FCommonConstantBuffer UCameraComponent::GetCommonCBuffer()
 {
 	FCommonConstantBuffer data;
 
-	data.View = FMatrix::MakeLookAt(Position,Front,Up);
-	float aspectRatio = ScreenWidth / ScreenHeight;
-	data.Perspective = FMatrix::MakePerspectiveMatrix(Fov,aspectRatio,0.1f,100.0f);
-	// 이건 업데이트에서 해야하는데
-	// UpdateAngleAndDirection(mouseX,mouseY,screenWidth,screenHeight);
-	//UpdatePositionByKey();
+	data.View = GetViewMat();
+	data.Perspective = GetPerspectiveMat();
 	return data;
 }
 
-FMatrix UCameraComponent::GetViewMat() const
+const FMatrix& UCameraComponent::GetViewMat()
 {
-	return FMatrix::MakeLookAt(Position,Front,Up);
+	if(bIsViewDirty)
+	{
+		bIsViewDirty = false;
+		ViewMatrix = FMatrix::MakeLookAt(Position,Front,Up);
+	}
+	return ViewMatrix;
 }
-FMatrix UCameraComponent::GetPerspectiveMat() const
+const FMatrix& UCameraComponent::GetPerspectiveMat()
 {
-	return  FMatrix::MakePerspectiveMatrix(Fov,ScreenWidth / ScreenHeight,0.1f,100.0f);
+	if(bIsPerspectiveDirty)
+	{
+		bIsPerspectiveDirty = false;
+		PerspectiveMatrix = FMatrix::MakePerspectiveMatrix(Fov,ScreenWidth / ScreenHeight,0.1f,100.0f);
+	}
+	return PerspectiveMatrix;
 }
 //void UCameraComponent::UpdateAndSetVPData(ID3D11DeviceContext* context, float screenWidth,float screenHeight)
 //{
@@ -189,8 +195,4 @@ FMatrix UCameraComponent::GetPerspectiveMat() const
 FMatrix UCameraComponent::GetOrthoMatrix(float left,float right,float botton,float top) const
 {
 	return FMatrix::MakeOrthographicMatrix(-left,right,-botton,top,Near,Far);
-}
-FMatrix UCameraComponent::GetPerspectiveMatrix(float ratio) const
-{
-	return FMatrix::MakePerspectiveMatrix(Fov,ratio,Near,Far);
 }
