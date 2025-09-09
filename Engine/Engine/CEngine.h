@@ -102,7 +102,7 @@ private:
 	ID3D11RenderTargetView* FrameBufferRTV = nullptr;
 	ID3D11Texture2D* DepthStencilTex = nullptr;
 	ID3D11DepthStencilView* DepthStencilView = nullptr; 
-
+	
 	ID3D11Buffer* CommonCBuffer = nullptr;
 	ID3D11Buffer* ModelCBuffer = nullptr;
 

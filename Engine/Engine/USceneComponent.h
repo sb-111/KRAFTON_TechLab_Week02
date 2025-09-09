@@ -26,6 +26,7 @@ public:
 	FVector GetWorldScale3D();
 	FMatrix GetModelMatrix();
 	void UpdateModelMatrix();
+	void UpdateModelMatrix(FMatrix modelMatrix);
 
 private:
 	FVector RelativeLocation = FVector::ZERO;

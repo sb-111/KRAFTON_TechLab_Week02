@@ -79,12 +79,16 @@ void UCameraComponent::UpdateAngleAndDirection(float mouseX,float mouseY,const D
 }
 
 void UCameraComponent::UpdateAngleAndDirectionByRotation(float pitch,float yaw, float roll)
-{
-	FMatrix rotationXM = FMatrix::MakeRotationXMatrix(pitch);
-	FMatrix rotationYM = FMatrix::MakeRotationYMatrix(yaw);
-	FMatrix rotationZM = FMatrix::MakeRotationZMatrix(roll);
+{ 
+	const FMatrix rotationM =FQuat::MakeRotationMatrix(FVector(1,0,0),pitch) *
+		FQuat::MakeRotationMatrix(FVector(0,1,0),yaw) *
+		FQuat::MakeRotationMatrix(FVector(0,0,1),roll);
+		 
 
-	const FMatrix rotationM = rotationXM * rotationYM * rotationZM;
+	//FMatrix rotationXM = FMatrix::MakeRotationXMatrix(pitch);
+	//FMatrix rotationYM = FMatrix::MakeRotationYMatrix(yaw);
+	//FMatrix rotationZM = FMatrix::MakeRotationZMatrix(roll); 
+	//const FMatrix rotationM = rotationXM * rotationYM * rotationZM;
 
 	FVector4 front4 = FVector4::FRONT * rotationM;
 	FVector4 up4 = FVector4::UP * rotationM;

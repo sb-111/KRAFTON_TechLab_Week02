@@ -129,17 +129,20 @@ void USceneComponent::UpdateModelMatrix()
 {
 	// 상대 Transform으로 상대 행렬 구하기
 	// Calculate relative matrix(transform matrix) using relative transform
+	FMatrix rotationMatrix = FQuat::MakeRotationMatrix(FVector(1,0,0), RelativeRotation.X)
+		*  FQuat::MakeRotationMatrix(FVector(0,1,0),RelativeRotation.Y)
+		* FQuat::MakeRotationMatrix(FVector(0,0,1),RelativeRotation.Z);
+
 	FMatrix relativeMatrix = FMatrix::MakeScaleMatrix(RelativeScale3D.X, RelativeScale3D.Y, RelativeScale3D.Z)
-		* FMatrix::MakeRotationXMatrix(RelativeRotation.X)
-		* FMatrix::MakeRotationYMatrix(RelativeRotation.Y)
-		* FMatrix::MakeRotationZMatrix(RelativeRotation.Z)
-		* FMatrix::MakeTranslationMatrix({ RelativeLocation.X, RelativeLocation.Y, RelativeLocation.Z, 1 });
+		* rotationMatrix
+		* FMatrix::MakeTranslationMatrix({ RelativeLocation.X, RelativeLocation.Y, RelativeLocation.Z, 1 });  
+	
 	if (!ParentComponent)
 	{
 		// 부모가 없으면
 		// 나의 Model Matrix = 계산한 상대 행렬
 		// my model matrix is just relative matrix calculated 
-		ModelMatrix = relativeMatrix;
+		ModelMatrix = relativeMatrix; 
 	}
 	else
 	{
@@ -151,6 +154,32 @@ void USceneComponent::UpdateModelMatrix()
 	}
 	// 자식 컴포넌트에 부모의 Model Matrix 변경됨을 전파
 	for (USceneComponent* child : ChildComponents)
+	{
+		child->UpdateModelMatrix();
+	} 
+}             
+
+void USceneComponent::UpdateModelMatrix(FMatrix modelMatrix)
+{
+	// 상대 Transform으로 상대 행렬 구하기
+	// Calculate relative matrix(transform matrix) using relative transform
+	FMatrix relativeMatrix = modelMatrix;
+	if(!ParentComponent)
+	{
+		// 부모가 없으면
+		// 나의 Model Matrix = 계산한 상대 행렬
+		// my model matrix is just relative matrix calculated 
+		ModelMatrix = relativeMatrix;
+	} else
+	{
+		// 부모 있으면
+		// 나의 Model Matrix = 계산한 상대 행렬 * 부모의 Model Matrix
+		// my model matrix is relative matrix * parent's model matrix
+		ModelMatrix = relativeMatrix * ParentComponent->GetModelMatrix();
+
+	}
+	// 자식 컴포넌트에 부모의 Model Matrix 변경됨을 전파
+	for(USceneComponent* child : ChildComponents)
 	{
 		child->UpdateModelMatrix();
 	} 
