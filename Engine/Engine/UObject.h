@@ -1,9 +1,11 @@
 #pragma once
 #include "Typedef.h"
+#include "UClass.h"
 class UObject {
 private:
 	uint32 UUID;
 	uint32 InternalIndex; // Index of GUObjectArray
+	UClass* ClassPrivate; // 해당 타입의 UClass 싱글톤이 저장됨
 
 	static TArray<UObject*> GUObjectArray;
 protected: // public 고민
@@ -33,6 +35,30 @@ public:
 			}
 		}
 		return nullptr;
+	}
+
+	UClass* GetClass() const
+	{
+		return ClassPrivate;
+	}
+
+	bool IsA(const UClass* someClass) const
+	{
+		if(someClass == nullptr)
+		{
+			return false;
+		}
+
+		const UClass* thisClass = GetClass();
+		while(thisClass)
+		{
+			if(thisClass == someClass)
+			{
+				return true;
+			}
+			thisClass = thisClass->GetParentClass();
+		}
+		return false;
 	}
 
 private:
