@@ -101,8 +101,7 @@ struct FQuat
 	FQuat Inverse() const;
 
 	static FMatrix MakeRotationMatrix(const FVector& axis,float degree);
-	static FQuat FromAxisAngle(const FVector& axis,float degree);
-	static FQuat FromRotationMatrix(const FMatrix& R); 
+	static FQuat FromAxisAngle(const FVector& axis,float degree); 
 	static FMatrix MakeRotationMatrixFromXYZ(const FVector& eulerDeg);
 
 
@@ -118,9 +117,8 @@ struct FQuat
 	}
 
 	static FQuat EulerToQuat(const FVector& eulerDeg);
-	static FVector QuatToEulerZYX(const FQuat& q);
-	static FVector EulerXYZ_FromMatrix(const FMatrix& R_deg); 
-	   
+	static FVector QuatToEulerXYZ(const FQuat& q);
+	    
 };
 
 

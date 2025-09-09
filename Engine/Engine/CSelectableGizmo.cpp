@@ -22,7 +22,7 @@ void CSelectableGizmo::SetTransformGizmoX(USceneComponent* sceneCompo)
 	FVector Up = FVector(rotMat.M[1][0],rotMat.M[1][1],rotMat.M[1][2]);
 	FQuat quat = FQuat::EulerToQuat(sceneCompo->GetRelativeRotation());
 	quat = quat.FromAxisAngle(Up,-90);
-	FVector testrot = FQuat::QuatToEulerZYX(quat);
+	FVector testrot = FQuat::QuatToEulerXYZ(quat);
 	//quat.EulerToQuat()
 	SetRotation(quat);
 	SetColor(FVector4(1,0,0,1));

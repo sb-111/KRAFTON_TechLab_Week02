@@ -207,7 +207,7 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 	if(isMousePickingDraw == false)
 	{
 		//월드 축
-		DeviceContext->RSSetViewports(1,&AxisViewportInfo);
+		DeviceContext->RSSetViewports(1,&AxisViewportInfo); 
 		FCommonConstantBuffer commonCBufferData;
 		{
 			// camera->world 회전(R), world->view 회전은 R^T
@@ -230,13 +230,11 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 bool CEngine::Run()
 {
 	//UE_LOG("hi");
-
 	bool bIsExit = false;
 	Load();
 	// Main Loop 
 	while(bIsExit == false)
-	{
-
+	{ 
 		MSG msg;
 
 		//�޽��� ť���� msg�� �������� ť���� ������ 

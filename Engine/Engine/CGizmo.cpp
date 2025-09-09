@@ -36,7 +36,7 @@ const FMatrix& CGizmo::GetModelMat()
 	if(bIsDirty == true)
 	{
 		bIsDirty = false;
-		ModelMat = FMatrix::MakeModelMatrix(Position,FQuat::QuatToEulerZYX(Rotation),Scale);
+		ModelMat = FMatrix::MakeModelMatrix(Position,FQuat::QuatToEulerXYZ(Rotation),Scale);
 	}
 	return ModelMat;
 }
