@@ -850,6 +850,7 @@ void CEngine::CreateDeviceAndSwapChain(HWND hWindow)
 	ViewportWidthRatio = sceneViewWidth / WindowWidth;
 	ViewportHeightRatio = screenViewHeight / WindowHeight;
 	ViewportInfo = {topLeftX,topLeftY,static_cast<float>(sceneViewWidth),static_cast<float>(screenViewHeight),0.0f,1.0f};
+	CameraComponent.SetScreenSize(ViewportInfo.Width,ViewportInfo.Height);
 }
 
 void CEngine::CreateFrameBuffer()
