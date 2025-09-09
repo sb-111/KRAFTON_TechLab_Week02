@@ -486,6 +486,19 @@ void CEngine::Update(float deltaTime)
 	{
 		int next = ((int)TransformGizmoMode + 1) % (int)ETransformGizmo::Count;
 		TransformGizmoMode = (ETransformGizmo)next; 
+		
+		switch(next)
+		{
+		case 0:
+		UE_LOG("Translation");
+		break;
+		case 1:
+		UE_LOG("Rotation");
+		break;
+		case 2:
+		UE_LOG("Scale");
+		break; 
+		}
 	}
 
 	int mouseX = InputManager::Get().GetX();
