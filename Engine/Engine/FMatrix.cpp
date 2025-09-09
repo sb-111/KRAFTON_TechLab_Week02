@@ -421,7 +421,7 @@ FMatrix FMatrix::MakeRotationZMatrix(const float degree)
 
 FMatrix FMatrix::MakeEulerMatrix(const FVector& rotDegree)
 {
-	return MakeRotationXMatrix(rotDegree.X)*MakeRotationXMatrix(rotDegree.Y)*MakeRotationXMatrix(rotDegree.Z);
+	return MakeRotationXMatrix(rotDegree.X)*MakeRotationYMatrix(rotDegree.Y)*MakeRotationZMatrix(rotDegree.Z);
 }
 
 FMatrix FMatrix::MakeTranslationMatrix(const FVector& tranlation)

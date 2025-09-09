@@ -14,10 +14,15 @@ void CSelectableGizmo::SetTransformGizmoX(USceneComponent* sceneCompo)
 
 	SetPosition(sceneCompo->GetRelativeLocation());
 	FVector objRot = sceneCompo->GetRelativeRotation();
-	FMatrix rotMat = FMatrix::MakeEulerMatrix(objRot);
+	FMatrix rotMat =  
+	FQuat::MakeRotationMatrix(FVector(1,0,0),objRot.X)*
+		FQuat::MakeRotationMatrix(FVector(0,1,0),objRot.Y)*
+		FQuat::MakeRotationMatrix(FVector(0,0,1),objRot.Z);
+
 	FVector Up = FVector(rotMat.M[1][0],rotMat.M[1][1],rotMat.M[1][2]);
 	FQuat quat = FQuat::EulerToQuat(sceneCompo->GetRelativeRotation());
-	quat = quat.FromAxisAngle(Up,90);
+	quat = quat.FromAxisAngle(Up,-90);
+	FVector testrot = FQuat::QuatToEulerZYX(quat);
 	//quat.EulerToQuat()
 	SetRotation(quat);
 	SetColor(FVector4(1,0,0,1));
@@ -38,7 +43,7 @@ void CSelectableGizmo::SetTransformGizmoY(USceneComponent* sceneCompo)
 	FMatrix rotMat = FMatrix::MakeEulerMatrix(objRot);
 	FVector right = FVector(rotMat.M[0][0],rotMat.M[0][1],rotMat.M[0][2]);
 	FQuat quat = FQuat::EulerToQuat(sceneCompo->GetRelativeRotation());
-	quat = quat.FromAxisAngle(right,-90);
+	quat = quat.FromAxisAngle(right,90);
 
 	//quat.EulerToQuat()
 	SetRotation(quat);
