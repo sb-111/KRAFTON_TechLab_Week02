@@ -297,7 +297,7 @@ void CEngine::CreatePickTargets()
 	}
 	if(PickingStagingTex)
 	{
-		PickingTex->Release();
+		PickingStagingTex->Release();
 	}
 	if(PickingRTV)
 	{
