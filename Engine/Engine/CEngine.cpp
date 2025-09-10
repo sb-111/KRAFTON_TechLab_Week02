@@ -262,10 +262,6 @@ bool CEngine::Run()
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 
-			/*float mouseX = gInput.GetX();
-			float mouseY = gInput.GetY();
-			UE_LOG("%.2f, %.2f",mouseX,mouseY);*/
-
 			if(msg.message == WM_QUIT)
 			{
 				bIsExit = true;
@@ -673,18 +669,10 @@ void CEngine::Update(float deltaTime)
 		{
 		case ETransformGizmo::Translate:
 		{
-			
-			float moveX = mouseX - DragStartScreenPos.X;
-			float moveY = mouseY - DragStartScreenPos.Y;
-			UE_LOG(("dragDis " +to_string(moveX) + to_string(moveY)).c_str());
 			FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive, initRatio);
 			FVector mouseMoveDisInPlane = curTranslatePlaneMousePos - TranslatePlaneMouseStartPos;
 
 			float moveDis = initLocalAxis.Dot(mouseMoveDisInPlane);
-			if(moveDis > 0.5f)
-			{
-				int a=0;
-			}
 			FVector objMovePos = TranslationGizmoDragStartObjPos + initLocalAxis * moveDis;
 			PickedPrimitive->SetRelativeLocation(objMovePos);
 		}

@@ -7,18 +7,10 @@ USceneComponent::USceneComponent()
 }
 
 USceneComponent::~USceneComponent()
-{}
+{
 
-//USceneComponent::USceneComponent(AActor* owner): UActorComponent(owner)
-//{
-//	D3DUtil::CreateCBuffer(&TransformCBuffer,sizeof(FMatrix));
-//
-//}
+}
 
-//USceneComponent::~USceneComponent()
-//{
-//	TransformCBuffer->Release();
-//}
 
 void USceneComponent::AttachToComponent(USceneComponent* parent)
 {
@@ -38,71 +30,68 @@ void USceneComponent::AttachToComponent(USceneComponent* parent)
 	{
 		ParentComponent->ChildComponents.push_back(this);
 		// 자신의 model matrix 및 자식의 model matrix 갱신
-		UpdateModelMatrix();
+		bIsDirty = true;
 	}
 }
 
 void USceneComponent::SetRelativeLocation(FVector relativeLocation)
 {
 	RelativeLocation = relativeLocation;
-	UpdateModelMatrix();
+	bIsDirty = true;
 }
 
 void USceneComponent::SetRelativeRotation(FVector relativeRotaition)
 {
 	RelativeRotation = relativeRotaition;
-	UpdateModelMatrix();
+	bIsDirty = true;
 }
 
 void USceneComponent::SetRelativeScale3D(FVector relativeScale3D)
 {
 	RelativeScale3D = relativeScale3D;
-	UpdateModelMatrix();
+	bIsDirty = true;
 }
 
-FVector USceneComponent::GetRelativeLocation()
+const FVector& USceneComponent::GetRelativeLocation()const
 {
 	return RelativeLocation;
 }
 
-FVector USceneComponent::GetRelativeRotation()
+const FVector& USceneComponent::GetRelativeRotation()const
 {
 	return RelativeRotation;
 }
 
-FVector USceneComponent::GetRelativeScale3D()
+const FVector& USceneComponent::GetRelativeScale3D()const
 {
 	return RelativeScale3D;
 }
 
-FVector USceneComponent::GetForward()
+const FVector& USceneComponent::GetForward()
 {
-	FMatrix rotMat =
-		FQuat::MakeRotationMatrix(FVector(1,0,0),RelativeRotation.X)*
-		FQuat::MakeRotationMatrix(FVector(0,1,0),RelativeRotation.Y)*
-		FQuat::MakeRotationMatrix(FVector(0,0,1),RelativeRotation.Z);
-
-	return FVector(rotMat.M[2][0],rotMat.M[2][1],rotMat.M[2][2]);
+	if(bIsDirty)
+	{
+		UpdateModelMatrixAndAxis();
+	}
+	return Forward;
 }
 
-FVector USceneComponent::GetRight()
+const FVector& USceneComponent::GetRight()
 {
-	FMatrix rotMat =
-		FQuat::MakeRotationMatrix(FVector(1,0,0),RelativeRotation.X)*
-		FQuat::MakeRotationMatrix(FVector(0,1,0),RelativeRotation.Y)*
-		FQuat::MakeRotationMatrix(FVector(0,0,1),RelativeRotation.Z);
-
-	return FVector(rotMat.M[0][0],rotMat.M[0][1],rotMat.M[0][2]);
+	if(bIsDirty)
+	{
+		UpdateModelMatrixAndAxis();
+	}
+	return Right;
 }
 
-FVector USceneComponent::GetUp()
+const FVector& USceneComponent::GetUp()
 {
-	FMatrix rotMat =
-		FQuat::MakeRotationMatrix(FVector(1,0,0),RelativeRotation.X)*
-		FQuat::MakeRotationMatrix(FVector(0,1,0),RelativeRotation.Y)*
-		FQuat::MakeRotationMatrix(FVector(0,0,1),RelativeRotation.Z);
-
-	return FVector(rotMat.M[1][0],rotMat.M[1][1],rotMat.M[1][2]);
+	if(bIsDirty)
+	{
+		UpdateModelMatrixAndAxis();
+	}
+	return Up;
 }
 
 FVector USceneComponent::GetWorldLocation()
@@ -148,20 +137,28 @@ FVector USceneComponent::GetWorldScale3D()
 
 FMatrix USceneComponent::GetModelMatrix()
 { 
+	if(bIsDirty)
+	{
+		UpdateModelMatrixAndAxis();
+	}
 	return ModelMatrix;
 }
 
 // 언제 호출되어야 하는가
 // 1. 컴포넌트 자체가 움직일 때 
 // 2. 다른 컴포넌트에 자식으로 부착될 때
-void USceneComponent::UpdateModelMatrix()
+void USceneComponent::UpdateModelMatrixAndAxis()
 {
+	bIsDirty = false;
 	// 상대 Transform으로 상대 행렬 구하기
 	// Calculate relative matrix(transform matrix) using relative transform
-	FMatrix rotationMatrix = FQuat::MakeRotationMatrix(FVector(1,0,0), RelativeRotation.X)
-		*  FQuat::MakeRotationMatrix(FVector(0,1,0),RelativeRotation.Y)
-		* FQuat::MakeRotationMatrix(FVector(0,0,1),RelativeRotation.Z);
+	FMatrix rotationMatrix = FQuat::MakeRotationMatrix(FVector::RIGHT, RelativeRotation.X)
+		*  FQuat::MakeRotationMatrix(FVector::UP,RelativeRotation.Y)
+		* FQuat::MakeRotationMatrix(FVector::FRONT,RelativeRotation.Z);
 
+	Right = FVector(rotationMatrix.M[0][0],rotationMatrix.M[0][1],rotationMatrix.M[0][2]);
+	Up = FVector(rotationMatrix.M[1][0],rotationMatrix.M[1][1],rotationMatrix.M[1][2]);
+	Forward = FVector(rotationMatrix.M[2][0],rotationMatrix.M[2][1],rotationMatrix.M[2][2]);
 	FMatrix relativeMatrix = FMatrix::MakeScaleMatrix(RelativeScale3D.X, RelativeScale3D.Y, RelativeScale3D.Z)
 		* rotationMatrix
 		* FMatrix::MakeTranslationMatrix({ RelativeLocation.X, RelativeLocation.Y, RelativeLocation.Z, 1 });  
@@ -184,35 +181,35 @@ void USceneComponent::UpdateModelMatrix()
 	// 자식 컴포넌트에 부모의 Model Matrix 변경됨을 전파
 	for (USceneComponent* child : ChildComponents)
 	{
-		child->UpdateModelMatrix();
+		child->UpdateModelMatrixAndAxis();
 	} 
 }             
 
-void USceneComponent::UpdateModelMatrix(FMatrix modelMatrix)
-{
-	// 상대 Transform으로 상대 행렬 구하기
-	// Calculate relative matrix(transform matrix) using relative transform
-	FMatrix relativeMatrix = modelMatrix;
-	if(!ParentComponent)
-	{
-		// 부모가 없으면
-		// 나의 Model Matrix = 계산한 상대 행렬
-		// my model matrix is just relative matrix calculated 
-		ModelMatrix = relativeMatrix;
-	} else
-	{
-		// 부모 있으면
-		// 나의 Model Matrix = 계산한 상대 행렬 * 부모의 Model Matrix
-		// my model matrix is relative matrix * parent's model matrix
-		ModelMatrix = relativeMatrix * ParentComponent->GetModelMatrix();
-
-	}
-	// 자식 컴포넌트에 부모의 Model Matrix 변경됨을 전파
-	for(USceneComponent* child : ChildComponents)
-	{
-		child->UpdateModelMatrix();
-	} 
-}
+//void USceneComponent::UpdateModelMatrix(FMatrix modelMatrix)
+//{
+//	// 상대 Transform으로 상대 행렬 구하기
+//	// Calculate relative matrix(transform matrix) using relative transform
+//	FMatrix relativeMatrix = modelMatrix;
+//	if(!ParentComponent)
+//	{
+//		// 부모가 없으면
+//		// 나의 Model Matrix = 계산한 상대 행렬
+//		// my model matrix is just relative matrix calculated 
+//		ModelMatrix = relativeMatrix;
+//	} else
+//	{
+//		// 부모 있으면
+//		// 나의 Model Matrix = 계산한 상대 행렬 * 부모의 Model Matrix
+//		// my model matrix is relative matrix * parent's model matrix
+//		ModelMatrix = relativeMatrix * ParentComponent->GetModelMatrix();
+//
+//	}
+//	// 자식 컴포넌트에 부모의 Model Matrix 변경됨을 전파
+//	for(USceneComponent* child : ChildComponents)
+//	{
+//		child->UpdateModelMatrix();
+//	} 
+//}
 
 //void USceneComponent::Render()
 //{

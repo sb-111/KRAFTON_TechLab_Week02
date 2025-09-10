@@ -34,8 +34,28 @@ public:
 		memcpy(cBufferMSR.pData,&cBufferData,sizeof(T));
 		context->Unmap(cBuffer,0);
 	}
+
 	template <typename T>
-	static void CreateCBufferUpdate(ID3D11DeviceContext* context,ID3D11Buffer** cBuffer, T& cBufferData, UINT size)
+	static void CBufferUpdate(ID3D11DeviceContext* context,ID3D11Buffer* cBuffer, const T& cBufferData)
+	{
+		D3D11_MAPPED_SUBRESOURCE cBufferMSR;
+
+		//gpu메모리를 cpu가 접근할 수 있도록 잠금
+		//D3D11_MAP_WRITE_DISCARD : gpu안의 데이터를 버리고 cpu에서 넣는 데이터로 덮어씌움 
+		//gpu내용을 버림으로써 gpu안의 메모리를 읽는 과정 생략
+		context->Map(cBuffer,0,D3D11_MAP_WRITE_DISCARD,0,&cBufferMSR);
+		memcpy(cBufferMSR.pData,&cBufferData,sizeof(T));
+		context->Unmap(cBuffer,0);
+	}
+
+	template <typename T>
+	static void CreateCBufferUpdate(ID3D11DeviceContext* context,ID3D11Buffer** cBuffer, T& cBufferData,const UINT size)
+	{
+		CreateCBuffer(cBuffer,size);
+		CBufferUpdate(context,*cBuffer,cBufferData);
+	}
+	template <typename T>
+	static void CreateCBufferUpdate(ID3D11DeviceContext* context,ID3D11Buffer** cBuffer,const T& cBufferData,const UINT size)
 	{
 		CreateCBuffer(cBuffer,size);
 		CBufferUpdate(context,*cBuffer,cBufferData);

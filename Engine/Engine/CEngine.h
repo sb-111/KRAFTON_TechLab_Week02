@@ -117,13 +117,13 @@ private:
 	ID3D11Buffer* TranslateVertexBuffer = nullptr;
 
 	//Picking Test 
-	ID3D11Texture2D* PickingTex;
-	ID3D11Texture2D* PickDepthTex;
-	ID3D11Texture2D* PickingStagingTex;
+	ID3D11Texture2D* PickingTex = nullptr;
+	ID3D11Texture2D* PickDepthTex= nullptr;
+	ID3D11Texture2D* PickingStagingTex= nullptr;
 
-	ID3D11RenderTargetView* PickingRTV;
-	ID3D11ShaderResourceView* PickingSRV;
-	ID3D11DepthStencilView* PickingDSV;
+	ID3D11RenderTargetView* PickingRTV= nullptr;
+	ID3D11ShaderResourceView* PickingSRV= nullptr;
+	ID3D11DepthStencilView* PickingDSV= nullptr;
 
 	ID3D11Buffer* PickingCBuffer = nullptr;
 	uint32 PickID = 0;
@@ -145,16 +145,16 @@ public:
 	CSelectableGizmo* SelectedGizmo;
 	bool bGizmoDraging = false;
 	FVector DragStartScreenPos;
-	CGizmo* WorldAxisGizmo;
-	CSelectableGizmo* TranslateGizmoX;
-	CSelectableGizmo* TranslateGizmoY;
-	CSelectableGizmo* TranslateGizmoZ;
-	CSelectableGizmo* RotationGizmoX;
-	CSelectableGizmo* RotationGizmoY;
-	CSelectableGizmo* RotationGizmoZ;
-	CSelectableGizmo* ScaleGizmoX;
-	CSelectableGizmo* ScaleGizmoY;
-	CSelectableGizmo* ScaleGizmoZ;
+	CGizmo* WorldAxisGizmo = nullptr;
+	CSelectableGizmo* TranslateGizmoX= nullptr;
+	CSelectableGizmo* TranslateGizmoY= nullptr;
+	CSelectableGizmo* TranslateGizmoZ= nullptr;
+	CSelectableGizmo* RotationGizmoX= nullptr;
+	CSelectableGizmo* RotationGizmoY= nullptr;
+	CSelectableGizmo* RotationGizmoZ= nullptr;
+	CSelectableGizmo* ScaleGizmoX= nullptr;
+	CSelectableGizmo* ScaleGizmoY= nullptr;
+	CSelectableGizmo* ScaleGizmoZ= nullptr;;
 
 private:
 };

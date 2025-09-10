@@ -9,10 +9,7 @@
 class UPrimitiveComponent : public USceneComponent
 {
 public:
-	UPrimitiveComponent() 
-	{
-		ClassPrivate = StaticClass();
-	}
+	UPrimitiveComponent();
 	virtual ~UPrimitiveComponent() 
 	{
 		if(ConstantBuffer)
@@ -23,8 +20,17 @@ public:
 	}
 
 	/*virtual void Initialize() = 0;*/
-	virtual void UpdateConstantBuffer() = 0;
-	virtual void Render(bool usePSO = true);
+	void Render(bool usePSO = true);
+	void UpdateConstantBuffer();
+
+	void SetMesh(CMesh* mesh)
+	{
+		pMesh = mesh;
+	}
+	void SetPSO(CPipelineStateObject* pso)
+	{
+		pPSO = pso;
+	}
 
 	static UClass* StaticClass()
 	{

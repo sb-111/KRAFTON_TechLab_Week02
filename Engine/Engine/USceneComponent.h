@@ -17,20 +17,19 @@ public:
 	void SetRelativeRotation(FVector relativeRotaition);
 	void SetRelativeScale3D(FVector relativeScale3D);
 
-	FVector GetRelativeLocation();
-	FVector GetRelativeRotation();
-	FVector GetRelativeScale3D();
+	const FVector& GetRelativeLocation()const;
+	const FVector& GetRelativeRotation()const;
+	const FVector& GetRelativeScale3D()const;
 
-	FVector GetUp();
-	FVector GetForward();
-	FVector GetRight();
+	const FVector& GetUp();
+	const FVector& GetForward();
+	const FVector& GetRight();
 
 	FVector GetWorldLocation();
 	FVector GetWorldRotation();
 	FVector GetWorldScale3D();
 	FMatrix GetModelMatrix();
-	void UpdateModelMatrix();
-	void UpdateModelMatrix(FMatrix modelMatrix);
+	void UpdateModelMatrixAndAxis();
 
 	static UClass* StaticClass()
 	{
@@ -47,7 +46,11 @@ private:
 	FVector RelativeLocation = FVector::ZERO;
 	FVector RelativeRotation = FVector::ZERO;
 	FVector RelativeScale3D = FVector::ONE;
+	FVector Right = FVector::RIGHT;
+	FVector Up = FVector::UP;
+	FVector Forward = FVector::FRONT;
 	FMatrix ModelMatrix; 
+	bool bIsDirty = true;
 protected:
 	// Component간의 계층 구조를 위한 멤버들
 	USceneComponent* ParentComponent; // nullptr이면 해당 컴포넌트가 루트

@@ -17,6 +17,9 @@ public:
 	
 	void ClearScene();
 	AActor* CreateActor();
+	AActor* TestCreateCube();
+	AActor* TestCreateSphere();
+	AActor* TestCreateTestParent();
 	void DestroySceneComponent(UPrimitiveComponent* primitive);
 	UPrimitiveComponent* GetPrimitiveComponent(int uuid) const;
 

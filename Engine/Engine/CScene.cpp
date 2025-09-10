@@ -18,11 +18,31 @@ AActor* CScene::CreateActor()
 {
 	AActor* actor = new AActor();
 	actor->SetRootComponent(new UCubeComponent());
-	
+	SceneActors.push_back(actor);
+	return actor;
+}
+AActor* CScene::TestCreateSphere()
+{
+	AActor* actor = new AActor();
+	UPrimitiveComponent* primitive = new UPrimitiveComponent();
+	primitive->SetMesh(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::SphereMeshID));
+	primitive->SetPSO(PSO::SimplePSO);
+	actor->SetRootComponent(primitive);
+	SceneActors.push_back(actor);
+	return actor;
+}
+
+
+AActor* CScene::TestCreateTestParent()
+{
+	AActor* actor = new AActor();
+	actor->SetRootComponent(new UCubeComponent());
+
 	actor->GetRootComponent()->SetRelativeLocation(FVector(0,0,0));
 	SceneActors.push_back(actor);
 	return actor;
 }
+
 void CScene::DestroySceneComponent(UPrimitiveComponent* primitive)
 {
 	//루트일 경우 Actor삭제
@@ -77,37 +97,6 @@ void CScene::RenderScene()
 	for(UPrimitiveComponent* primitive : renderComponents)
 	{
 		uint32 uuid = primitive->GetUUID();
-
-		// RTTI test
-		/*UE_LOG("RTTI test: UUID %d", uuid);
-
-		if(primitive->IsA(UCubeComponent::StaticClass()))
-		{
-			UE_LOG("RTTI test: this is Cube");
-		}
-		if(primitive->IsA(UPrimitiveComponent::StaticClass()))
-		{
-			UE_LOG("RTTI test: this is UPrimitiveComponent");
-		}
-		if(primitive->IsA(USceneComponent::StaticClass()))
-		{
-			UE_LOG("RTTI test: this is USceneComponent");
-		}
-		if(primitive->IsA(UActorComponent::StaticClass()))
-		{
-			UE_LOG("RTTI test: this is UActorComponent");
-		}
-		if(primitive->IsA(UObject::StaticClass()))
-		{
-			UE_LOG("RTTI test: this is UObject");
-		}
-
-		if(primitive->IsA(AActor::StaticClass()))
-		{
-			UE_LOG("RTTI test: this is AActor");
-		}*/
-		//
-
 		pickingData.ObjectID = uuid;
 		D3DUtil::CBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),CEngine::gpCEngine->GetPickingCBuffer(),pickingData);
 		primitive->UpdateConstantBuffer();

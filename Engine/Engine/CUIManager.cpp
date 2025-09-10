@@ -3,7 +3,7 @@
 #include "CEngine.h"
 #include "CHeapManager.h"
 
-
+const FString ActorName[] = {"Cube","Sphere","ParentTest"};
 CUIManager* CUIManager::Ins = nullptr;
 
 void CUIManager::DrawInspector()
@@ -61,9 +61,17 @@ void CUIManager::DrawInspector()
 	CScene& curScene = CSceneManager::Ins->GetScene();
 	ImGui::Dummy(ImVec2(0.0f,20.0f));
 	ImGui::Text("Actor Edit");
-	if(ImGui::Button("Create Actor"))
+	if(ImGui::Button("Create Cube"))
 	{
 		curScene.CreateActor();
+	}
+	if(ImGui::Button("Create Sphere"))
+	{
+		curScene.TestCreateSphere();
+	}
+	if(ImGui::Button("Create Parent"))
+	{
+		curScene.TestCreateTestParent();
 	}
 	if(pickedPrimitive != nullptr)
 	{

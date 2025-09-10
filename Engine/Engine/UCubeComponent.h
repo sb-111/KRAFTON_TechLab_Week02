@@ -7,7 +7,6 @@ public:
 	UCubeComponent();
 
 	//void Initialize() override;
-	void UpdateConstantBuffer() override;
 
 	static UClass* StaticClass()
 	{
