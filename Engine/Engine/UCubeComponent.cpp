@@ -13,7 +13,7 @@ UCubeComponent::UCubeComponent()
 	pPSO = PSO::SimplePSO;
 	// 상수 버퍼 생성
 
-	ClassPrivate = StaticClass();
+	//ClassPrivate = StaticClass();
 }
 
 

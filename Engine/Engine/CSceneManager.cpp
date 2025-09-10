@@ -1,6 +1,8 @@
+#pragma once
 #include "CSceneManager.h"
 #include "Json.hpp" //무조건 cpp에 있어야함
 #include "CEngine.h"
+#include "UCubeComponent.h"
 //씬매니저 json 정보구조
 //CurSceneName : ""
 //SceneNames : ["", "", ""]
@@ -131,7 +133,7 @@ bool CSceneManager::LoadScene(const string& sceneName)
 			{
 			case EComponentType::USceneComponent:
 			{
-				AActor* actor = Scene.CreateActor();
+				AActor* actor = Scene.CreateActor<UCubeComponent>();
 				actor->GetRootComponent()->SetRelativeLocation(pos);
 				actor->GetRootComponent()->SetRelativeRotation(rot);
 				actor->GetRootComponent()->SetRelativeScale3D(scale);

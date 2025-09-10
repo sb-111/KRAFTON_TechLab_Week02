@@ -7,6 +7,7 @@
 #include "FConstant.h"
 #include "UPrimitiveComponent.h"
 #include "PipelineStateObject.h"
+#include "FObjectFactory.h"
 
 class CScene
 {
@@ -16,7 +17,17 @@ private:
 public:
 	
 	void ClearScene();
-	AActor* CreateActor();
+
+	template <typename T>
+	AActor* CreateActor()
+	{
+		static_assert(std::is_base_of<USceneComponent,T>::value,
+				  "CreateActor Failed. T must be derived from UPrimitive");
+		AActor* actor = new AActor();
+		actor->SetRootComponent(FObjectFactory::ConstructUSceneComponent<T>());
+		SceneActors.push_back(actor);
+		return actor;
+	}
 	AActor* TestCreateCube();
 	AActor* TestCreateSphere();
 	AActor* TestCreateTestParent();

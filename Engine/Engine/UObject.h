@@ -16,7 +16,7 @@ protected: // public 고민
 		UUID = CurUUID++;
 		InternalIndex = UObjectArrayPush(this);
 
-		ClassPrivate = StaticClass();
+		//ClassPrivate = StaticClass();
 	}
 	virtual ~UObject() 
 	{
@@ -45,6 +45,11 @@ public:
 	UClass* GetClass() const
 	{
 		return ClassPrivate;
+	}
+
+	void SetClass(UClass* uClass)
+	{
+		ClassPrivate = uClass;
 	}
 
 	bool IsA(const UClass* someClass) const

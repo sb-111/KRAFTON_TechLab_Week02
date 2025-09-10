@@ -8,7 +8,7 @@ class UActorComponent : public UObject
 public:
 	UActorComponent(): bIsActive(true) 
 	{
-		ClassPrivate = StaticClass();
+		//ClassPrivate = StaticClass();
 	}
 	//UActorComponent(AActor* owner) : OwnerActor(owner), bIsActive(true) {}
 	virtual ~UActorComponent() {}

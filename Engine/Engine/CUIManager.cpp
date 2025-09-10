@@ -2,6 +2,9 @@
 #include "Log.h"
 #include "CEngine.h"
 #include "CHeapManager.h"
+#include "UCubeComponent.h"
+#include "USphereComponent.h"
+#include "UPlaneComponent.h"
 
 const FString ActorName[] = {"Cube","Sphere","ParentTest"};
 CUIManager* CUIManager::Ins = nullptr;
@@ -63,11 +66,16 @@ void CUIManager::DrawInspector()
 	ImGui::Text("Actor Edit");
 	if(ImGui::Button("Create Cube"))
 	{
-		curScene.CreateActor();
+		curScene.CreateActor<UCubeComponent>();
 	}
 	if(ImGui::Button("Create Sphere"))
 	{
-		curScene.TestCreateSphere();
+		curScene.CreateActor<USphereComponent>();
+		//curScene.TestCreateSphere();
+	}
+	if(ImGui::Button("Create Plane"))
+	{
+		curScene.CreateActor<UPlaneComponent>();
 	}
 	if(ImGui::Button("Create Parent"))
 	{

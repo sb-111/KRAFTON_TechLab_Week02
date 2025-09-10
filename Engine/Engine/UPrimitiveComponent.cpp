@@ -3,7 +3,7 @@
 #include "CEngine.h"
 UPrimitiveComponent::UPrimitiveComponent()
 {
-	ClassPrivate = StaticClass();
+	//ClassPrivate = StaticClass();
 	D3DUtil::CreateCBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),&ConstantBuffer,GetModelMatrix(),sizeof(FModelCBuffer));
 }
 void UPrimitiveComponent::UpdateConstantBuffer()

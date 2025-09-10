@@ -3,6 +3,9 @@
 #include "PipelineStateObject.h"
 #include "CEngine.h"
 #include "UCubeComponent.h"
+#include "USphereComponent.h"
+#include "UPlaneComponent.h"
+#include "FObjectFactory.h"
 void CScene::ClearScene()
 {
 	for(AActor* actor : SceneActors)
@@ -14,13 +17,16 @@ void CScene::ClearScene()
 	}
 	SceneActors.clear();
 }
-AActor* CScene::CreateActor()
-{
-	AActor* actor = new AActor();
-	actor->SetRootComponent(new UCubeComponent());
-	SceneActors.push_back(actor);
-	return actor;
-}
+//AActor* CScene::CreateActor()
+//{
+//	AActor* actor = new AActor();
+//	actor->SetRootComponent(new UCubeComponent());
+//	SceneActors.push_back(actor);
+//	return actor;
+//	FObjectFactory::ConstructObject<UCubeComponent>();
+//	FObjectFactory::ConstructObject<USphereComponent>();
+//	FObjectFactory::ConstructObject<UPlaneComponent>();
+//}
 AActor* CScene::TestCreateSphere()
 {
 	AActor* actor = new AActor();

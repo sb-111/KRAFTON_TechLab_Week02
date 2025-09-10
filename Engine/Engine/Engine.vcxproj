@@ -153,13 +153,16 @@
     <ClCompile Include="UCubeComponent.cpp" />
     <ClCompile Include="UGeometry.cpp" />
     <ClCompile Include="UObject.cpp" />
+    <ClCompile Include="UPlaneComponent.cpp" />
     <ClCompile Include="UPrimitiveComponent.cpp" />
     <ClCompile Include="USceneComponent.cpp" />
+    <ClCompile Include="USphereComponent.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AActor.h" />
     <ClInclude Include="CGizmo.h" />
     <ClInclude Include="CSelectableGizmo.h" />
+    <ClInclude Include="FObjectFactory.h" />
     <ClInclude Include="FRay.h" />
     <ClInclude Include="MathUtil.h" />
     <ClInclude Include="CMesh.h" />
@@ -197,8 +200,10 @@
     <ClInclude Include="UCubeComponent.h" />
     <ClInclude Include="UGeometry.h" />
     <ClInclude Include="UObject.h" />
+    <ClInclude Include="UPlaneComponent.h" />
     <ClInclude Include="UPrimitiveComponent.h" />
     <ClInclude Include="USceneComponent.h" />
+    <ClInclude Include="USphereComponent.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="GizmoColorPS.hlsl">

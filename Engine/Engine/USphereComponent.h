@@ -7,8 +7,19 @@ class USphereComponent: public UPrimitiveComponent
 public:
 	USphereComponent();
 
-	void UpdateConstantBuffer() override;
-	void Render() override;
+	//void UpdateConstantBuffer() override;
+	//void Render() override;
 
+	static UClass* StaticClass()
+	{
+		static UClass* Singleton = nullptr;
+		if(!Singleton)
+		{
+			Singleton = UClass::GetPrivateStaticClass(
+				"USphereComponent",
+				UPrimitiveComponent::StaticClass); // UClass* (*RegisterNativeClass)()
+		}
+		return Singleton;
+	}
 private:
 };
