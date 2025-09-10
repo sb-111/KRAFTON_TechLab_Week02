@@ -151,6 +151,7 @@ void ReleasePSOResource()
 	PickingPS->Release();
 	GridTerrainPS->Release();
 
+	GridTerrainBlendState->Release();
 
 	delete SimplePSO;
 	delete PickingPSO;
