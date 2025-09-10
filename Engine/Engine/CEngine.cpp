@@ -926,6 +926,7 @@ bool CEngine::InitImGui()
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
+	//io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 	ImGui_ImplWin32_Init(HWnd);
 	ImGui_ImplDX11_Init(Device,DeviceContext);
 
@@ -944,10 +945,18 @@ void CEngine::InitScreenSize()
 	AxisViewportInfo.Width    = gizmoSize;
 	AxisViewportInfo.Height   = gizmoSize;
 
-	FourViewportInfo[0] = {0.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
-	FourViewportInfo[1] = {W / 2.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
-	FourViewportInfo[2] = {0.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
-	FourViewportInfo[3] = {W / 2.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
+	// 1) 원하는 배치: ViewportInfo를 윈도우 중앙에 놓고 그 영역을 2x2로 쪼갠다.
+	float offsetX = (WindowWidth  - ViewportInfo.Width);
+	float offsetY = (WindowHeight - ViewportInfo.Height);
+
+	float halfW = ViewportInfo.Width  * 0.5f;
+	float halfH = ViewportInfo.Height * 0.5f;
+
+	// 2) D3D11_VIEWPORT: TopLeftX, TopLeftY, Width, Height, MinDepth, MaxDepth
+	FourViewportInfo[0] = {offsetX + 0.0f, 0.0f, halfW,halfH,0.0f,1.0f}; // 좌상
+	FourViewportInfo[1] = {offsetX + halfW,0.0f, halfW,halfH,0.0f,1.0f}; // 우상
+	FourViewportInfo[2] = {offsetX + 0.0f ,halfH,halfW,halfH,0.0f,1.0f}; // 좌하
+	FourViewportInfo[3] = {offsetX + halfW,halfH,halfW,halfH,0.0f,1.0f}; // 우하
 }
 
 void CEngine::CreateDeviceAndSwapChain(HWND hWindow)

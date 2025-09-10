@@ -1,16 +1,17 @@
 [{
     "USceneComponent" : {
       "EComponentType" : 3,
-      "RelativeLocation" : [0.000000, 0.000000, -10.000000],
-      "RelativeRotation" : [0.000000, 0.000000, 0.000000, 1.000000],
+      "RelativeLocation" : [0.025131, 3.995289, -7.600189],
+      "RelativeRotation" : [0.001963, 0.009425, -0.000019, 0.999954],
       "RelativeScale3D" : [1.000000, 1.000000, 1.000000],
-      "Type" : "UCubeComponent"
+      "Type" : "UCamera"
     }
   }, {
     "USceneComponent" : {
       "EComponentType" : 6,
       "RelativeLocation" : [0.000000, 0.000000, 0.000000],
       "RelativeRotation" : [0.000000, 0.000000, 0.000000, 1.000000],
-      "RelativeScale3D" : [1.000000, 1.000000, 1.000000]
+      "RelativeScale3D" : [1.000000, 1.000000, 1.000000],
+      "Type" : "UCubeComponent"
     }
   }]
