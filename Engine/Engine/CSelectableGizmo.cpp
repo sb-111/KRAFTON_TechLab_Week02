@@ -51,13 +51,13 @@ void CSelectableGizmo::SetRotationGizmo(USceneComponent * sceneCompo)
 	{
 	case EAxis::X:
 	{
-
+		SetColor(FVector4(1,0,0,1));
 	}
 	break;
 	case EAxis::Y:
 	{
-		FVector right = sceneCompo->GetRight();
-		objRot  = FQuaternion::FQuaternion(right,90)* objRot;;
+		FVector forward = sceneCompo->GetForward();
+		objRot  = FQuaternion::FQuaternion(forward,90)* objRot;;
 		SetColor(FVector4(0,1,0,1));
 	}
 	break;
@@ -87,13 +87,13 @@ void CSelectableGizmo::SetScaleGizmo(USceneComponent * sceneCompo)
 	{
 	case EAxis::X:
 	{
-
+		SetColor(FVector4(1,0,0,1));
 	}
 	break;
 	case EAxis::Y:
 	{
-		FVector right = sceneCompo->GetRight();
-		objRot  = FQuaternion::FQuaternion(right,90)* objRot;;
+		FVector forward = sceneCompo->GetForward();
+		objRot  = FQuaternion::FQuaternion(forward,90)* objRot;;
 		SetColor(FVector4(0,1,0,1));
 	}
 	break;
