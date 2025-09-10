@@ -856,8 +856,7 @@ void CEngine::Update(float deltaTime)
 
 				float sign = clickToOrigin.Dot(dir);
 
-				t =t * -sign;
-				 
+				t = 2 * t * -sign; 
 				
 				FVector4 screenHitPos = pos * PickedPrimitive->GetModelMatrix() * CameraComponent.GetViewMat() * CameraComponent.GetPerspectiveMat();
 				screenHitPos.X  /= screenHitPos.W;
