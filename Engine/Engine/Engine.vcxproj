@@ -162,6 +162,7 @@
     <ClInclude Include="AActor.h" />
     <ClInclude Include="CGizmo.h" />
     <ClInclude Include="CSelectableGizmo.h" />
+    <ClInclude Include="EComponentType.h" />
     <ClInclude Include="FObjectFactory.h" />
     <ClInclude Include="FRay.h" />
     <ClInclude Include="MathUtil.h" />

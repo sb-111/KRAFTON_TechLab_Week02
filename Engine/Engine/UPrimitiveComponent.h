@@ -38,7 +38,7 @@ public:
 		if(!Singleton)
 		{
 			Singleton = UClass::GetPrivateStaticClass(
-				"UPrimitiveComponent",
+				EComponentType::UPrimitiveComponent,
 				USceneComponent::StaticClass); // UClass* (*RegisterNativeClass)()
 		}
 		return Singleton;

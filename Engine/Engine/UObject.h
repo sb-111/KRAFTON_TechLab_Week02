@@ -1,6 +1,7 @@
 #pragma once
 #include "Typedef.h"
 #include "UClass.h"
+#include "EComponentType.h"
 class UObject {
 private:
 	uint32 UUID;
@@ -9,19 +10,20 @@ protected:
 	UClass* ClassPrivate; // 해당 타입의 UClass 싱글톤이 저장됨. 따라서, 소멸자에서 delete하면 안됨.
 
 	static TArray<UObject*> GUObjectArray;
+	static uint32 UObjectCount;
 protected: // public 고민
 	UObject() 
 	{
 		static int CurUUID = 1;
 		UUID = CurUUID++;
 		InternalIndex = UObjectArrayPush(this);
-
+		UObjectCount++;
 		//ClassPrivate = StaticClass();
 	}
 	virtual ~UObject() 
 	{
 		UOBjectArrayPop(InternalIndex);
-
+		UObjectCount--;
 		//delete ClassPrivate;
 	}
 public:
@@ -52,6 +54,11 @@ public:
 		ClassPrivate = uClass;
 	}
 
+	static uint32 GetUObjectCount()
+	{
+		return UObjectCount;
+	}
+
 	bool IsA(const UClass* someClass) const
 	{
 		if(someClass == nullptr)
@@ -77,7 +84,7 @@ public:
 		if(!Singleton)
 		{
 			Singleton = UClass::GetPrivateStaticClass(
-				"UObject",
+				EComponentType::UObject,
 				nullptr); // UClass* (*RegisterNativeClass)()
 		}
 		return Singleton;

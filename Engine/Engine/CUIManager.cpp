@@ -2,6 +2,7 @@
 #include "Log.h"
 #include "CEngine.h"
 #include "CHeapManager.h"
+#include "UObject.h"
 #include "UCubeComponent.h"
 #include "USphereComponent.h"
 #include "UPlaneComponent.h"
@@ -15,11 +16,13 @@ void CUIManager::DrawInspector()
 	ImGui::Begin("Inspector");
 	//UE_LOG("%d",PickTest);
 
-	//Heap
+	//Heap And ObjCount
 	FString memSizeStr = "HeapMemory Size : " + to_string(CHeapManager::AllocMemory);
 	FString memCountStr = "HeapMemory Count : " + to_string(CHeapManager::AllocCount);
+	FString objCountStr = "UObject Count : " + to_string(UObject::GetUObjectCount());
 	ImGui::Text(memSizeStr.c_str());
 	ImGui::Text(memCountStr.c_str());
+	ImGui::Text(objCountStr.c_str());
 
 	//cam
 	ImGui::Text("Cam Edit");
