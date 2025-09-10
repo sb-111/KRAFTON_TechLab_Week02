@@ -1,8 +1,8 @@
 [{
     "USceneComponent" : {
       "EComponentType" : 3,
-      "RelativeLocation" : [0.025131, 3.995289, -7.600189],
-      "RelativeRotation" : [0.001963, 0.009425, -0.000019, 0.999954],
+      "RelativeLocation" : [-1.279029, 3.988747, -12.060102],
+      "RelativeRotation" : [0.158927, 0.071271, -0.011504, 0.984647],
       "RelativeScale3D" : [1.000000, 1.000000, 1.000000],
       "Type" : "UCamera"
     }

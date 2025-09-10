@@ -95,10 +95,6 @@ void CUIManager::DrawInspector()
 	{
 		curScene.CreateActor<UPlaneComponent>();
 	}
-	if(ImGui::Button("Create Parent"))
-	{
-		curScene.TestCreateTestParent();
-	}
 	if(pickedPrimitive != nullptr)
 	{
 		if(ImGui::Button("Remove Actor"))

@@ -881,7 +881,7 @@ void CEngine::Update(float deltaTime)
 
 				float moveDis = sign * t * RotationMulSign;
 				//PickedPrimitive->AddRotationAxisDegree(initLocalAxis,moveDis * 60.0f * RotationMulSign);
-				PickedPrimitive->AddRotationAxisDegree(initLocalAxis, t *10.0f);
+				PickedPrimitive->AddRotationAxisDegree(initLocalAxis, t *20.0f);
 			}
 		break;
 

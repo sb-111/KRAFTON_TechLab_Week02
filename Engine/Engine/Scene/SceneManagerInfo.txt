@@ -1,4 +1,4 @@
 {
-  "CurSceneName" : "123456",
-  "SceneNames" : ["123", "123456"]
+  "CurSceneName" : "asdgasgdaa",
+  "SceneNames" : ["asdgasgdaa"]
 }

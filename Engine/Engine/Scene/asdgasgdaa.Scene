@@ -1,0 +1,41 @@
+[{
+    "USceneComponent" : {
+      "EComponentType" : 3,
+      "RelativeLocation" : [-0.303000, 4.040000, -14.048710],
+      "RelativeRotation" : [0.065966, -0.168455, 0.011300, 0.983435],
+      "RelativeScale3D" : [1.000000, 1.000000, 1.000000],
+      "Type" : "UCamera"
+    }
+  }, {
+    "USceneComponent" : {
+      "EComponentType" : 8,
+      "RelativeLocation" : [1.000000, 0.000000, 0.000000],
+      "RelativeRotation" : [-0.312786, 0.000000, 0.000000, 0.949824],
+      "RelativeScale3D" : [1.000000, 1.000000, 1.000000],
+      "Type" : "UPlaneComonent"
+    }
+  }, {
+    "USceneComponent" : {
+      "EComponentType" : 7,
+      "RelativeLocation" : [0.000000, 2.637721, 0.000000],
+      "RelativeRotation" : [0.000000, 0.000000, 0.000000, 1.000000],
+      "RelativeScale3D" : [1.000000, 1.000000, 1.000000],
+      "Type" : "USphereComponent"
+    }
+  }, {
+    "USceneComponent" : {
+      "EComponentType" : 6,
+      "RelativeLocation" : [-8.673609, 5.153175, 6.527005],
+      "RelativeRotation" : [0.000000, 0.000000, 0.208026, 0.978123],
+      "RelativeScale3D" : [7.067833, 1.000000, 1.000000],
+      "Type" : "UCubeComponent"
+    }
+  }, {
+    "USceneComponent" : {
+      "EComponentType" : 6,
+      "RelativeLocation" : [0.000000, 0.000000, 0.000000],
+      "RelativeRotation" : [0.000000, 0.000000, 0.000000, 1.000000],
+      "RelativeScale3D" : [1.000000, 1.000000, 1.000000],
+      "Type" : "UCubeComponent"
+    }
+  }]
