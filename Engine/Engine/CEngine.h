@@ -62,7 +62,14 @@ public:
 		return PickedPrimitive;
 	} 
 	//void AddLog(const char* fmt, ...)
-
+	uint32 GetWindowWidth()
+	{
+		return WindowWidth;
+	}
+	uint32 GetWindowHeight()
+	{
+		return WindowHeight;
+	}
 private:
 
 	bool InitWindow(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpCmdLine,int nShowCmd);
@@ -88,6 +95,7 @@ private:
 	FVector GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* obj); 
 	FVector GetRotationPlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* obj);
 
+	
 private:
 	D3D11_VIEWPORT ViewportInfo;
 	FLOAT ClearColor[4] = {0x39 / 255.0, 0x2f / 255.0, 0x31 / 255.0,1.0f};
@@ -130,8 +138,11 @@ private:
 	UPrimitiveComponent* PickedPrimitive = nullptr;
 	uint32 PickedPrimitiveID = 0;
 
+	bool bShouldResize = false;
 	uint32 WindowWidth = 1400;
 	uint32 WindowHeight = 1000;
+	float ViewportLeftTopX = 400;
+	float ViewportLeftTopY = 0;
 	float ViewportLeftMarginRatio;
 	float ViewportWidthRatio;
 	float ViewportTopMarginRatio;
