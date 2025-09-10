@@ -1,10 +1,17 @@
 #include "GeometryVertexBufferManager.h"
 
+#include <string>
+#include <fstream>
+#include <sstream> 
+
 const int GeometryVertexBufferManager::SphereMeshID = 1;
 const int GeometryVertexBufferManager::CubeMeshID =2;
 const int GeometryVertexBufferManager::PlaneMeshID= 3;
 const int GeometryVertexBufferManager::AxisGizmoMeshID = 4;
 const int GeometryVertexBufferManager::ArrowGizmoMeshID = 5;
+const int GeometryVertexBufferManager::ScaleGizmoMeshID = 6;
+const int GeometryVertexBufferManager::RotationGizmoMeshID = 7;
+
 GeometryVertexBufferManager* GeometryVertexBufferManager::Ins = nullptr;
 
 FVertex sphere_vertices[] =
@@ -144,6 +151,9 @@ FVertex axis_vertices[] =
 	{{0,0,0},{0, 0, 1, 1}},{{0,0,10.0f}, {0,0,1,1}}		// Z
 };
 
+TArray<FVertex> ScaleArrow_Vertices = {};
+TArray<FVertex> RotationArrow_Vertices = {};
+
 FVertex TranslateArrow_Vertices[] =
 {
 	// ===== Z축 화살표 =====
@@ -197,7 +207,13 @@ void GeometryVertexBufferManager::LoadMeshes()
 	MeshMap[PlaneMeshID] = new CMesh(plane_vertices,sizeof(plane_vertices) / sizeof(FVertex));
 	MeshMap[AxisGizmoMeshID] = new CMesh(axis_vertices,sizeof(axis_vertices) / sizeof(FVertex));
 	MeshMap[ArrowGizmoMeshID] = new CMesh(TranslateArrow_Vertices,sizeof(TranslateArrow_Vertices) / sizeof(FVertex),
-		TranslateArrow_Indices, sizeof(TranslateArrow_Indices) / sizeof(uint32));
+	TranslateArrow_Indices, sizeof(TranslateArrow_Indices) / sizeof(uint32));
+
+	ObjLoad(".\\gizmo\\SM_ScaleHandle.OBJ",ScaleArrow_Vertices);
+	MeshMap[ScaleGizmoMeshID] = new CMesh(ScaleArrow_Vertices.data(),ScaleArrow_Vertices.size());
+
+	ObjLoad(".\\gizmo\\SM_RotationHandle.OBJ",RotationArrow_Vertices);
+	MeshMap[RotationGizmoMeshID] = new CMesh(RotationArrow_Vertices.data(),RotationArrow_Vertices.size());
 }
 void GeometryVertexBufferManager::Release()
 {
@@ -206,6 +222,75 @@ void GeometryVertexBufferManager::Release()
 	delete MeshMap[PlaneMeshID];
 	delete MeshMap[AxisGizmoMeshID];
 	delete MeshMap[ArrowGizmoMeshID];
+	//delete MeshMap[ScaleGizmoMeshID];
+	//delete MeshMap[RotationGizmoMeshID];
 
 	MeshMap.clear();
+}
+
+///v 109.999992 -7.000001 -6.999998
+void GeometryVertexBufferManager::ObjLoad(const std::string& path, TArray<FVertex>& out)
+{
+	std::ifstream in(path);
+	
+	out.clear(); 
+
+	out.reserve(100);
+
+	std::string line;
+
+	FVector maxVector = FVector(FLT_MIN,FLT_MIN,FLT_MIN);
+	FVector minVector = FVector(FLT_MAX,FLT_MAX,FLT_MAX); 
+
+	while(std::getline(in,line))
+	{
+		if(line[0] != 'v') continue;
+	
+		// v 이후부터 파싱
+		std::istringstream ss(line.substr(1));
+
+		FVertex v{};
+		ss >> v.position.X >> v.position.Y >> v.position.Z;
+		
+		if(ss)
+		{
+			maxVector.X = maxVector.X < v.position.X ? v.position.X : maxVector.X;
+			minVector.X = minVector.X > v.position.X ? v.position.X : minVector.X;
+			maxVector.Y = maxVector.Y < v.position.Y ? v.position.Y : maxVector.Y;
+			minVector.Y = minVector.Y > v.position.Y ? v.position.Y : minVector.Y;
+			maxVector.Z = maxVector.Z < v.position.Z ? v.position.Z : maxVector.Z;
+			minVector.Z = minVector.Z > v.position.Z ? v.position.Z : minVector.Z;
+
+			out.push_back(v);
+		} 
+	} 
+	FVector center{
+		(minVector.X + maxVector.X) * 0.5f,
+		(minVector.Y + maxVector.Y) * 0.5f,
+		(minVector.Z + maxVector.Z) * 0.5f
+	};
+
+	// 반크기(half extent)
+	FVector half{
+		(maxVector.X - minVector.X) * 0.5f,
+		(maxVector.Y - minVector.Y) * 0.5f,
+		(maxVector.Z - minVector.Z) * 0.5f
+	};
+
+	float uniform;
+	if(half.X < half.Y)
+	{
+		uniform =  half.Y < half.Z  ? half.Z : half.Y;
+	}
+	else
+	{
+		uniform = half.X < half.Z  ? half.Z : half.X;	
+	}
+	
+	for(int i = 0; i < out.size(); i++)
+	{
+		out[i].position.X = (out[i].position.X - center.X )/uniform ;
+		out[i].position.Y = (out[i].position.Y - center.Y) / uniform;
+		out[i].position.Z = (out[i].position.Z - center.Y) / uniform;
+	}
 }

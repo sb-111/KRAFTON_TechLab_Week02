@@ -131,8 +131,7 @@ void CScene::RenderScenePSO(CPipelineStateObject* pso)
 } 
 
 void CScene::RenderScenePickedOutliner(CPipelineStateObject* pso)
-{
-	 
+{ 
 	FObjectPicking pickingData;
 	pickingData.Pick = CEngine::gpCEngine->GetPickID(); 
 
@@ -144,7 +143,7 @@ void CScene::RenderScenePickedOutliner(CPipelineStateObject* pso)
 		pickingData.ObjectID = uuid;
 		D3DUtil::CBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),CEngine::gpCEngine->GetPickingCBuffer(),pickingData);
 		FVector initScale =primitive->GetRelativeScale3D();
-		primitive->SetRelativeScale3D( initScale * 1.1f );
+		primitive->SetRelativeScale3D( initScale * 1.05f );
 		primitive->UpdateConstantBuffer(); 
 		primitive->Render(false);
 		primitive->SetRelativeScale3D(initScale);

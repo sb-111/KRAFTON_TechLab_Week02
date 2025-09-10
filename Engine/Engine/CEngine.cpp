@@ -56,18 +56,20 @@ void CEngine::Load()
 	GeometryVertexBufferManager::Ins->LoadMeshes();	
 	ResourcesManager::Ins->Init();
 	ResourcesManager::Ins->GetTexture(L".\\grid1.png");
+	ResourcesManager::Ins->GetTexture(L".\\noise.png");
+
 	GeometryVertexBufferManager::Ins->LoadMeshes();
 	
 	WorldAxisGizmo = new CGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::AxisGizmoMeshID),PSO::GizmoWorldAxisPSO);
 	TranslateGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::X);
 	TranslateGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Y);
 	TranslateGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Z);
-	RotationGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::X);
-	RotationGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Y);
-	RotationGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Z);
-	ScaleGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::X);
-	ScaleGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Y);
-	ScaleGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Z);
+	RotationGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::RotationGizmoMeshID),PSO::GizmoTransformPSO, EAxis::X);
+	RotationGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::RotationGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Y);
+	RotationGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::RotationGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Z);
+	ScaleGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ScaleGizmoMeshID),PSO::GizmoTransformPSO,EAxis::X);
+	ScaleGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ScaleGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Y);
+	ScaleGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ScaleGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Z);
 	
 	CSceneManager::Ins->Init();
 	CSceneManager::Ins->LoadScene(CSceneManager::Ins->GetCurSceneName()); //가장 마지막
@@ -120,8 +122,8 @@ void CEngine::Render()
 		// 아웃 라이너 먼저 stencil 그리기 
 		CSceneManager::Ins->GetScene().RenderScenePSO(PSO::OutlinerMaskPSO);
 		//씬 오브젝트 그리기
-		CSceneManager::Ins->GetScene().RenderScene();
-
+		CSceneManager::Ins->GetScene().RenderScene(); 
+		ResourcesManager::Ins->BindPixelShader(0, L".\\grid1.png");
 		CSceneManager::Ins->GetScene().RenderScenePickedOutliner(PSO::OutlinerDrawPSO);
 
 		// 격자 평면(Grid Terrain) 후에 기즈모로 통합되서 보류
@@ -187,7 +189,7 @@ void CEngine::Render()
 }
 
 void CEngine::RenderGizmos(bool isMousePickingDraw)
-{
+{ 
 	if(isMousePickingDraw)
 	{
 		DeviceContext->ClearDepthStencilView(PickingDSV,D3D11_CLEAR_DEPTH,1.0f,0);
@@ -198,9 +200,12 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 
 	if(PickedPrimitive!= nullptr)
 	{
-		TranslateGizmoX->SetTransformGizmo(PickedPrimitive);
-		TranslateGizmoY->SetTransformGizmo(PickedPrimitive);
-		TranslateGizmoZ->SetTransformGizmo(PickedPrimitive);
+		switch(TransformGizmoMode)
+		{
+		case ETransformGizmo::Translate:
+		TranslateGizmoX->SetTranslationGizmo(PickedPrimitive);
+		TranslateGizmoY->SetTranslationGizmo(PickedPrimitive);
+		TranslateGizmoZ->SetTranslationGizmo(PickedPrimitive);
 
 		if(isMousePickingDraw)
 		{
@@ -213,22 +218,53 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 			TranslateGizmoY->Render();
 			TranslateGizmoZ->Render();
 		}
+		break;
 
-		ScaleGizmoX->SetTransformGizmo(PickedPrimitive);
-		ScaleGizmoY->SetTransformGizmo(PickedPrimitive);
-		ScaleGizmoZ->SetTransformGizmo(PickedPrimitive);
+		case ETransformGizmo::Rotation:
+		RotationGizmoX->SetRotationGizmo(PickedPrimitive);
+		RotationGizmoY->SetRotationGizmo(PickedPrimitive);
+		RotationGizmoZ->SetRotationGizmo(PickedPrimitive);
 
 		if(isMousePickingDraw)
 		{
-			ScaleGizmoX->RenderPSO(PSO::PickingPSO);
-			ScaleGizmoY->RenderPSO(PSO::PickingPSO);
-			ScaleGizmoZ->RenderPSO(PSO::PickingPSO);
+			RotationGizmoX->RenderPSO(PSO::PickingPSO);
+			RotationGizmoY->RenderPSO(PSO::PickingPSO);
+			RotationGizmoZ->RenderPSO(PSO::PickingPSO);
 		} else
 		{
-			ScaleGizmoX->Render();
-			ScaleGizmoY->Render();
-			ScaleGizmoZ->Render();
+			RotationGizmoX->Render();
+			RotationGizmoY->Render();
+			RotationGizmoZ->Render();
 		}
+		break;
+
+		case ETransformGizmo::Scale:
+		ScaleGizmoX->SetScaleGizmo(PickedPrimitive);
+			ScaleGizmoY->SetScaleGizmo(PickedPrimitive);
+			ScaleGizmoZ->SetScaleGizmo(PickedPrimitive);
+
+			if(isMousePickingDraw)
+			{
+				ScaleGizmoX->RenderPSO(PSO::PickingPSO);
+				ScaleGizmoY->RenderPSO(PSO::PickingPSO);
+				ScaleGizmoZ->RenderPSO(PSO::PickingPSO);
+			} else
+			{
+				ScaleGizmoX->Render();
+				ScaleGizmoY->Render();
+				ScaleGizmoZ->Render();
+			}
+		break;
+
+		case ETransformGizmo::Count:
+		break;
+
+		default:
+		break;
+		}
+		
+		 
+
 	} 
 
 	if(isMousePickingDraw == false)

@@ -521,7 +521,7 @@ FMatrix FMatrix::MakeOrthographicMatrix(const float left,const float right,const
 	return FMatrix(
 	FVector4(2.0f / (right - left), 0.0f , 0.0f,-(right + left) / (right - left)),
 	FVector4(0.0f, 2.0f / (top - bottom), 0.0f, -(top + bottom) / (top - bottom)),
-	FVector4(0.0f, 0.0f, -2.0f / (zFar - zNear), -(zFar + zNear) / (zFar - zNear)),
+	FVector4(0.0f, 0.0f, -1.f / (zFar - zNear), -(zFar + zNear) / (zFar - zNear)),
 	FVector4(0.0f, 0.0f, 0.0f, 1.0f)
 	);
 
