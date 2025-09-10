@@ -297,7 +297,7 @@ void CEngine::CreatePickTargets()
 	}
 	if(PickingStagingTex)
 	{
-		PickingTex->Release();
+		PickingStagingTex->Release();
 	}
 	if(PickingRTV)
 	{
@@ -455,8 +455,26 @@ void CEngine::ChangeScreenSize(int screenWidth, int screenHeight)
 
 	ImGui_ImplDX11_CreateDeviceObjects();
 
+
+	ViewportInfo.TopLeftX = 0;
+	ViewportInfo.TopLeftY = 0;
+	ViewportInfo.Width = screenWidth;
+	ViewportInfo.Height = screenHeight;
+	ViewportInfo.MinDepth = 0;
+	ViewportInfo.MaxDepth = 1;
+
+	FourViewportInfo[0] = {ViewportInfo.TopLeftX,ViewportInfo.TopLeftY,ViewportInfo.Width / 2.0f,ViewportInfo.Height / 2.0f,0.0f,1.0f};
+	FourViewportInfo[1] = {ViewportInfo.TopLeftX + ViewportInfo.Width / 2.0f,ViewportInfo.TopLeftY,ViewportInfo.Width / 2.0f,ViewportInfo.Height / 2.0f,0.0f,1.0f};
+	FourViewportInfo[2] = {ViewportInfo.TopLeftX,ViewportInfo.TopLeftY + ViewportInfo.Height / 2.0f,ViewportInfo.Width / 2.0f,ViewportInfo.Height / 2.0f,0.0f,1.0f};
+	FourViewportInfo[3] = {ViewportInfo.TopLeftX + ViewportInfo.Width / 2.0f,ViewportInfo.TopLeftY + ViewportInfo.Height / 2.0f,ViewportInfo.Width / 2.0f,ViewportInfo.Height / 2.0f,0.0f,1.0f};
+
+	AxisViewportInfo = ViewportInfo;
+	AxisViewportInfo.TopLeftX = ViewportInfo.TopLeftX + ViewportInfo.Width - gizmoSize - gizmoMargin;
+	AxisViewportInfo.TopLeftY = ViewportInfo.TopLeftY + gizmoMargin;
+	AxisViewportInfo.Width    = gizmoSize;
+	AxisViewportInfo.Height   = gizmoSize;
 	// 뷰포트 크기 재조정 후 카메라에 적용
-	const float newViewportTopLeftX = screenWidth * ViewportLeftMarginRatio;
+	/*const float newViewportTopLeftX = screenWidth * ViewportLeftMarginRatio;
 	const float newViewportTopLeftY = screenHeight * ViewportTopMarginRatio;
 	const float W = screenWidth * ViewportWidthRatio;
 	const float H = screenHeight * ViewportHeightRatio;
@@ -477,7 +495,7 @@ void CEngine::ChangeScreenSize(int screenWidth, int screenHeight)
 	AxisViewportInfo.TopLeftX = ViewportInfo.TopLeftX + ViewportInfo.Width - gizmoSize - gizmoMargin;
 	AxisViewportInfo.TopLeftY = ViewportInfo.TopLeftY + gizmoMargin;
 	AxisViewportInfo.Width    = gizmoSize;
-	AxisViewportInfo.Height   = gizmoSize;
+	AxisViewportInfo.Height   = gizmoSize;*/
 
 	CameraComponent.SetScreenSize(ViewportInfo.Width, ViewportInfo.Height);
 	//DeviceContext->RSSetViewports();
@@ -1003,7 +1021,8 @@ void CEngine::CreateDeviceAndSwapChain(HWND hWindow)
 	ViewportTopMarginRatio = topLeftY / WindowHeight;
 	ViewportWidthRatio = sceneViewWidth / WindowWidth;
 	ViewportHeightRatio = screenViewHeight / WindowHeight;
-	ViewportInfo = {topLeftX,topLeftY,static_cast<float>(sceneViewWidth),static_cast<float>(screenViewHeight),0.0f,1.0f};
+	//ViewportInfo = {topLeftX,topLeftY,static_cast<float>(sceneViewWidth),static_cast<float>(screenViewHeight),0.0f,1.0f};
+	ViewportInfo = {0,0,(float)WindowWidth,(float)WindowHeight,0.0f,1.0f};
 	CameraComponent.SetScreenSize(ViewportInfo.Width,ViewportInfo.Height);
 }
 
