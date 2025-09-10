@@ -27,6 +27,7 @@ public:
 	const static FString SceneFolderPath;
 	const static FString SceneManagerInfoPath;
 	const static FString DefaultSceneName;
+	const static FString TypeName;
 
 	static CSceneManager* Ins;
 
