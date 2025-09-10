@@ -170,6 +170,7 @@
     <ClInclude Include="MathUtil.h" />
     <ClInclude Include="CMesh.h" />
     <ClInclude Include="ResourcesManager.h" />
+    <ClInclude Include="Sphere2.h" />
     <ClInclude Include="UCameraComponent.h" />
     <ClInclude Include="CEngine.h" />
     <ClInclude Include="CHeapManager.h" />
