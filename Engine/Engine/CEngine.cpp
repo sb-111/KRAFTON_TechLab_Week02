@@ -557,7 +557,8 @@ FVector CEngine::GetRotationPlaneMousePos(int viewportMouseX,int viewportMouseY,
 	}
 	vCam2Obj.Normalize();
 	float dot = vLocalAxis.Dot(vCam2Obj);
-	if(abs(dot) < 0.001f)
+	
+	if(abs(dot) < 1e-10)
 	{
 		RotationMulSign = 0;
 	} 
@@ -565,8 +566,7 @@ FVector CEngine::GetRotationPlaneMousePos(int viewportMouseX,int viewportMouseY,
 	{
 		RotationMulSign = vLocalAxis.Dot(vCam2Obj) < 0 ? 1 : -1;
 	}
-
-
+	 
 	FRay mouseRay = FRay::ScreenToRay(viewportMouseX,viewportMouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
 	FVector outHitPos;
 	float outT = 0; //이건뭐지?
@@ -714,7 +714,7 @@ void CEngine::Update(float deltaTime)
 					somethingSelected = true;
 					TranslatePlaneMouseStartPos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);
 					RotationPlaneMouseStartPos = GetRotationPlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);
-					initRotation = PickedPrimitive->GetRelativeQuaternion();
+					//UE_LOG("%.2f %.2f %.2f",RotationPlaneMouseStartPos.X,RotationPlaneMouseStartPos.Y,RotationPlaneMouseStartPos.Z);
 					TranslationGizmoDragStartObjPos = PickedPrimitive->GetRelativeLocation();
                     
 					initScale = PickedPrimitive->GetRelativeScale3D();
@@ -779,8 +779,29 @@ void CEngine::Update(float deltaTime)
 				FVector curRotationPlaneMousePos = GetRotationPlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive); // 이동한 위치
 				FVector mouseMoveDisInPlane = curRotationPlaneMousePos - RotationPlaneMouseStartPos;
 				RotationPlaneMouseStartPos = curRotationPlaneMousePos;
-				float moveDis = mouseMoveDisInPlane.X;
+				float sign = mouseMoveDisInPlane.X < 0? -1: 1;
 				
+				FVector4 pos = FVector4( PickedPrimitive->GetWorldLocation(), 1.0f);
+				FVector4 screenHitPos = pos * PickedPrimitive->GetModelMatrix() * CameraComponent.GetViewMat() * CameraComponent.GetPerspectiveMat();
+				screenHitPos.X  /= screenHitPos.W;
+				screenHitPos.Y  /= screenHitPos.W;
+			
+				screenHitPos.X += 1;
+				screenHitPos.Y += 1;
+				screenHitPos.X *= 0.5f;
+				screenHitPos.Y *= 0.5f;
+
+				screenHitPos.X *= WindowWidth;
+				screenHitPos.Y *= WindowHeight;
+
+				//mouseX
+				//initLocalAxis 
+
+
+				float dist = mouseMoveDisInPlane.Length();
+				dist = dist < 0.1f ? 0.1f : dist;
+				UE_LOG("%.2f",dist);
+				float moveDis = sign * dist * RotationMulSign;
 				PickedPrimitive->AddRotationAxisDegree(initLocalAxis,moveDis * 60.0f * RotationMulSign);
 			}
 		break;
