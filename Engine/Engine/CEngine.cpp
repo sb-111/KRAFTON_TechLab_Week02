@@ -88,25 +88,42 @@ void CEngine::Render()
 		DeviceContext->PSSetConstantBuffers(PICKING_CBUFFER,1,&PickingCBuffer);
 		DeviceContext->VSSetConstantBuffers(COMMON_CBUFFER,1,&CommonCBuffer);
 
-		//마우스 피킹용 그리기
-		int mouseX = InputManager::Get().GetX();
+		int mouseX = InputManager::Get().GetX(); // 클라이언트 크기 기준
 		int mouseY = InputManager::Get().GetY();
 
-		//상태 백업
-		ID3D11RenderTargetView* oldRTV = nullptr;
-		ID3D11DepthStencilView* oldDSV = nullptr;
-		DeviceContext->OMGetRenderTargets(1,&oldRTV,&oldDSV);
-		DeviceContext->OMSetRenderTargets(1,&PickingRTV,PickingDSV);
-		DeviceContext->ClearRenderTargetView(PickingRTV,PickingClearColor);
-		DeviceContext->ClearDepthStencilView(PickingDSV,D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL,1.0f,0);
-		CSceneManager::Ins->GetScene().RenderScenePSO(PSO::PickingPSO);
+		D3D11_VIEWPORT vp = ViewportInfo;
+		// 뷰포트 내부 클릭인지 확인
+		if(mouseX >= vp.TopLeftX && mouseX < vp.TopLeftX + vp.Width
+			&& mouseY >= vp.TopLeftY && mouseY < vp.TopLeftY + vp.Height)
+		{
+			uint32 mouseXInViewport = (uint32)mouseX - (uint32)(vp.TopLeftX);
+			uint32 mouseYInViewport = (uint32)mouseY - (uint32)(vp.TopLeftY);
+			UE_LOG("mouse : %d, %d", mouseXInViewport,mouseYInViewport);
+			//상태 백업
+			ID3D11RenderTargetView* oldRTV = nullptr;
+			ID3D11DepthStencilView* oldDSV = nullptr;
+			DeviceContext->OMGetRenderTargets(1,&oldRTV,&oldDSV);
+		
+			DeviceContext->OMSetRenderTargets(1,&PickingRTV,PickingDSV);
+			DeviceContext->ClearRenderTargetView(PickingRTV,PickingClearColor);
+			DeviceContext->ClearDepthStencilView(PickingDSV,D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL,1.0f,0);
 
-		RenderGizmos(true);
-		D3DUtil::GetMouseTexBuffer(PickingStagingTex,PickingTex, PickID);
-		// 6) 상태 복원
-		DeviceContext->OMSetRenderTargets(1,&oldRTV,oldDSV); 
-		oldRTV->Release();
-		oldDSV->Release();
+			DeviceContext->RSSetViewports(1,&vp);
+
+			CSceneManager::Ins->GetScene().RenderScenePSO(PSO::PickingPSO);
+			RenderGizmos(true);
+
+			D3DUtil::GetMouseTexBuffer(PickingStagingTex,PickingTex,PickID,(uint32)mouseX,(uint32)mouseY);
+			// 6) 상태 복원
+			DeviceContext->OMSetRenderTargets(1,&oldRTV,oldDSV);
+			oldRTV->Release();
+			oldDSV->Release();
+		}
+
+
+		////마우스 피킹용 그리기
+		//int mouseX = InputManager::Get().GetX();
+		//int mouseY = InputManager::Get().GetY();
 
 		// 아웃 라이너 먼저 stencil 그리기 
 		CSceneManager::Ins->GetScene().RenderScenePSO(PSO::OutlinerMaskPSO);
@@ -284,8 +301,8 @@ void CEngine::CreatePickTargets()
 {
 	//write용 texture
 	D3D11_TEXTURE2D_DESC td{};
-	td.Width = (UINT)ViewportInfo.Width;
-	td.Height = (UINT)ViewportInfo.Height;
+	td.Width = WindowWidth;
+	td.Height = WindowHeight;
 	td.MipLevels = 1;
 	td.ArraySize = 1;
 	td.Format = DXGI_FORMAT_R32_UINT;
@@ -317,8 +334,8 @@ void CEngine::CreatePickTargets()
 void CEngine::CreatePickDepth()
 {
 	D3D11_TEXTURE2D_DESC td{};
-	td.Width = (UINT)ViewportInfo.Width;
-	td.Height = (UINT)ViewportInfo.Height;
+	td.Width = (UINT)WindowWidth;
+	td.Height = (UINT)WindowHeight;
 	td.MipLevels = 1;
 	td.ArraySize = 1;
 	td.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
@@ -331,7 +348,7 @@ void CEngine::CreatePickDepth()
 	D3D11_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
 	dsvDesc.Format = td.Format;
 	dsvDesc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
-	Device->CreateDepthStencilView(PickDepthTex,&dsvDesc,&PickingDSV);
+	Device->CreateDepthStencilView(PickDepthTex ,&dsvDesc,&PickingDSV);
 }
 
 

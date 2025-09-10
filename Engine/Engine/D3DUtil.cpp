@@ -2,9 +2,16 @@
 #include "CEngine.h"
 #include "InputManager.h"
 
-void D3DUtil::GetMouseTexBuffer(ID3D11Texture2D* stagingTex,ID3D11Texture2D* tex, uint32& data)
+void D3DUtil::GetMouseTexBuffer(ID3D11Texture2D* stagingTex,ID3D11Texture2D* tex, uint32& data, uint32 pickX, uint32 pickY)
 {
-	D3D11_BOX box = InputManager::Get().GetMouseBox();
+	//D3D11_BOX box = InputManager::Get().GetMouseBox();
+	D3D11_BOX box = {};
+	box.left = pickX;
+	box.top = pickY;
+	box.right = pickX + 1;
+	box.bottom = pickY + 1;
+	box.front = 0;
+	box.back = 1;
 
 	CEngine::gpCEngine->GetDeviceContext()->CopySubresourceRegion(stagingTex,0,0,0,0,tex,0,&box);
 
