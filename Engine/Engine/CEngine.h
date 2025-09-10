@@ -60,8 +60,7 @@ public:
 	UPrimitiveComponent* GetPickedPrimitive() const
 	{
 		return PickedPrimitive;
-	}
-
+	} 
 	//void AddLog(const char* fmt, ...)
 
 private:

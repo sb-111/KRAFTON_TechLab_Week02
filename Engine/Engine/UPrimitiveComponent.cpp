@@ -11,7 +11,7 @@ void UPrimitiveComponent::UpdateConstantBuffer()
 	D3DUtil::CBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),ConstantBuffer,GetModelMatrix());
 }
 void UPrimitiveComponent::Render(bool usePso)
-{
+{ 
 	if(usePso)
 	{
 		pPSO->SetRenderState();
