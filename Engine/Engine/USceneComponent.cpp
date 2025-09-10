@@ -40,24 +40,37 @@ void USceneComponent::SetRelativeLocation(FVector relativeLocation)
 	bIsDirty = true;
 }
 
-void USceneComponent::SetRelativeRotation(FVector relativeRotaition)
+void USceneComponent::SetEuler(const FVector& eulerDegree)
 {
-	RelativeRotation = relativeRotaition;
+	RelativeRotation = FQuaternion::EulerToQuaternion(eulerDegree);
 	bIsDirty = true;
 }
-
+void USceneComponent::AddRotationAxisDegree(const FVector& axis,const float degree)
+{
+	FQuaternion rotationQuat = FQuaternion(axis,degree);
+	RelativeRotation = rotationQuat * RelativeRotation;
+	bIsDirty;
+}
+void USceneComponent::SetRotation(FQuaternion quat)
+{
+	RelativeRotation = quat;
+	bIsDirty = true;
+}
 void USceneComponent::SetRelativeScale3D(FVector relativeScale3D)
 {
 	RelativeScale3D = relativeScale3D;
 	bIsDirty = true;
 }
-
 const FVector& USceneComponent::GetRelativeLocation()const
 {
 	return RelativeLocation;
 }
+const FVector& USceneComponent::GetRelativeEulerDegree()
+{
+	return RelativeRotation.ToEulerDegree();
+}
 
-const FVector& USceneComponent::GetRelativeRotation()const
+const FQuaternion& USceneComponent::GetRelativeQuaternion()const
 {
 	return RelativeRotation;
 }
@@ -152,16 +165,11 @@ void USceneComponent::UpdateModelMatrixAndAxis()
 	bIsDirty = false;
 	// 상대 Transform으로 상대 행렬 구하기
 	// Calculate relative matrix(transform matrix) using relative transform
-	FMatrix rotationMatrix = FQuat::MakeRotationMatrix(FVector::RIGHT, RelativeRotation.X)
-		*  FQuat::MakeRotationMatrix(FVector::UP,RelativeRotation.Y)
-		* FQuat::MakeRotationMatrix(FVector::FRONT,RelativeRotation.Z);
-
-	Right = FVector(rotationMatrix.M[0][0],rotationMatrix.M[0][1],rotationMatrix.M[0][2]);
-	Up = FVector(rotationMatrix.M[1][0],rotationMatrix.M[1][1],rotationMatrix.M[1][2]);
-	Forward = FVector(rotationMatrix.M[2][0],rotationMatrix.M[2][1],rotationMatrix.M[2][2]);
-	FMatrix relativeMatrix = FMatrix::MakeScaleMatrix(RelativeScale3D.X, RelativeScale3D.Y, RelativeScale3D.Z)
-		* rotationMatrix
-		* FMatrix::MakeTranslationMatrix({ RelativeLocation.X, RelativeLocation.Y, RelativeLocation.Z, 1 });  
+	
+	Right = RelativeRotation.GetRight();
+	Up = RelativeRotation.GetUp();
+	Forward = RelativeRotation.GetForward();
+	FMatrix relativeMatrix = FMatrix::MakeModelMatrix(RelativeLocation, RelativeRotation, RelativeScale3D);
 	
 	if (!ParentComponent)
 	{

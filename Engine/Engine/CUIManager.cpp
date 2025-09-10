@@ -28,7 +28,7 @@ void CUIManager::DrawInspector()
 	ImGui::Text("Cam Edit");
 	float fov = CEngine::gpCEngine->CameraComponent.GetFOV();
 	FVector camPos = CEngine::gpCEngine->CameraComponent.GetPosition();
-	FVector camRot = CEngine::gpCEngine->CameraComponent.GetRotation();
+	FVector camRot = CEngine::gpCEngine->CameraComponent.GetEulerDegree();
 	if(ImGui::SliderFloat("FOV",&fov,10.0f,90.0f,"%.3f"))
 	{
 		CEngine::gpCEngine->CameraComponent.SetFOV(fov);
@@ -39,7 +39,7 @@ void CUIManager::DrawInspector()
 	}
 	if(ImGui::SliderFloat3("camRot(x,y,z)",&camRot.X,-10,10))
 	{
-		CEngine::gpCEngine->CameraComponent.UpdateAngleAndDirectionByRotation(camRot.X,camRot.Y,camRot.Z);
+		CEngine::gpCEngine->CameraComponent.SetEulerDegree(camRot);
 	}
 	 
 	//Transform
@@ -51,16 +51,31 @@ void CUIManager::DrawInspector()
 	if(pickedPrimitive != nullptr)
 	{
 		FVector pos = pickedPrimitive->GetRelativeLocation();
-		FVector rot = pickedPrimitive->GetRelativeRotation();
+		FVector rot = pickedPrimitive->GetRelativeEulerDegree();
+		FVector originRot = rot;
 		FVector scale = pickedPrimitive->GetRelativeScale3D();
 
 		//transform
-		ImGui::SliderFloat3("modelPos (x,y,z)",&pos.X,-4.0f,4.0f,"%.3f");
-		ImGui::SliderFloat3("modelRot(x,y,z)",&rot.X,-180.0f,180.0f,"%.3f");
-		ImGui::SliderFloat3("modelScale(x,y,z)",&scale.X,-4.0f,4.0f,"%.3f");
+		ImGui::DragFloat3("modelPos (x,y,z)",&pos.X);
+		ImGui::DragFloat3("modelRot(x,y,z)",&rot.X);
+		ImGui::DragFloat3("modelScale(x,y,z)",&scale.X);
 
+		if(rot.X!= originRot.X)
+		{
+			//해당 각도만큼 right로 회전
+			pickedPrimitive->AddRotationAxisDegree(pickedPrimitive->GetRight(),rot.X - originRot.X);
+		}
+		if(rot.Y!= originRot.Y)
+		{
+			//해당 각도만큼 right로 회전
+			pickedPrimitive->AddRotationAxisDegree(pickedPrimitive->GetUp(),rot.Y - originRot.Y);
+		}
+		if(rot.Z!= originRot.Z)
+		{
+			//해당 각도만큼 right로 회전
+			pickedPrimitive->AddRotationAxisDegree(pickedPrimitive->GetForward(),rot.Z - originRot.Z);
+		}
 		pickedPrimitive->SetRelativeLocation(pos);
-		pickedPrimitive->SetRelativeRotation(rot);
 		pickedPrimitive->SetRelativeScale3D(scale);
 	}
 

@@ -127,6 +127,7 @@
     <ClCompile Include="CGizmo.cpp" />
     <ClCompile Include="CSelectableGizmo.cpp" />
     <ClCompile Include="CMesh.cpp" />
+    <ClCompile Include="FQuaternion.cpp" />
     <ClCompile Include="ResourcesManager.cpp" />
     <ClCompile Include="UCameraComponent.cpp" />
     <ClCompile Include="CEngine.cpp" />
@@ -164,6 +165,7 @@
     <ClInclude Include="CSelectableGizmo.h" />
     <ClInclude Include="EComponentType.h" />
     <ClInclude Include="FObjectFactory.h" />
+    <ClInclude Include="FQuaternion.h" />
     <ClInclude Include="FRay.h" />
     <ClInclude Include="MathUtil.h" />
     <ClInclude Include="CMesh.h" />

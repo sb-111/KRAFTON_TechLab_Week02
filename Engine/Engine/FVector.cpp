@@ -1,6 +1,5 @@
 #include "FVector.h"
-#include <cmath>
-#include <cassert>
+
 #include "FMatrix.h"
 
 /**
@@ -66,27 +65,6 @@ FVector FVector::Direction() const
 	{
 		return FVector(0.0f, 0.0f, 0.0f);
 	}
-}
-
-FMatrix FVector::MakeRotationMatrixFromEulerXYZ(const FVector& eulerDeg)
-{
-	float rx = eulerDeg.X * ToRadian;
-	float ry = eulerDeg.Y * ToRadian;
-	float rz = eulerDeg.Z * ToRadian;
-
-	float cx = std::cos(rx),sx = std::sin(rx);
-	float cy = std::cos(ry),sy = std::sin(ry);
-	float cz = std::cos(rz),sz = std::sin(rz);
-
-	FMatrix R;
-
-	// 조합: Rx * Ry * Rz
-	R.M[0][0] = cy*cz;   R.M[0][1] = -cy*sz;  R.M[0][2] = sy;    R.M[0][3] = 0;
-	R.M[1][0] = sx*sy*cz + cx*sz;  R.M[1][1] = -sx*sy*sz + cx*cz; R.M[1][2] = -sx*cy; R.M[1][3] = 0;
-	R.M[2][0] = -cx*sy*cz + sx*sz; R.M[2][1] = cx*sy*sz + sx*cz;  R.M[2][2] = cx*cy;  R.M[2][3] = 0;
-	R.M[3][0] = 0;       R.M[3][1] = 0;       R.M[3][2] = 0;     R.M[3][3] = 1;
-
-	return R;
 }
 
 FVector FVector::Lerp(const FVector& v1, const FVector& v2, float t)

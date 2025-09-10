@@ -1,4 +1,4 @@
 {
-  "CurSceneName" : "vcxvcx",
-  "SceneNames" : ["vcxvcx", "bxcvcxvx"]
+  "CurSceneName" : "DefaultScene",
+  "SceneNames" : ["DefaultScene"]
 }

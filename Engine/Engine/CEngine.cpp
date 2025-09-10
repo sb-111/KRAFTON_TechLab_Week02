@@ -630,7 +630,7 @@ void CEngine::Update(float deltaTime)
 	//오브젝트 클릭인지 확인 = 선택된 오브젝트 해당 오브젝트로 변경
 	//기즈모 클릭인지 확인 = 선택된 오브젝트 유지하며 기즈모 클릭상태로 변경
 	 
-	static FVector initRotation;
+	static FQuaternion initRotation;
 
 	bool somethingSelected = false;
 	if(bGizmoDraging && InputManager::Get().IsMouseUp(MouseButton::Left))
@@ -659,7 +659,7 @@ void CEngine::Update(float deltaTime)
 					DragStartScreenPos.Y = mouseY;
 					somethingSelected = true;
 					TranslatePlaneMouseStartPos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive,initRatio);
-					initRotation = PickedPrimitive->GetRelativeRotation();
+					initRotation = PickedPrimitive->GetRelativeQuaternion();
 					TranslationGizmoDragStartObjPos = PickedPrimitive->GetRelativeLocation();
                     
 					initScale = PickedPrimitive->GetRelativeScale3D();
@@ -726,9 +726,8 @@ void CEngine::Update(float deltaTime)
 				float length = mouseDelta.Length() * 10.0f;
 				int sign = mouseDelta.X < 0 ? -1 : 1;
 				 				
-				PickedPrimitive->SetRelativeRotation(initRotation +
-				FQuat::QuatToEulerXYZ
-				(FQuat::FromAxisAngle(initLocalAxis,length * sign)));
+				FQuaternion rotateQuat = initRotation * FQuaternion(initLocalAxis,length * sign);
+				PickedPrimitive->SetRotation(rotateQuat);
 				 
 				//FRay::ScreenToRay(mouseX,mouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
 

@@ -4,6 +4,7 @@
 #include "FMatrix.h"
 #include "Typedef.h"
 #include "D3DUtil.h"
+#include "FQuaternion.h"
 class USceneComponent : public UActorComponent
 {
 public:
@@ -14,11 +15,14 @@ public:
 	void AttachToComponent(USceneComponent* parent); // 부모 컴포넌트에 나의 컴포넌트 부착
 	
 	void SetRelativeLocation(FVector relativeLocation);
-	void SetRelativeRotation(FVector relativeRotaition);
+	void SetEuler(const FVector& eulerDegree);
+	void AddRotationAxisDegree(const FVector& axis,const float degree);
+	void SetRotation(FQuaternion quaternion);
 	void SetRelativeScale3D(FVector relativeScale3D);
 
 	const FVector& GetRelativeLocation()const;
-	const FVector& GetRelativeRotation()const;
+	const FQuaternion& GetRelativeQuaternion()const;
+	const FVector& GetRelativeEulerDegree();
 	const FVector& GetRelativeScale3D()const;
 
 	const FVector& GetUp();
@@ -44,7 +48,7 @@ public:
 	}
 private:
 	FVector RelativeLocation = FVector::ZERO;
-	FVector RelativeRotation = FVector::ZERO;
+	FQuaternion RelativeRotation = FQuaternion::Identity;
 	FVector RelativeScale3D = FVector::ONE;
 	FVector Right = FVector::RIGHT;
 	FVector Up = FVector::UP;

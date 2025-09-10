@@ -1,6 +1,5 @@
 #pragma once
-#include "FVector.h"
-#include "FMatrix.h"
+#include "FQuaternion.h"
 #include "FConstant.h"
 #include "D3DUtil.h"
 
@@ -13,23 +12,32 @@ public:
 	void Init(ID3D11DeviceContext* context);
 
 	void UpdateAngleAndDirection(float mouseX,float mouseY,const D3D11_VIEWPORT& viewportInfo);
-
-	void UpdateAngleAndDirectionByRotation(float pitch, float yaw, float roll);
-
 	void UpdatePositionByKey();
+	void UpdateViewMatrix();
+	void UpdatePerspectiveMatrix();
 
-	void UpdateAndSetVPData(ID3D11DeviceContext* context, float screenWidth,float screenHeight);
-
-	FVector GetUp() const
+	FVector GetUp()
 	{
+		if(bIsViewDirty == true)
+		{
+			UpdateViewMatrix();
+		}
 		return Up;
 	}
-	FVector GetRight() const
+	FVector GetRight()
 	{
+		if(bIsViewDirty == true)
+		{
+			UpdateViewMatrix();
+		}
 		return Right;
 	}
-	FVector GetFront() const
+	FVector GetFront()
 	{
+		if(bIsViewDirty == true)
+		{
+			UpdateViewMatrix();
+		}
 		return Front;
 	}
 	FVector GetPosition() const
@@ -50,28 +58,30 @@ public:
 	{
 		return Far;
 	}
-	FVector GetRotation() const
+	FQuaternion GetRotation() const
 	{
-		FVector rotation = {Pitch,Yaw,Roll};
-		return rotation;
+		return Rotation;
 	}
-
-	/*FCommonConstantBuffer& GetVPCBufferData()
+	FVector GetEulerDegree() 
 	{
-		return VPCBufferData;
-	}*/
+		return Rotation.ToEulerDegree();
+	}
 
 	void SetPosition(const FVector& pos)
 	{
 		bIsViewDirty = true;
 		Position = pos;
 	}
-	void SetRotation(const FVector& rot)
+	void SetEulerDegree(const FVector& rot)
 	{
 		bIsViewDirty = true;
-		Pitch = rot.X;
-		Yaw = rot.Y;
-		Roll = rot.Z;
+		Rotation = FQuaternion::EulerToQuaternion(rot);
+
+	}
+	void SetRotation(const FQuaternion& quat)
+	{
+		bIsViewDirty = true;
+		Rotation = quat;
 	}
 
 	void SetFOV(const float fov)
@@ -102,11 +112,6 @@ private:
 	float MouseNdcX;
 	float MouseNdcY;
 
-	// Camera의 회전각도
-	float Yaw; // y축
-	float Pitch; // x축
-	float Roll; // z축
-
 	// 카메라가 바라보는 방향 기준에서 각 방향
 	FVector Up;
 	FVector Right;
@@ -114,6 +119,7 @@ private:
 
 	// 카메라 월드 위치
 	FVector Position;
+	FQuaternion Rotation;
 
 	float MoveSpeed;
 	float Fov;
