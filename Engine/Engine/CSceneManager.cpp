@@ -3,6 +3,8 @@
 #include "Json.hpp" //무조건 cpp에 있어야함
 #include "CEngine.h"
 #include "UCubeComponent.h"
+#include "UPlaneComponent.h"
+#include "USphereComponent.h"
 //씬매니저 json 정보구조
 //CurSceneName : ""
 //SceneNames : ["", "", ""]
@@ -42,6 +44,7 @@ const string CSceneManager::SceneNamesKey = "SceneNames";
 const string CSceneManager::SceneFolderPath = ".\\Scene\\";
 const string CSceneManager::SceneManagerInfoPath = ".\\Scene\\SceneManagerInfo.txt";
 const string CSceneManager::DefaultSceneName = "DefaultScene";
+const string CSceneManager::TypeName = "Type";
 
 CSceneManager* CSceneManager::Ins = nullptr;
 
@@ -67,14 +70,16 @@ bool CSceneManager::CreateScene(const string& sceneName)
 	cameraJson = CSceneManager::USceneComponentNameKey;
 	cameraJson[CSceneManager::USceneComponentNameKey][EComponentTypeNameKey] = (int)EComponentType::UCamera;
 	cameraJson[CSceneManager::USceneComponentNameKey][CSceneManager::UScenePositionNameKey] = json::Array(0.0f, 0.0f, -10.0f);
-	cameraJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneRotationNameKey] = json::Array(0.0f,0.0f,0.0f);
+	cameraJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneRotationNameKey] = json::Array(0.0f,0.0f,0.0f,1.0f);
 	cameraJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneScaleNameKey] = json::Array(1.0f,1.0f,1.0f);
+	cameraJson[CSceneManager::USceneComponentNameKey][CSceneManager::TypeName] = "UCamera";
 	JSON actorJson;
 	actorJson = CSceneManager::USceneComponentNameKey;
-	actorJson[CSceneManager::USceneComponentNameKey][EComponentTypeNameKey] = (int)EComponentType::USceneComponent;
+	actorJson[CSceneManager::USceneComponentNameKey][EComponentTypeNameKey] = (int)EComponentType::UCubeComponent;
 	actorJson[CSceneManager::USceneComponentNameKey][CSceneManager::UScenePositionNameKey] = json::Array(0.0f,0.0f,0.0f);
-	actorJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneRotationNameKey] = json::Array(0.0f,0.0f,0.0f);
+	actorJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneRotationNameKey] = json::Array(0.0f,0.0f,0.0f,1.0f);
 	actorJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneScaleNameKey] = json::Array(1.0f,1.0f,1.0f);
+	cameraJson[CSceneManager::USceneComponentNameKey][CSceneManager::TypeName] = "UCubeComponent";
 	sceneJson.append(cameraJson);
 	sceneJson.append(actorJson);
 
@@ -118,7 +123,7 @@ bool CSceneManager::LoadScene(const string& sceneName)
 			cout<<positionJson<<endl;
 			cout<<positionJson[2]<<endl;
 			FVector pos;
-			FVector rot;
+			FQuaternion rot;
 			FVector scale;
 			pos.X = positionJson[0].ToFloat();
 			pos.Y = positionJson[1].ToFloat();
@@ -126,23 +131,42 @@ bool CSceneManager::LoadScene(const string& sceneName)
 			rot.X = rotationJson[0].ToFloat();
 			rot.Y = rotationJson[1].ToFloat();
 			rot.Z = rotationJson[2].ToFloat();
+			rot.W = rotationJson[3].ToFloat();
 			scale.X = scaleJson[0].ToFloat();
 			scale.Y = scaleJson[1].ToFloat();
 			scale.Z = scaleJson[2].ToFloat();
 			switch(type)
 			{
-			case EComponentType::USceneComponent:
+			case EComponentType::UCubeComponent:
 			{
 				AActor* actor = Scene.CreateActor<UCubeComponent>();
 				actor->GetRootComponent()->SetRelativeLocation(pos);
-				actor->GetRootComponent()->SetRelativeRotation(rot);
+				actor->GetRootComponent()->SetRotation(rot);
 				actor->GetRootComponent()->SetRelativeScale3D(scale);
 			}
-					break;
-				case EComponentType::UCamera:
+			break;
+			case EComponentType::USphereComponent:
+			{
+				AActor* actor = Scene.CreateActor<USphereComponent>();
+				actor->GetRootComponent()->SetRelativeLocation(pos);
+				actor->GetRootComponent()->SetRotation(rot);
+				actor->GetRootComponent()->SetRelativeScale3D(scale);
+			}
+			break;
+			case EComponentType::UPlaneComponent:
+			{
+				AActor* actor = Scene.CreateActor<UPlaneComponent>();
+				actor->GetRootComponent()->SetRelativeLocation(pos);
+				actor->GetRootComponent()->SetRotation(rot);
+				actor->GetRootComponent()->SetRelativeScale3D(scale);
+			}
+			break;
+			case EComponentType::UCamera:
+			{
 				CEngine::gpCEngine->CameraComponent.SetPosition(pos);
 				CEngine::gpCEngine->CameraComponent.SetRotation(rot);
-					break;
+			}
+			break;
 			}
 		}
 
@@ -160,15 +184,16 @@ bool CSceneManager::SaveScene()
 {
 	//씬 기본 JSON
 	FVector camPos = CEngine::gpCEngine->CEngine::gpCEngine->CameraComponent.GetPosition();
-	FVector camRot = CEngine::gpCEngine->CEngine::gpCEngine->CameraComponent.GetRotation();
+	FQuaternion camRot = CEngine::gpCEngine->CEngine::gpCEngine->CameraComponent.GetRotation();
 
 	JSON sceneJson;
 	JSON cameraJson;
 	cameraJson = CSceneManager::USceneComponentNameKey;
 	cameraJson[CSceneManager::USceneComponentNameKey][EComponentTypeNameKey] = (int)EComponentType::UCamera;
 	cameraJson[CSceneManager::USceneComponentNameKey][CSceneManager::UScenePositionNameKey] = json::Array(camPos.X,camPos.Y,camPos.Z);
-	cameraJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneRotationNameKey] = json::Array(camRot.X,camRot.Y,camRot.Z);
+	cameraJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneRotationNameKey] = json::Array(camRot.X,camRot.Y,camRot.Z, camRot.W);
 	cameraJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneScaleNameKey] = json::Array(1.0f,1.0f,1.0f);
+	cameraJson[CSceneManager::USceneComponentNameKey][CSceneManager::TypeName] = "UCamera"; // 저장이 되는 코드
 	sceneJson.append(cameraJson);
 	int actorCount=0;
 	const AActor*const* actorArray = Scene.GetActorsArray(actorCount);
@@ -177,13 +202,16 @@ bool CSceneManager::SaveScene()
 	{
 		JSON actorJson;
 		FVector pos = actorArray[i]->GetRootComponent()->GetRelativeLocation();
-		FVector rot =  actorArray[i]->GetRootComponent()->GetRelativeRotation();
+		FQuaternion rot =  actorArray[i]->GetRootComponent()->GetRelativeQuaternion();
 		FVector scale = actorArray[i]->GetRootComponent()->GetRelativeScale3D();
 		actorJson = CSceneManager::USceneComponentNameKey;
-		actorJson[CSceneManager::USceneComponentNameKey][EComponentTypeNameKey] = (int)EComponentType::USceneComponent;
+		actorJson[CSceneManager::USceneComponentNameKey][EComponentTypeNameKey] = (int)actorArray[i]->GetRootComponent()->GetClass()->GetEType();
 		actorJson[CSceneManager::USceneComponentNameKey][CSceneManager::UScenePositionNameKey] = json::Array(pos.X,pos.Y,pos.Z);
-		actorJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneRotationNameKey] = json::Array(rot.X,rot.Y,rot.Z);
+		actorJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneRotationNameKey] = json::Array(rot.X,rot.Y,rot.Z, rot.W);
 		actorJson[CSceneManager::USceneComponentNameKey][CSceneManager::USceneScaleNameKey] = json::Array(scale.X,scale.Y,scale.Z);
+		const FString typeName = actorArray[i]->GetRootComponent()->GetClass()->GetName();
+		const char* typeNameCStr = typeName.c_str();
+		actorJson[CSceneManager::USceneComponentNameKey][CSceneManager::TypeName] = typeNameCStr; // 저장이 안되는 코드
 		sceneJson.append(actorJson);
 	}
 

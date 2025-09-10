@@ -9,14 +9,11 @@
 #include "CScene.h"
 #include "FVector.h"
 #include "Log.h"
+#include "EComponentType.h"
 
 using namespace std;
 
-enum class EComponentType
-{
-	USceneComponent = 0,
-	UCamera = 1,
-};
+
 class CSceneManager
 {
 public:
@@ -30,6 +27,7 @@ public:
 	const static FString SceneFolderPath;
 	const static FString SceneManagerInfoPath;
 	const static FString DefaultSceneName;
+	const static FString TypeName;
 
 	static CSceneManager* Ins;
 

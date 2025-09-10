@@ -1,3 +1,4 @@
 {
-  "CurSceneName" : "DefaultScene"
+  "CurSceneName" : "123456",
+  "SceneNames" : ["123", "123456"]
 }

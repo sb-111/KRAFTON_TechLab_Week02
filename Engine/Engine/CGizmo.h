@@ -1,6 +1,6 @@
 #pragma once
 
-#include "FVector.h"
+#include "FQuaternion.h"
 #include "FMatrix.h"
 #include "D3DUtil.h"
 #include "PipelineStateObject.h"
@@ -24,16 +24,16 @@ public:
 		bIsDirty = true;
 		Position = pos;
 	}
-	const FQuat& GetRotation() const
+	const FQuaternion& GetRotation() const
 	{
 		return Rotation;
 	}
 	void SetEuler(const FVector& eulerDegree)
 	{
 		bIsDirty = true;
-		Rotation = FQuat::EulerToQuat(eulerDegree);
+		Rotation = FQuaternion::EulerToQuaternion(eulerDegree);
 	}
-	void SetRotation(const FQuat& quat)
+	void SetRotation(const FQuaternion& quat)
 	{
 		bIsDirty = true;
 		Rotation = quat;
@@ -59,7 +59,7 @@ protected:
 	CMesh* pMesh;
 	CPipelineStateObject* PSO;
 	FVector Position = FVector::ZERO;
-	FQuat Rotation = FQuat::Identity;
+	FQuaternion Rotation = FQuaternion::Identity;
 	FVector Scale = FVector::ONE;
 	FVector4 Color;
 	FMatrix ModelMat;

@@ -1,15 +1,12 @@
 #include "FMatrix.h"
+#include "FQuaternion.h"
 
-#include "FVector.h" 
 
-#include <cmath>
-#include <utility>
-#include <cassert>
 
 
 const FMatrix FMatrix::Identity = { FVector4(1,0,0,0),FVector4(0,1,0,0),FVector4(0,0,1,0),FVector4(0,0,0,1) };
 
-const FQuat FQuat::Identity = FQuat(1,0,0,0);
+//const FQuat FQuat::Identity = FQuat(1,0,0,0);
 
 FMatrix::FMatrix()
 {
@@ -443,16 +440,20 @@ FMatrix FMatrix::MakeTranslationMatrix(const FVector4& tranlation)
 		FVector4(0.0f, 0.0f, 0.0, 1.0f)
 	);
 }
-
-FMatrix FMatrix::MakeModelMatrix(const FVector& pos,const FVector& rot,const FVector& scale)
+FMatrix FMatrix::MakeModelMatrix(const FVector& location,const FQuaternion& quat,const FVector& scale)
 {
-
-	FQuat rotationQuat = FQuat::FromAxisAngle(FVector(1,0,0),rot.X)
-		* FQuat::FromAxisAngle(FVector(0,1,0),rot.Y)
-		* FQuat::FromAxisAngle(FVector(0,0,1),rot.Z);
-
-	return  MakeScaleMatrix(scale)* rotationQuat.ToRotationMatrix() *MakeTranslationMatrix(pos);
+	return FMatrix::MakeScaleMatrix(scale) * FQuaternion::MakeRotateMatrix(quat)* FMatrix::MakeTranslationMatrix(location);
 }
+
+//FMatrix FMatrix::MakeModelMatrix(const FVector& pos,const FQuaternion& rot,const FVector& scale)
+//{
+//
+//	FQuat rotationQuat = FQuat::FromAxisAngle(FVector(1,0,0),rot.X)
+//		* FQuat::FromAxisAngle(FVector(0,1,0),rot.Y)
+//		* FQuat::FromAxisAngle(FVector(0,0,1),rot.Z);
+//
+//	return  MakeScaleMatrix(scale)* rotationQuat.ToRotationMatrix() *MakeTranslationMatrix(pos);
+//}
 FMatrix FMatrix::MakeLookAt(const FVector& eye,const FVector& at,const FVector& up)
 { 
 	FVector f = at; f.Normalize();
@@ -521,7 +522,7 @@ FMatrix FMatrix::MakeOrthographicMatrix(const float left,const float right,const
 	return FMatrix(
 	FVector4(2.0f / (right - left), 0.0f , 0.0f,-(right + left) / (right - left)),
 	FVector4(0.0f, 2.0f / (top - bottom), 0.0f, -(top + bottom) / (top - bottom)),
-	FVector4(0.0f, 0.0f, -2.0f / (zFar - zNear), -(zFar + zNear) / (zFar - zNear)),
+	FVector4(0.0f, 0.0f, -1.f / (zFar - zNear), -(zFar + zNear) / (zFar - zNear)),
 	FVector4(0.0f, 0.0f, 0.0f, 1.0f)
 	);
 
@@ -585,162 +586,161 @@ FMatrix FMatrix::L_MakePerspectiveMatrix(const float fovz,const float aspect,con
 
 
 #pragma region Quat
-float FQuat::LengthSquared() const
-{
-	return W * W + X * X + Y * Y + Z * Z;
-}
-
-float FQuat::Length() const {
-	return std::sqrt(LengthSquared());
-}
-
-void FQuat::Normalize()
-{
-	float len = Length();
-
-	if(len > 0.0f)
-	{
-		float inv = 1.0f / len;
-		W *= inv; X *= inv; Y *= inv; Z *= inv;
-	} else
-	{
-		W = 0.0f; X = 0.0f; Y = 0.0f; Z = 0.0f;
-	} 
-}
-
-FQuat FQuat::Conjugate() const
-{
-	
-	return FQuat(W,-X,-Y,-Z);
-}
-
-FQuat FQuat::Inverse() const
-{
-	FQuat inv = Conjugate();
-	inv.Normalize();
-
-	return inv;
-}
-FMatrix FQuat::MakeRotationMatrix(const FVector& axis, float degree)
-{
-	return FromAxisAngle(axis,degree).ToRotationMatrix(); 
-}
-FQuat FQuat::FromAxisAngle(const FVector& axis,float degree)
-{
-	FVector u = axis; 
-	u.Normalize();
-	
-	float half = degree * ToRadian * 0.5f;
-	float s = std::sin(half);
-	
-	return FQuat(std::cos(half),-u.X*s,-u.Y*s,-u.Z*s);
-}
- 
-FMatrix FQuat::ToRotationMatrix() const
-{
-	FQuat q = *this;
-	q.Normalize(); // 반드시 정규화
-
-	const float xx = q.X*q.X,yy = q.Y*q.Y,zz = q.Z*q.Z;
-	const float xy = q.X*q.Y,xz = q.X*q.Z,yz = q.Y*q.Z;
-	const float wx = q.W*q.X,wy = q.W*q.Y,wz = q.W*q.Z;
-
-	FMatrix R;
-	R.M[0][0] = 1.0f - 2.0f*(yy + zz);
-	R.M[0][1] =        2.0f*(xy - wz);
-	R.M[0][2] =        2.0f*(xz + wy);
-	R.M[0][3] = 0.0f;
-
-	R.M[1][0] =        2.0f*(xy + wz);
-	R.M[1][1] = 1.0f - 2.0f*(xx + zz);
-	R.M[1][2] =        2.0f*(yz - wx);
-	R.M[1][3] = 0.0f;
-
-	R.M[2][0] =        2.0f*(xz - wy);
-	R.M[2][1] =        2.0f*(yz + wx);
-	R.M[2][2] = 1.0f - 2.0f*(xx + yy);
-	R.M[2][3] = 0.0f;
-
-	R.M[3][0] = 0.0f;  R.M[3][1] = 0.0f;  R.M[3][2] = 0.0f;  R.M[3][3] = 1.0f;
-	 
-	return R;
-}
- 
-FMatrix FQuat::MakeRotationMatrixFromXYZ(const FVector & eulerDeg)
-{
-	FQuat qx = FQuat::FromAxisAngle({1,0,0},eulerDeg.X);
-	FQuat qy = FQuat::FromAxisAngle({0,1,0},eulerDeg.Y);
-	FQuat qz = FQuat::FromAxisAngle({0,0,1},eulerDeg.Z);
-
-	FQuat q = (qx * qy * qz);
-	q.Normalize();
-
-	return q.ToRotationMatrix();  
-}  
- 
-FQuat FQuat::operator*(const FQuat & b) const
-
-
-{
-	const FQuat& a = *this;
-	return FQuat(
-		a.W*b.W - a.X*b.X - a.Y*b.Y - a.Z*b.Z, // w
-		a.W*b.X + a.X*b.W + a.Y*b.Z - a.Z*b.Y, // x
-		a.W*b.Y - a.X*b.Z + a.Y*b.W + a.Z*b.X, // y
-		a.W*b.Z + a.X*b.Y - a.Y*b.X + a.Z*b.W  // z
-	);
-};
-
-FQuat QuatFromEuler(const FVector& deg)
-{
-	// 단위축
-	const FVector AX(1,0,0),AY(0,1,0),AZ(0,0,1);
-
-	FQuat qx = FQuat::FromAxisAngle(AX,deg.X);
-	FQuat qy = FQuat::FromAxisAngle(AY,deg.Y);
-	FQuat qz = FQuat::FromAxisAngle(AZ,deg.Z);
-	 
-	return (qx * qy * qz);
-}
- 
-FQuat FQuat::EulerToQuat(const FVector& eulerDeg)
-{
-	const FVector AX(1,0,0),AY(0,1,0),AZ(0,0,1);
-
-	FQuat qx = FQuat::FromAxisAngle(AX,eulerDeg.X);
-	FQuat qy = FQuat::FromAxisAngle(AY,eulerDeg.Y);
-	FQuat qz = FQuat::FromAxisAngle(AZ,eulerDeg.Z);
-
-	FQuat q = qx * qy * qz;
-	q.Normalize();
-	return q;
-}
-FVector FQuat::QuatToEulerXYZ(const FQuat& q)
-{
-	FMatrix R = q.ToRotationMatrix();
-
-	float r00 = R.M[0][0],r01 = R.M[0][1],r02 = R.M[0][2];
-	float r10 = R.M[1][0],r11 = R.M[1][1],r12 = R.M[1][2];
-	float r20 = R.M[2][0],r21 = R.M[2][1],r22 = R.M[2][2];
-
-	// Pitch(Y)
-	float pitch = -r02;
-	if(pitch < -1.0f) pitch = -1.0f;
-	if(pitch >  1.0f) pitch =  1.0f;
-	pitch = std::asin(pitch);
-
-	float roll,yaw;
-	if(std::fabs(r02) < 0.9999f) {
-		roll = std::atan2(r12,r22); // X
-		yaw  = std::atan2(r01,r00); // Z
-	} else {
-		// 짐벌락 처리
-		roll = 0.0f;
-		yaw  = std::atan2(-r10,r11);
-	}
-
-	auto deg = [](float rad){ return rad * 180.0f / PI; };
-	return FVector(deg(roll),deg(pitch),deg(yaw)); // (X=roll, Y=pitch, Z=yaw)
-}
+//float FQuat::LengthSquared() const
+//{
+//	return W * W + X * X + Y * Y + Z * Z;
+//}
+//
+//float FQuat::Length() const {
+//	return std::sqrt(LengthSquared());
+//}
+//
+//void FQuat::Normalize()
+//{
+//	float len = Length();
+//
+//	if(len > 0.0f)
+//	{
+//		float inv = 1.0f / len;
+//		W *= inv; X *= inv; Y *= inv; Z *= inv;
+//	} else
+//	{
+//		W = 0.0f; X = 0.0f; Y = 0.0f; Z = 0.0f;
+//	} 
+//}
+//
+//FQuat FQuat::Conjugate() const
+//{
+//	
+//	return FQuat(W,-X,-Y,-Z);
+//}
+//
+//FQuat FQuat::Inverse() const
+//{
+//	FQuat inv = Conjugate();
+//	inv.Normalize();
+//
+//	return inv;
+//}
+//FQuat FQuat::FromAxisAngle(const FVector& axis,float degree)
+//{
+//	FVector u = axis; 
+//	u.Normalize();
+//	
+//	float half = degree * ToRadian * 0.5f;
+//	float s = std::sin(half);
+//	
+//	return FQuat(std::cos(half),-u.X*s,-u.Y*s,-u.Z*s);
+//}
+//FMatrix FQuat::MakeRotationMatrix(const FVector& axis,float degree)
+//{
+//	return FromAxisAngle(axis,degree).ToRotationMatrix();
+//}
+//FMatrix FQuat::ToRotationMatrix() const
+//{
+//	FQuat q = *this;
+//	q.Normalize(); // 반드시 정규화
+//
+//	const float xx = q.X*q.X,yy = q.Y*q.Y,zz = q.Z*q.Z;
+//	const float xy = q.X*q.Y,xz = q.X*q.Z,yz = q.Y*q.Z;
+//	const float wx = q.W*q.X,wy = q.W*q.Y,wz = q.W*q.Z;
+//
+//	FMatrix R;
+//	R.M[0][0] = 1.0f - 2.0f*(yy + zz);
+//	R.M[0][1] =        2.0f*(xy - wz);
+//	R.M[0][2] =        2.0f*(xz + wy);
+//	R.M[0][3] = 0.0f;
+//
+//	R.M[1][0] =        2.0f*(xy + wz);
+//	R.M[1][1] = 1.0f - 2.0f*(xx + zz);
+//	R.M[1][2] =        2.0f*(yz - wx);
+//	R.M[1][3] = 0.0f;
+//
+//	R.M[2][0] =        2.0f*(xz - wy);
+//	R.M[2][1] =        2.0f*(yz + wx);
+//	R.M[2][2] = 1.0f - 2.0f*(xx + yy);
+//	R.M[2][3] = 0.0f;
+//
+//	R.M[3][0] = 0.0f;  R.M[3][1] = 0.0f;  R.M[3][2] = 0.0f;  R.M[3][3] = 1.0f;
+//	 
+//	return R;
+//}
+// 
+//FMatrix FQuat::MakeRotationMatrixFromXYZ(const FVector & eulerDeg)
+//{
+//	FQuat qx = FQuat::FromAxisAngle({1,0,0},eulerDeg.X);
+//	FQuat qy = FQuat::FromAxisAngle({0,1,0},eulerDeg.Y);
+//	FQuat qz = FQuat::FromAxisAngle({0,0,1},eulerDeg.Z);
+//
+//	FQuat q = (qx * qy * qz);
+//	q.Normalize();
+//
+//	return q.ToRotationMatrix();  
+//}  
+// 
+//FQuat FQuat::operator*(const FQuat & b) const
+//
+//
+//{
+//	const FQuat& a = *this;
+//	return FQuat(
+//		a.W*b.W - a.X*b.X - a.Y*b.Y - a.Z*b.Z, // w
+//		a.W*b.X + a.X*b.W + a.Y*b.Z - a.Z*b.Y, // x
+//		a.W*b.Y - a.X*b.Z + a.Y*b.W + a.Z*b.X, // y
+//		a.W*b.Z + a.X*b.Y - a.Y*b.X + a.Z*b.W  // z
+//	);
+//};
+//
+//FQuat QuatFromEuler(const FVector& deg)
+//{
+//	// 단위축
+//	const FVector AX(1,0,0),AY(0,1,0),AZ(0,0,1);
+//
+//	FQuat qx = FQuat::FromAxisAngle(AX,deg.X);
+//	FQuat qy = FQuat::FromAxisAngle(AY,deg.Y);
+//	FQuat qz = FQuat::FromAxisAngle(AZ,deg.Z);
+//	 
+//	return (qx * qy * qz);
+//}
+// 
+//FQuat FQuat::EulerToQuat(const FVector& eulerDeg)
+//{
+//	const FVector AX(1,0,0),AY(0,1,0),AZ(0,0,1);
+//
+//	FQuat qx = FQuat::FromAxisAngle(AX,eulerDeg.X);
+//	FQuat qy = FQuat::FromAxisAngle(AY,eulerDeg.Y);
+//	FQuat qz = FQuat::FromAxisAngle(AZ,eulerDeg.Z);
+//
+//	FQuat q = qx * qy * qz;
+//	q.Normalize();
+//	return q;
+//}
+//FVector FQuat::QuatToEulerXYZ(const FQuat& q)
+//{
+//	FMatrix R = q.ToRotationMatrix();
+//
+//	float r00 = R.M[0][0],r01 = R.M[0][1],r02 = R.M[0][2];
+//	float r10 = R.M[1][0],r11 = R.M[1][1],r12 = R.M[1][2];
+//	float r20 = R.M[2][0],r21 = R.M[2][1],r22 = R.M[2][2];
+//
+//	// Pitch(Y)
+//	float pitch = -r02;
+//	if(pitch < -1.0f) pitch = -1.0f;
+//	if(pitch >  1.0f) pitch =  1.0f;
+//	pitch = std::asin(pitch);
+//
+//	float roll,yaw;
+//	if(std::fabs(r02) < 0.9999f) {
+//		roll = std::atan2(r12,r22); // X
+//		yaw  = std::atan2(r01,r00); // Z
+//	} else {
+//		// 짐벌락 처리
+//		roll = 0.0f;
+//		yaw  = std::atan2(-r10,r11);
+//	}
+//
+//	auto deg = [](float rad){ return rad * 180.0f / PI; };
+//	return FVector(deg(roll),deg(pitch),deg(yaw)); // (X=roll, Y=pitch, Z=yaw)
+//}
 
 #pragma endregion

@@ -15,7 +15,7 @@ public:
 		if(!Singleton)
 		{
 			Singleton = UClass::GetPrivateStaticClass(
-				"UPlaneComponent",
+				EComponentType::UPlaneComponent,
 				UPrimitiveComponent::StaticClass); // UClass* (*RegisterNativeClass)()
 		}
 		return Singleton;

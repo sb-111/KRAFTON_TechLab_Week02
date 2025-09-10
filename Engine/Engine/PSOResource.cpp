@@ -20,6 +20,7 @@ ID3D11RasterizerState* OutlinerMaskRSS = nullptr;
 ID3D11InputLayout* SimpleInputLayout= nullptr;
 
 ID3D11VertexShader* SimpleVS= nullptr;
+ID3D11VertexShader* OutlinerVS= nullptr;
 ID3D11VertexShader* GridTerrainVS = nullptr;
 
 ID3D11PixelShader* SimplePS = nullptr;
@@ -145,6 +146,7 @@ void InitShader()
 	D3DUtil::CreateVSAndInputLayout(L"GridTerrainVS.hlsl",&GridTerrainVS,&SimpleInputLayout);
 	D3DUtil::CreatePS(L"GridTerrainPS.hlsl",&GridTerrainPS);
 	D3DUtil::CreatePS(L"GizmoColorPS.hlsl",&GizmoColorPS);
+	D3DUtil::CreateVSAndInputLayout(L"OutlinerVS.hlsl",&OutlinerVS,&SimpleInputLayout);
 	D3DUtil::CreatePS(L"OutlinerPS.hlsl",&OutlinerPS);
 }
 void InitPSO()
@@ -199,7 +201,7 @@ void InitPSO()
 	OutlinerDrawPSO = new CPipelineStateObject();
 	OutlinerDrawPSO->Inputlayout = SimpleInputLayout;
 	OutlinerDrawPSO->RasterizerState = OutlinerDrawRSS;
-	OutlinerDrawPSO->VS = SimpleVS;
+	OutlinerDrawPSO->VS = OutlinerVS;
 	OutlinerDrawPSO->PS = OutlinerPS;
 	OutlinerDrawPSO->DepthStencilState = OutlinerDrawDSS;   
 	OutlinerDrawPSO->StencilRef = 1;

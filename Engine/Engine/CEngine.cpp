@@ -56,18 +56,20 @@ void CEngine::Load()
 	GeometryVertexBufferManager::Ins->LoadMeshes();	
 	ResourcesManager::Ins->Init();
 	ResourcesManager::Ins->GetTexture(L".\\grid1.png");
+	ResourcesManager::Ins->GetTexture(L".\\noise.png");
+
 	GeometryVertexBufferManager::Ins->LoadMeshes();
 	
 	WorldAxisGizmo = new CGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::AxisGizmoMeshID),PSO::GizmoWorldAxisPSO);
 	TranslateGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::X);
 	TranslateGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Y);
 	TranslateGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Z);
-	RotationGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::X);
-	RotationGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Y);
-	RotationGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Z);
-	ScaleGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::X);
-	ScaleGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Y);
-	ScaleGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ArrowGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Z);
+	RotationGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::RotationGizmoMeshID),PSO::GizmoTransformPSO, EAxis::X);
+	RotationGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::RotationGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Y);
+	RotationGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::RotationGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Z);
+	ScaleGizmoX = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ScaleGizmoMeshID),PSO::GizmoTransformPSO,EAxis::X);
+	ScaleGizmoY = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ScaleGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Y);
+	ScaleGizmoZ = new CSelectableGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::ScaleGizmoMeshID),PSO::GizmoTransformPSO, EAxis::Z);
 	
 	CSceneManager::Ins->Init();
 	CSceneManager::Ins->LoadScene(CSceneManager::Ins->GetCurSceneName()); //가장 마지막
@@ -120,8 +122,8 @@ void CEngine::Render()
 		// 아웃 라이너 먼저 stencil 그리기 
 		CSceneManager::Ins->GetScene().RenderScenePSO(PSO::OutlinerMaskPSO);
 		//씬 오브젝트 그리기
-		CSceneManager::Ins->GetScene().RenderScene();
-
+		CSceneManager::Ins->GetScene().RenderScene(); 
+		ResourcesManager::Ins->BindPixelShader(0, L".\\grid1.png");
 		CSceneManager::Ins->GetScene().RenderScenePickedOutliner(PSO::OutlinerDrawPSO);
 
 		// 격자 평면(Grid Terrain) 후에 기즈모로 통합되서 보류
@@ -187,7 +189,7 @@ void CEngine::Render()
 }
 
 void CEngine::RenderGizmos(bool isMousePickingDraw)
-{
+{ 
 	if(isMousePickingDraw)
 	{
 		DeviceContext->ClearDepthStencilView(PickingDSV,D3D11_CLEAR_DEPTH,1.0f,0);
@@ -198,9 +200,12 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 
 	if(PickedPrimitive!= nullptr)
 	{
-		TranslateGizmoX->SetTransformGizmo(PickedPrimitive);
-		TranslateGizmoY->SetTransformGizmo(PickedPrimitive);
-		TranslateGizmoZ->SetTransformGizmo(PickedPrimitive);
+		switch(TransformGizmoMode)
+		{
+		case ETransformGizmo::Translate:
+		TranslateGizmoX->SetTranslationGizmo(PickedPrimitive);
+		TranslateGizmoY->SetTranslationGizmo(PickedPrimitive);
+		TranslateGizmoZ->SetTranslationGizmo(PickedPrimitive);
 
 		if(isMousePickingDraw)
 		{
@@ -213,22 +218,53 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 			TranslateGizmoY->Render();
 			TranslateGizmoZ->Render();
 		}
+		break;
 
-		ScaleGizmoX->SetTransformGizmo(PickedPrimitive);
-		ScaleGizmoY->SetTransformGizmo(PickedPrimitive);
-		ScaleGizmoZ->SetTransformGizmo(PickedPrimitive);
+		case ETransformGizmo::Rotation:
+		RotationGizmoX->SetRotationGizmo(PickedPrimitive);
+		RotationGizmoY->SetRotationGizmo(PickedPrimitive);
+		RotationGizmoZ->SetRotationGizmo(PickedPrimitive);
 
 		if(isMousePickingDraw)
 		{
-			ScaleGizmoX->RenderPSO(PSO::PickingPSO);
-			ScaleGizmoY->RenderPSO(PSO::PickingPSO);
-			ScaleGizmoZ->RenderPSO(PSO::PickingPSO);
+			RotationGizmoX->RenderPSO(PSO::PickingPSO);
+			RotationGizmoY->RenderPSO(PSO::PickingPSO);
+			RotationGizmoZ->RenderPSO(PSO::PickingPSO);
 		} else
 		{
-			ScaleGizmoX->Render();
-			ScaleGizmoY->Render();
-			ScaleGizmoZ->Render();
+			RotationGizmoX->Render();
+			RotationGizmoY->Render();
+			RotationGizmoZ->Render();
 		}
+		break;
+
+		case ETransformGizmo::Scale:
+		ScaleGizmoX->SetScaleGizmo(PickedPrimitive);
+			ScaleGizmoY->SetScaleGizmo(PickedPrimitive);
+			ScaleGizmoZ->SetScaleGizmo(PickedPrimitive);
+
+			if(isMousePickingDraw)
+			{
+				ScaleGizmoX->RenderPSO(PSO::PickingPSO);
+				ScaleGizmoY->RenderPSO(PSO::PickingPSO);
+				ScaleGizmoZ->RenderPSO(PSO::PickingPSO);
+			} else
+			{
+				ScaleGizmoX->Render();
+				ScaleGizmoY->Render();
+				ScaleGizmoZ->Render();
+			}
+		break;
+
+		case ETransformGizmo::Count:
+		break;
+
+		default:
+		break;
+		}
+		
+		 
+
 	} 
 
 	if(isMousePickingDraw == false)
@@ -538,7 +574,67 @@ LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 	return 0;
 }
 
-FVector CEngine::GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* selectObj, float& outRatio)
+FVector TranslatePlaneMouseStartPos;
+FVector TranslationGizmoDragStartObjPos;
+FVector RotationPlaneMouseStartPos;
+float RotationMulSign;
+
+FVector CEngine::GetRotationPlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* selectObj)
+{
+	FVector eye = CameraComponent.GetPosition();
+	FVector at = CameraComponent.GetFront();
+	FVector up = CameraComponent.GetUp();
+	float _Near = CameraComponent.GetNear();
+	float _Far = CameraComponent.GetFar();
+	float aspectRatio = ViewportInfo.Width / ViewportInfo.Height;
+	FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up);
+	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),aspectRatio,_Near,_Far);
+	FMatrix invView;
+	viewMatrix.Inverse(invView);
+	FMatrix invProj;
+	projMatrix.Inverse(invProj);
+	FVector outNearPlane = FVector(0.0f,0.0f,0.0f);
+	FVector outFarPlane = FVector(0.0f,0.0f,0.0f);
+	FVector camPos = CameraComponent.GetPosition();
+	FVector objPos = PickedPrimitive->GetRelativeLocation();
+	FVector vCam2Obj = objPos - camPos;
+	FVector vLocalAxis;
+	//거리 짧으면 취소
+	switch(SelectedGizmo->GetAxis())
+	{
+	case EAxis::X:
+	vLocalAxis = PickedPrimitive->GetRight();
+	break;
+	case EAxis::Y:
+	vLocalAxis = PickedPrimitive->GetUp();
+	break;
+	case EAxis::Z:
+	vLocalAxis = PickedPrimitive->GetForward();
+	break;
+	}
+	vCam2Obj.Normalize();
+	float dot = vLocalAxis.Dot(vCam2Obj);
+	if(abs(dot) < 0.001f)
+	{
+		RotationMulSign = 0;
+	} 
+	else
+	{
+		RotationMulSign = vLocalAxis.Dot(vCam2Obj) < 0 ? 1 : -1;
+	}
+
+
+	FRay mouseRay = FRay::ScreenToRay(viewportMouseX,viewportMouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
+	FVector outHitPos;
+	float outT = 0; //이건뭐지?
+	if(FRay::RayPlaneHit(mouseRay,objPos,vLocalAxis,outHitPos,outT))
+	{
+		return outHitPos;
+	}
+	return FVector::ZERO;
+}
+
+FVector CEngine::GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* selectObj)
 {
 	//VCam2Obj카메라에서 오브젝트까지의 벡터
 	//VObjAxis
@@ -588,15 +684,10 @@ FVector CEngine::GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY
 	float outT = 0; //이건뭐지?
 	if(FRay::RayPlaneHit(mouseRay,objPos,vPlaneNormal,outHitPos,outT))
 	{
-		//outRatio = (outHitPos - outNearPlane).Length()  / (outFarPlane - outNearPlane).Length(); 
 		return outHitPos;
 	}
 	return FVector::ZERO;
 }
-
-FVector TranslatePlaneMouseStartPos;
-FVector TranslateGizmoPickedOriginPos;
-FVector TranslationGizmoDragStartObjPos;
 
 void CEngine::Update(float deltaTime)
 {
@@ -642,7 +733,6 @@ void CEngine::Update(float deltaTime)
 	FVector outInitNear = FVector(0.0f,0.0f,0.0f);
 	FVector outInitFar = FVector(0.0f,0.0f,0.0f);
 
-	static float initRatio = 0.0f;
 	static FVector initMousePos = FVector(0,0,0);
 	static FVector initScale;
 	static FVector initLocalAxis;
@@ -651,7 +741,7 @@ void CEngine::Update(float deltaTime)
 	//오브젝트 클릭인지 확인 = 선택된 오브젝트 해당 오브젝트로 변경
 	//기즈모 클릭인지 확인 = 선택된 오브젝트 유지하며 기즈모 클릭상태로 변경
 	 
-	static FVector initRotation;
+	static FQuaternion initRotation;
 
 	bool somethingSelected = false;
 	if(bGizmoDraging && InputManager::Get().IsMouseUp(MouseButton::Left))
@@ -679,8 +769,9 @@ void CEngine::Update(float deltaTime)
 					DragStartScreenPos.X = mouseX;
 					DragStartScreenPos.Y = mouseY;
 					somethingSelected = true;
-					TranslatePlaneMouseStartPos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive,initRatio);
-					initRotation = PickedPrimitive->GetRelativeRotation();
+					TranslatePlaneMouseStartPos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);
+					RotationPlaneMouseStartPos = GetRotationPlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);
+					initRotation = PickedPrimitive->GetRelativeQuaternion();
 					TranslationGizmoDragStartObjPos = PickedPrimitive->GetRelativeLocation();
                     
 					initScale = PickedPrimitive->GetRelativeScale3D();
@@ -732,7 +823,7 @@ void CEngine::Update(float deltaTime)
 		{
 		case ETransformGizmo::Translate:
 		{
-			FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive, initRatio);
+			FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);
 			FVector mouseMoveDisInPlane = curTranslatePlaneMousePos - TranslatePlaneMouseStartPos;
 
 			float moveDis = initLocalAxis.Dot(mouseMoveDisInPlane);
@@ -742,25 +833,18 @@ void CEngine::Update(float deltaTime)
 		break;
 			case ETransformGizmo::Rotation:
 			{
-				FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive,initRatio); // 이동한 위치
-				FVector mouseDelta = curTranslatePlaneMousePos - TranslatePlaneMouseStartPos;
-				float length = mouseDelta.Length() * 10.0f;
-				int sign = mouseDelta.X < 0 ? -1 : 1;
-				 				
-				PickedPrimitive->SetRelativeRotation(initRotation +
-				FQuat::QuatToEulerXYZ
-				(FQuat::FromAxisAngle(initLocalAxis,length * sign)));
-				 
-				//FRay::ScreenToRay(mouseX,mouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
-
-				// 월드상의 기즈모 위치와 맞추기 위함
-				FVector pos = PickedPrimitive->GetWorldLocation(); 
+				FVector curRotationPlaneMousePos = GetRotationPlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive); // 이동한 위치
+				FVector mouseMoveDisInPlane = curRotationPlaneMousePos - RotationPlaneMouseStartPos;
+				RotationPlaneMouseStartPos = curRotationPlaneMousePos;
+				float moveDis = mouseMoveDisInPlane.X;
+				
+				PickedPrimitive->AddRotationAxisDegree(initLocalAxis,moveDis * 60.0f * RotationMulSign);
 			}
 		break;
 
 			case ETransformGizmo::Scale:
 			{
-				FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive,initRatio);
+				FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);
 				FVector mouseWorldPos = (curTranslatePlaneMousePos - TranslatePlaneMouseStartPos);
 				switch(SelectedGizmo->GetAxis())
 				{
@@ -952,6 +1036,7 @@ bool CEngine::InitImGui()
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
+	//io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 	ImGui_ImplWin32_Init(HWnd);
 	ImGui_ImplDX11_Init(Device,DeviceContext);
 

@@ -9,8 +9,7 @@ UCameraComponent::UCameraComponent()
 	: Up(FVector::UP)
 	,Front(FVector::FRONT)
 	,Right(FVector::RIGHT)
-	,Yaw(0.0f)
-	,Pitch(0.0f)
+	,Rotation(FQuaternion::Identity)
 	,Position{0.0f,0.0f,-10.0f}
 	,MoveSpeed(0.2f)
 	,Fov(90.0f)
@@ -23,6 +22,25 @@ void UCameraComponent::Init(ID3D11DeviceContext * context)
 {
 }
 
+void UCameraComponent::UpdateViewMatrix()
+{
+	if(bIsViewDirty == true)
+	{
+		bIsViewDirty = false;
+		Front = Rotation.GetForward();
+		Up = Rotation.GetUp();
+		Right = Rotation.GetRight();
+		ViewMatrix = FMatrix::MakeLookAt(Position,Front,Up);
+	}
+}
+void UCameraComponent::UpdatePerspectiveMatrix()
+{
+	if(bIsPerspectiveDirty== true)
+	{
+		bIsPerspectiveDirty  = false;
+		PerspectiveMatrix = FMatrix::MakePerspectiveMatrix(Fov,ScreenWidth / ScreenHeight,Near, Far);
+	}
+}
 void UCameraComponent::UpdateAngleAndDirection(float mouseX,float mouseY,const D3D11_VIEWPORT& viewportInfo)
 {
 	if(!InputManager::Get().IsMouseDrag(MouseButton::Right))
@@ -64,43 +82,15 @@ void UCameraComponent::UpdateAngleAndDirection(float mouseX,float mouseY,const D
 	const float pitchDelta = -mouseNdcYDelta * 0.5f * 90.0f * RotationSpeed;
 	const float yawDelta = mouseNdcXDelta * 0.5f * 360.0f * RotationSpeed;
 
+	FVector curEuler = Rotation.ToEulerDegree();
+	curEuler.X += pitchDelta;
+	curEuler.Y += yawDelta;
 	
-	Pitch += pitchDelta;
-	Yaw += yawDelta;
-	
-	Pitch = MathUtil::Clamp(-90.0f,90.0f,Pitch);
-	Yaw = MathUtil::Clamp(-360.0f,360.0f,Yaw);
-
-	UpdateAngleAndDirectionByRotation(Pitch,Yaw, 0.0f);
+	curEuler.X = MathUtil::Clamp(-85.0f,85.0f,curEuler.X);
+	SetEulerDegree(curEuler);
 
 	PreMouseNdcX = MouseNdcX;
 	PreMouseNdcY = MouseNdcY;
-}
-
-void UCameraComponent::UpdateAngleAndDirectionByRotation(float pitch,float yaw, float roll)
-{ 
-	const FMatrix rotationM =FQuat::MakeRotationMatrix(FVector(1,0,0),pitch) *
-		FQuat::MakeRotationMatrix(FVector(0,1,0),yaw) *
-		FQuat::MakeRotationMatrix(FVector(0,0,1),roll);
-		 
-
-	//FMatrix rotationXM = FMatrix::MakeRotationXMatrix(pitch);
-	//FMatrix rotationYM = FMatrix::MakeRotationYMatrix(yaw);
-	//FMatrix rotationZM = FMatrix::MakeRotationZMatrix(roll); 
-	//const FMatrix rotationM = rotationXM * rotationYM * rotationZM;
-
-	FVector4 front4 = FVector4::FRONT * rotationM;
-	FVector4 up4 = FVector4::UP * rotationM;
-	
-	Front = front4.ToFVector();
-	Up = up4.ToFVector();
-	Right = Up.Cross(Front);
-
-	Pitch = pitch;
-	Yaw = yaw;
-	Roll = roll;
-
-	bIsViewDirty = true;
 }
 
 void UCameraComponent::UpdatePositionByKey()
@@ -156,8 +146,7 @@ const FMatrix& UCameraComponent::GetViewMat()
 {
 	if(bIsViewDirty)
 	{
-		bIsViewDirty = false;
-		ViewMatrix = FMatrix::MakeLookAt(Position,Front,Up);
+		UpdateViewMatrix();
 	}
 	return ViewMatrix;
 }
@@ -165,8 +154,7 @@ const FMatrix& UCameraComponent::GetPerspectiveMat()
 {
 	if(bIsPerspectiveDirty)
 	{
-		bIsPerspectiveDirty = false;
-		PerspectiveMatrix = FMatrix::MakePerspectiveMatrix(Fov,ScreenWidth / ScreenHeight,0.1f,100.0f);
+		UpdatePerspectiveMatrix();
 	}
 	return PerspectiveMatrix;
 }
