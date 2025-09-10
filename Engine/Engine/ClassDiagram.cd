@@ -1,0 +1,350 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="USphereComponent" Collapsed="true">
+    <Position X="3" Y="6.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAA=</HashCode>
+      <FileName>USphereComponent.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="AActor" Collapsed="true">
+    <Position X="0.75" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAEEAAYAAAAAAAAAEEAAAIAAABEQAAhAAAgQAA=</HashCode>
+      <FileName>AActor.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CEngine">
+    <Position X="19.5" Y="0.5" Width="1.5" />
+    <Compartments>
+      <Compartment Name="Methods" Collapsed="true" />
+    </Compartments>
+    <TypeIdentifier>
+      <HashCode>GIaE0YqAAgIeL0JSBMEBEBIEkOBCSRmAKNcCAjAIAII=</HashCode>
+      <FileName>CEngine.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CGizmo" Collapsed="true">
+    <Position X="0.5" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>CIAAAAAAACDAAIAkgAIABAAAgAAAAghAIBoAggAAAAI=</HashCode>
+      <FileName>CGizmo.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CHeapManager" Collapsed="true">
+    <Position X="11.75" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAABAA=</HashCode>
+      <FileName>CHeapManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CScene" Collapsed="true">
+    <Position X="15.25" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>BAAACAggAAAAAAAAgADAAAgAIBAAEAYAAAAAIAAAAAA=</HashCode>
+      <FileName>CScene.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CSceneManager" Collapsed="true">
+    <Position X="17" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAEAAIAAAIgBBAQiEAAKAAAAACAAChAGQgDAAAACCA=</HashCode>
+      <FileName>CSceneManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CSelectableGizmo" Collapsed="true">
+    <Position X="0.5" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gIAAACgABAAAAUAAAAAAAAAIAAAAQAAAAJAAAAgAACA=</HashCode>
+      <FileName>CSelectableGizmo.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CUIManager" Collapsed="true">
+    <Position X="10" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAEAAEQAAAAAAAAQAAAAEAAAAAAAAICAAAQACQ=</HashCode>
+      <FileName>CUIManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="D3DUtil" Collapsed="true">
+    <Position X="11.75" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAIAQAAIAAAkQAAAAAAAAACABACAAAQAAAEAAAAA=</HashCode>
+      <FileName>D3DUtil.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="FObjectFactory" Collapsed="true">
+    <Position X="13.5" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAQAAAABAAAAAAAAAAAAAA=</HashCode>
+      <FileName>FObjectFactory.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GeometryVertexBufferManager" Collapsed="true">
+    <Position X="15.25" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAACgAAABAABACIAAAAABAAAAAAAAAAAgABAAACA=</HashCode>
+      <FileName>GeometryVertexBufferManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="InputManager" Collapsed="true">
+    <Position X="17" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AACAAAAoAAAEEABAAAAAAEAAAAAUAAAAYCAAQgAAAAA=</HashCode>
+      <FileName>InputManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="MathUtil" Collapsed="true">
+    <Position X="10" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>MathUtil.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CPipelineStateObject" Collapsed="true">
+    <Position X="13.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>CgAAAABAEAAAAAAAAAAAAAAAABAAQAAAAAAQAiAAAAA=</HashCode>
+      <FileName>PipelineStateObject.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ResourcesManager" Collapsed="true">
+    <Position X="11.75" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAACAQAAAAAAAAAAAAAAoAAAAAAAAABCEAAAACA=</HashCode>
+      <FileName>ResourcesManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="UActorComponent" Collapsed="true">
+    <Position X="5.25" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAYEIAAEABAEAAAAAAAAAAAAAAAAAIgAIAoQAA=</HashCode>
+      <FileName>UActorComponent.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="UCameraComponent" Collapsed="true">
+    <Position X="13.5" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gAKQGAAIgGCAAJEoACAAEAgAIENCCohAAIDiAIAAQg4=</HashCode>
+      <FileName>UCameraComponent.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="UClass" Collapsed="true">
+    <Position X="15.25" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAIAAAAEgAAAAAAAQAAAAgQAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>UClass.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="UCubeComponent" Collapsed="true">
+    <Position X="5.25" Y="6.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAA=</HashCode>
+      <FileName>UCubeComponent.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="UObject" Collapsed="true">
+    <Position X="4" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAIABACAAABAAAEEAAQAAAACIBAAAAAAACgAgAAEAA=</HashCode>
+      <FileName>UObject.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="UPlaneComponent" Collapsed="true">
+    <Position X="7.5" Y="6.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAgAAAAAAA=</HashCode>
+      <FileName>UPlaneComponent.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="UPrimitiveComponent" Collapsed="true">
+    <Position X="5.25" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAACAAAAAAAEAAAAAAABAIAAAAAAAAAABAgAAwgAAA=</HashCode>
+      <FileName>UPrimitiveComponent.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="USceneComponent" Collapsed="true">
+    <Position X="5.25" Y="3.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>iAAABAAgAJAAAIAQAAECIBIsAgAAAAAAACCgAICAggY=</HashCode>
+      <FileName>USceneComponent.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Struct Name="CMesh" Collapsed="true">
+    <Position X="10" Y="3.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAgAAAAAAEAEAAQIACQAAAAAAAAAAkAA=</HashCode>
+      <FileName>CMesh.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="ConsoleWindow" Collapsed="true">
+    <Position X="11.75" Y="3.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAABFgAAACAAKpQAAAIQAAAghhAAQAAAAAIiAgQQAAA=</HashCode>
+      <FileName>ConsoleWindow.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="FModelCBuffer" Collapsed="true">
+    <Position X="13.5" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAA=</HashCode>
+      <FileName>FConstant.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="FConstants" Collapsed="true">
+    <Position X="15.25" Y="3.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAA=</HashCode>
+      <FileName>FConstant.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="FGizmoColorCBuffer" Collapsed="true">
+    <Position X="17" Y="3.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAA=</HashCode>
+      <FileName>FConstant.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="FObjectPicking" Collapsed="true">
+    <Position X="15.25" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAQAAABAAAAAAAAAAAAAIAAAAAAAA=</HashCode>
+      <FileName>FConstant.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="FCommonConstantBuffer" Collapsed="true">
+    <Position X="13.5" Y="3.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAABAAA=</HashCode>
+      <FileName>FConstant.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="FGridConstBuffer" Collapsed="true">
+    <Position X="10" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAA=</HashCode>
+      <FileName>FConstant.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="FMatrix" Collapsed="true">
+    <Position X="11.75" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAIAjAgUAAAAgAAIAARBEBIAAAAAAAEAgAAoAQAg=</HashCode>
+      <FileName>FMatrix.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="FQuat" Collapsed="true">
+    <Position X="17" Y="4.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAABABAAAABAEAEwIEAABAAAAAAAAAAEAgQAAMYAE=</HashCode>
+      <FileName>FMatrix.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="FRay" Collapsed="true">
+    <Position X="10" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAgCAAAAAAAAAAAAAAAAAACAAgAAAA=</HashCode>
+      <FileName>FRay.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="FVector" Collapsed="true">
+    <Position X="13.5" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAACgAAECAAAQFACAICAAAwgACgAAACYQE=</HashCode>
+      <FileName>FVector.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="FVector4" Collapsed="true">
+    <Position X="15.25" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>ACAAAAAAAAAAAgAAECAAAQHACAICAAAwgACggAAI4AE=</HashCode>
+      <FileName>FVector.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="FVertex" Collapsed="true">
+    <Position X="17" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAIAAAAAAAAACAAAAAAAAAAAA=</HashCode>
+      <FileName>FVertex.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="Mouse" Collapsed="true">
+    <Position X="11.75" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAChAAAAAAAAoAAAAAAAAAAAAAAAABEAAAAAAAAEA=</HashCode>
+      <FileName>InputManager.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="KeyBoard" Collapsed="true">
+    <Position X="10" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAACAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>InputManager.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="FTexture" Collapsed="true">
+    <Position X="11.75" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAIAAAAAAAAAAAAAAAgAAAAAAQAAAAQAAAAAA=</HashCode>
+      <FileName>ResourcesManager.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Typedef Name="uint32" Collapsed="true">
+    <Position X="11.75" Y="9.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Typedef.h</FileName>
+    </TypeIdentifier>
+  </Typedef>
+  <Typedef Name="int32" Collapsed="true">
+    <Position X="10" Y="9.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Typedef.h</FileName>
+    </TypeIdentifier>
+  </Typedef>
+  <Enum Name="ETransformGizmo" Collapsed="true">
+    <Position X="17" Y="8" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAIAAAAIAAAQAAAAAAAAAAAAEAAAAAAA=</HashCode>
+      <FileName>CEngine.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="EComponentType" Collapsed="true">
+    <Position X="11.75" Y="8" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAACAAAAAAAAAAAAgAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>CSceneManager.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="EAxis" Collapsed="true">
+    <Position X="10" Y="8" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAE=</HashCode>
+      <FileName>CSelectableGizmo.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="ERotationOrder" Collapsed="true">
+    <Position X="13.5" Y="8" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAACQAAAAAAAAMAAAAAoAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>FMatrix.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="ERotationSpace" Collapsed="true">
+    <Position X="15.25" Y="8" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAABAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>FMatrix.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="MouseButton" Collapsed="true">
+    <Position X="10" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACACQAAAAAAA=</HashCode>
+      <FileName>InputManager.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Font Name="Malgun Gothic" Size="9" />
+</ClassDiagram>

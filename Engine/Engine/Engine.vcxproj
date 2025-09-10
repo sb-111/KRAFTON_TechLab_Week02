@@ -162,6 +162,7 @@
     <ClInclude Include="AActor.h" />
     <ClInclude Include="CGizmo.h" />
     <ClInclude Include="CSelectableGizmo.h" />
+    <ClInclude Include="EComponentType.h" />
     <ClInclude Include="FObjectFactory.h" />
     <ClInclude Include="FRay.h" />
     <ClInclude Include="MathUtil.h" />
@@ -240,6 +241,7 @@
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="ClassDiagram.cd" />
     <None Include="Common.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>

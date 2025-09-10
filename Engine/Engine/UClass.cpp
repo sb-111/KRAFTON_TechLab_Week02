@@ -1,6 +1,7 @@
 #include "UClass.h"
+#include "EComponentType.h"
 
-UClass * UClass::GetPrivateStaticClass(FString className,UClass* (*parentStaticClass)())
+UClass * UClass::GetPrivateStaticClass(EComponentType eType,UClass* (*parentStaticClass)())
 {
     UClass* parentClass = nullptr;
     if(parentStaticClass)
@@ -8,7 +9,7 @@ UClass * UClass::GetPrivateStaticClass(FString className,UClass* (*parentStaticC
         parentClass = (*parentStaticClass)();
     }
 
-    UClass* newClass = new UClass("className",parentClass);
+    UClass* newClass = new UClass(eType,parentClass);
 
     return newClass;
 }

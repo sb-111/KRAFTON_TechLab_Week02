@@ -16,7 +16,7 @@ public:
 		if(!Singleton)
 		{
 			Singleton = UClass::GetPrivateStaticClass(
-				"USphereComponent",
+				EComponentType::USphereComponent,
 				UPrimitiveComponent::StaticClass); // UClass* (*RegisterNativeClass)()
 		}
 		return Singleton;

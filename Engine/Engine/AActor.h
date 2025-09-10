@@ -50,7 +50,7 @@ public:
 		if(!Singleton)
 		{
 			Singleton = UClass::GetPrivateStaticClass(
-				"AActor",
+				EComponentType::AActor,
 				UObject::StaticClass); // UClass* (*RegisterNativeClass)()
 		}
 		return Singleton;

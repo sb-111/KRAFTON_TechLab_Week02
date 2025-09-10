@@ -14,7 +14,7 @@ public:
 		if(!Singleton)
 		{
 			Singleton = UClass::GetPrivateStaticClass(
-				"UCubeComponent",
+				EComponentType::UCubeComponent,
 				UPrimitiveComponent::StaticClass); // UClass* (*RegisterNativeClass)()
 		}
 		return Singleton;
