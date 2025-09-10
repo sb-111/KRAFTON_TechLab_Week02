@@ -8,6 +8,7 @@ namespace PSO
 extern ID3D11DepthStencilState* SimpleDSS;
 extern ID3D11DepthStencilState* DepthGizmoDSS;
 extern ID3D11DepthStencilState* NoDepthGizmoDSS;
+extern ID3D11DepthStencilState* OutlinerMaskDSS;
 
 extern ID3D11RasterizerState* RasterizerState;
 extern ID3D11RasterizerState* GizmoCullBackRSS;
@@ -29,7 +30,8 @@ extern CPipelineStateObject* PickingPSO;
 extern CPipelineStateObject* GizmoWorldAxisPSO;
 extern CPipelineStateObject* GizmoTransformPSO;
 extern CPipelineStateObject* GridTerrainPSO;
-
+extern CPipelineStateObject* OutlinerDrawPSO;
+extern CPipelineStateObject* OutlinerMaskPSO;
 
 void InitPSOResource();
 void ReleasePSOResource();

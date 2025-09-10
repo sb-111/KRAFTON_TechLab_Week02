@@ -133,8 +133,28 @@ void CScene::RenderScenePSO(CPipelineStateObject* pso)
 		primitive->UpdateConstantBuffer();
 		primitive->Render(false);
 	}
-}
+} 
 
+void CScene::RenderScenePickedOutliner(CPipelineStateObject* pso)
+{
+	 
+	FObjectPicking pickingData;
+	pickingData.Pick = CEngine::gpCEngine->GetPickID(); 
+
+ 	UPrimitiveComponent* primitive = CEngine::gpCEngine->GetPickedPrimitive();
+	if(primitive != nullptr)
+	{
+		uint32 uuid = primitive->GetUUID();
+		pickingData.ObjectID = uuid;
+		D3DUtil::CBufferUpdate(CEngine::gpCEngine->GetDeviceContext(),CEngine::gpCEngine->GetPickingCBuffer(),pickingData);
+		
+		FVector initScale =primitive->GetRelativeScale3D();
+		primitive->SetRelativeScale3D( initScale * 1.2f );
+		primitive->UpdateConstantBuffer();
+		primitive->Render(pso);
+		primitive->SetRelativeScale3D(initScale);
+	}
+}
 const AActor*const* CScene::GetActorsArray(int& count)
 {
 	SceneActorSort();

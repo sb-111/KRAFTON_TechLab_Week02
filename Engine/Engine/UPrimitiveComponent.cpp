@@ -3,7 +3,7 @@
 #include "CEngine.h"
 
 void UPrimitiveComponent::Render(bool usePso)
-{
+{ 
 	if(usePso)
 	{
 		pPSO->SetRenderState();

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "D3DUtil.h"
+#include "Typedef.h"
 
 class CPipelineStateObject
 {
@@ -17,4 +18,5 @@ public:
 	ID3D11VertexShader* VS= nullptr;
 	ID3D11PixelShader* PS= nullptr;
 	
+	UINT StencilRef = 0;
 }; 

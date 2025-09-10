@@ -76,10 +76,9 @@ void CEngine::Load()
 void CEngine::Render()
 {
 	DeviceContext->ClearRenderTargetView(FrameBufferRTV,ClearColor);
-	DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH,1.0f,0);
+	DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f,0);
 	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
-	DeviceContext->RSSetViewports(1,&ViewportInfo);
-
+	DeviceContext->RSSetViewports(1,&ViewportInfo); 
 
 	if(!bFourView)
 	{
@@ -91,7 +90,7 @@ void CEngine::Render()
 
 		//마우스 피킹용 그리기
 		int mouseX = InputManager::Get().GetX();
-		int mouseY = InputManager::Get().GetX();
+		int mouseY = InputManager::Get().GetY();
 
 		//상태 백업
 		ID3D11RenderTargetView* oldRTV = nullptr;
@@ -109,8 +108,19 @@ void CEngine::Render()
 		oldRTV->Release();
 		oldDSV->Release();
 
+		// 아웃 라이너 먼저 stencil 그리기 
+		CSceneManager::Ins->GetScene().RenderScenePickedOutliner(PSO::OutlinerMaskPSO);
+
 		//씬 오브젝트 그리기
 		CSceneManager::Ins->GetScene().RenderScene();
+
+		//Test용
+		//DeviceContext->ClearRenderTargetView(FrameBufferRTV,ClearColor);
+		//DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL,1.0f,1);
+
+		// 하이라이트 Render
+		CSceneManager::Ins->GetScene().RenderScenePSO(PSO::OutlinerDrawPSO); 
+
 
 		// 격자 평면(Grid Terrain) 후에 기즈모로 통합되서 보류
 		UINT stride = sizeof(FVertex);
@@ -138,7 +148,7 @@ void CEngine::Render()
 
 		FCommonConstantBuffer commonCBufferData;
 
-		float fovY = CameraComponent.GetFOV() * ToRadian;
+		float fovY = CameraComponent.GetFOV() * PI / 180.f;
 		float D = (eye.Length() - CameraComponent.GetNear());
 		float halfH = D * tanf(fovY * 0.5f); //월드상 카메라 높이 길이
 		float halfW = halfH * (FourViewportInfo[0].Width / FourViewportInfo[0].Height);
@@ -179,8 +189,7 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 	if(isMousePickingDraw)
 	{
 		DeviceContext->ClearDepthStencilView(PickingDSV,D3D11_CLEAR_DEPTH,1.0f,0);
-	}
-	else
+	} else
 	{
 		DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH,1.0f,0);
 	}
@@ -196,8 +205,7 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 			TranslateGizmoX->RenderPSO(PSO::PickingPSO);
 			TranslateGizmoY->RenderPSO(PSO::PickingPSO);
 			TranslateGizmoZ->RenderPSO(PSO::PickingPSO);
-		}
-		else
+		} else
 		{
 			TranslateGizmoX->Render();
 			TranslateGizmoY->Render();
@@ -213,20 +221,18 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 			ScaleGizmoX->RenderPSO(PSO::PickingPSO);
 			ScaleGizmoY->RenderPSO(PSO::PickingPSO);
 			ScaleGizmoZ->RenderPSO(PSO::PickingPSO);
-		}
-		else
+		} else
 		{
 			ScaleGizmoX->Render();
 			ScaleGizmoY->Render();
 			ScaleGizmoZ->Render();
 		}
-	}
-
+	} 
 
 	if(isMousePickingDraw == false)
 	{
 		//월드 축
-		DeviceContext->RSSetViewports(1,&AxisViewportInfo); 
+		DeviceContext->RSSetViewports(1,&AxisViewportInfo);
 		FCommonConstantBuffer commonCBufferData;
 		{
 			// camera->world 회전(R), world->view 회전은 R^T
@@ -241,10 +247,8 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 			WorldAxisGizmo->Render();
 
 		}
-	}
-
-}
-
+	} 
+} 
 
 bool CEngine::Run()
 {
@@ -309,7 +313,7 @@ void CEngine::CreatePickTargets()
 
 	// RTV
 	D3D11_RENDER_TARGET_VIEW_DESC rtvDesc{};
-	rtvDesc.Format = td.Format;
+	rtvDesc.Format = td.Format; 
 	rtvDesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
 	Device->CreateRenderTargetView(PickingTex,&rtvDesc,&PickingRTV);
 

@@ -22,6 +22,8 @@ public:
 
 	void RenderScene();
 	void RenderScenePSO(CPipelineStateObject* pso);
+	void RenderScenePickedOutliner(CPipelineStateObject* pso);
+
 	const AActor*const* GetActorsArray(int& count);
 	
 private:
