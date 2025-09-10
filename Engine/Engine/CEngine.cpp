@@ -836,9 +836,29 @@ void CEngine::Update(float deltaTime)
 				FVector curRotationPlaneMousePos = GetRotationPlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive); // 이동한 위치
 				FVector mouseMoveDisInPlane = curRotationPlaneMousePos - RotationPlaneMouseStartPos;
 				RotationPlaneMouseStartPos = curRotationPlaneMousePos;
-				float sign = mouseMoveDisInPlane.X < 0? -1: 1;
+				//float sign = mouseMoveDisInPlane.X < 0? -1: 1;
 				
 				FVector4 pos = FVector4( PickedPrimitive->GetWorldLocation(), 1.0f);
+				FVector dir = (CameraComponent.GetPosition() - FVector(pos.X, pos.Y, pos.Z));
+				dir.Normalize();
+
+				
+				//initLocalAxis.Normalize();
+				FVector target = initLocalAxis.Cross(dir);
+				target.Normalize();
+
+				float t = mouseMoveDisInPlane.Dot(target);
+				//UE_LOG("t : %.2f",t);
+				//UE_LOG("target: %.2f",target.Length());
+				UE_LOG("mouse: %.2f, %.2f %.2f",curRotationPlaneMousePos.X ,curRotationPlaneMousePos.Y,curRotationPlaneMousePos.Z);
+				FVector clickToOrigin =  PickedPrimitive->GetWorldLocation()- curRotationPlaneMousePos;
+				clickToOrigin.Normalize();
+
+				float sign = clickToOrigin.Dot(dir);
+
+				t =t * -sign;
+				 
+				
 				FVector4 screenHitPos = pos * PickedPrimitive->GetModelMatrix() * CameraComponent.GetViewMat() * CameraComponent.GetPerspectiveMat();
 				screenHitPos.X  /= screenHitPos.W;
 				screenHitPos.Y  /= screenHitPos.W;
@@ -850,16 +870,19 @@ void CEngine::Update(float deltaTime)
 
 				screenHitPos.X *= WindowWidth;
 				screenHitPos.Y *= WindowHeight;
-
-				//mouseX
+				
+				 
+				//UE_LOG("%.2f",test);
 				//initLocalAxis 
 
+				//UE_LOG("%.2f",initLocalAxis.Length());
 
-				float dist = mouseMoveDisInPlane.Length();
-				dist = dist < 0.1f ? 0.1f : dist;
-				UE_LOG("%.2f",dist);
-				float moveDis = sign * dist * RotationMulSign;
-				PickedPrimitive->AddRotationAxisDegree(initLocalAxis,moveDis * 60.0f * RotationMulSign);
+				//float dist = mouseMoveDisInPlane.Length();
+				//dist = dist < 0.1f ? 0.1f : dist;
+
+				float moveDis = sign * t * RotationMulSign;
+				//PickedPrimitive->AddRotationAxisDegree(initLocalAxis,moveDis * 60.0f * RotationMulSign);
+				PickedPrimitive->AddRotationAxisDegree(initLocalAxis, t *10.0f);
 			}
 		break;
 
