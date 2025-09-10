@@ -5,6 +5,8 @@ struct FVector;
 struct FVector4;
 
 const float PI = 3.14159265359f;
+const float ToRadian = PI / 180.0f;
+const float ToDegree = 180.0f / PI;
 
 /**
 * Row(Vector) Major Matrix

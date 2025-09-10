@@ -70,9 +70,9 @@ FVector FVector::Direction() const
 
 FMatrix FVector::MakeRotationMatrixFromEulerXYZ(const FVector& eulerDeg)
 {
-	float rx = eulerDeg.X * PI / 180.0f;
-	float ry = eulerDeg.Y * PI / 180.0f;
-	float rz = eulerDeg.Z * PI / 180.0f;
+	float rx = eulerDeg.X * ToRadian;
+	float ry = eulerDeg.Y * ToRadian;
+	float rz = eulerDeg.Z * ToRadian;
 
 	float cx = std::cos(rx),sx = std::sin(rx);
 	float cy = std::cos(ry),sy = std::sin(ry);

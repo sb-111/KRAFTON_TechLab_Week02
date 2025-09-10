@@ -379,7 +379,7 @@ FMatrix FMatrix::MakeScaleMatrix(const float scale0,const float scale1,const  fl
 
 FMatrix FMatrix::MakeRotationXMatrix(const float degree)
 {
-	float rad = degree * (PI / 180.0f);
+	float rad = degree * (ToRadian);
 	float c = std::cos(rad);
 	float s = std::sin(rad);
 
@@ -393,7 +393,7 @@ FMatrix FMatrix::MakeRotationXMatrix(const float degree)
 
 FMatrix FMatrix::MakeRotationYMatrix(const float degree)
 {
-	float rad = degree * (PI / 180.0f);
+	float rad = degree * (ToRadian);
 	float c = std::cos(rad);
 	float s = std::sin(rad); 
 
@@ -407,7 +407,7 @@ FMatrix FMatrix::MakeRotationYMatrix(const float degree)
 
 FMatrix FMatrix::MakeRotationZMatrix(const float degree)
 {
-	float rad = degree * (PI / 180.0f);
+	float rad = degree * (ToRadian);
 	float c = std::cos(rad);
 	float s = std::sin(rad); 
 
@@ -501,7 +501,7 @@ FMatrix FMatrix::MakeLookAtWithoutTranslation(const FVector& at,const FVector& u
    
 FMatrix FMatrix::MakePerspectiveMatrix(const float fovy,const float aspect,const float zNear,const float zFar)
 {
-	const float rad = fovy * (PI / 180.0f);
+	const float rad = fovy * (ToRadian);
 	const float yScale = 1.0f / std::tan(rad * 0.5f);
 	const float xScale = yScale / aspect;
 	 
@@ -630,7 +630,7 @@ FQuat FQuat::FromAxisAngle(const FVector& axis,float degree)
 	FVector u = axis; 
 	u.Normalize();
 	
-	float half = degree * (PI/180.0f) * 0.5f;
+	float half = degree * ToRadian * 0.5f;
 	float s = std::sin(half);
 	
 	return FQuat(std::cos(half),-u.X*s,-u.Y*s,-u.Z*s);

@@ -8,7 +8,7 @@ void CSelectableGizmo::SetTransformGizmoX(USceneComponent* sceneCompo)
 	FVector pickedRot = sceneCompo->GetRelativeRotation();
 	FMatrix viewMat = CEngine::gpCEngine->CameraComponent.GetViewMat();
 	FVector4 viewPos = FVector4(pickedPos,1) * viewMat;
-	float d = 1 / tanf(CEngine::gpCEngine->CameraComponent.GetFOV() * 0.5f * PI /180.0f);
+	float d = 1 / tanf(CEngine::gpCEngine->CameraComponent.GetFOV() * 0.5f * ToRadian);
 	float scaleMulValue = viewPos.Z / d * 0.2f;
 	FVector pickedScale = FVector(scaleMulValue,scaleMulValue,scaleMulValue);
 	SetScale(pickedScale);
@@ -22,7 +22,10 @@ void CSelectableGizmo::SetTransformGizmoX(USceneComponent* sceneCompo)
 
 	FVector Up = FVector(rotMat.M[1][0],rotMat.M[1][1],rotMat.M[1][2]);
 	FQuat quat = FQuat::EulerToQuat(sceneCompo->GetRelativeRotation());
+	FVector testRot = FQuat::QuatToEulerXYZ(quat);
+
 	quat = quat.FromAxisAngle(Up,90);
+	FVector testRot2 = FQuat::QuatToEulerXYZ(quat);
 	//quat.EulerToQuat()
 	SetRotation(quat);
 	SetColor(FVector4(1,0,0,1));
@@ -34,7 +37,7 @@ void CSelectableGizmo::SetTransformGizmoY(USceneComponent* sceneCompo)
 	FVector pickedRot = sceneCompo->GetRelativeRotation();
 	FMatrix viewMat = CEngine::gpCEngine->CameraComponent.GetViewMat();
 	FVector4 viewPos = FVector4(pickedPos,1) * viewMat;
-	float d = 1 / tanf(CEngine::gpCEngine->CameraComponent.GetFOV() * 0.5f * PI /180.0f);
+	float d = 1 / tanf(CEngine::gpCEngine->CameraComponent.GetFOV() * 0.5f * ToRadian);
 	float scaleMulValue = viewPos.Z / d * 0.2f;
 	FVector pickedScale = FVector(scaleMulValue,scaleMulValue,scaleMulValue);
 	SetScale(pickedScale);
@@ -58,7 +61,7 @@ void CSelectableGizmo::SetTransformGizmoZ(USceneComponent* sceneCompo)
 	FVector pickedRot = sceneCompo->GetRelativeRotation();
 	FMatrix viewMat = CEngine::gpCEngine->CameraComponent.GetViewMat();
 	FVector4 viewPos = FVector4(pickedPos,1) * viewMat;
-	float d = 1 / tanf(CEngine::gpCEngine->CameraComponent.GetFOV() * 0.5f * PI /180.0f);
+	float d = 1 / tanf(CEngine::gpCEngine->CameraComponent.GetFOV() * 0.5f * ToRadian);
 	float scaleMulValue = viewPos.Z / d * 0.2f;
 	FVector pickedScale = FVector(scaleMulValue,scaleMulValue,scaleMulValue);
 	SetScale(pickedScale);

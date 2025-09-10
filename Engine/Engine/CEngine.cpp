@@ -138,7 +138,7 @@ void CEngine::Render()
 
 		FCommonConstantBuffer commonCBufferData;
 
-		float fovY = CameraComponent.GetFOV() * PI / 180.f;
+		float fovY = CameraComponent.GetFOV() * ToRadian;
 		float D = (eye.Length() - CameraComponent.GetNear());
 		float halfH = D * tanf(fovY * 0.5f); //월드상 카메라 높이 길이
 		float halfW = halfH * (FourViewportInfo[0].Width / FourViewportInfo[0].Height);
