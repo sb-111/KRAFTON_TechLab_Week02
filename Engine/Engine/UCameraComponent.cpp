@@ -82,12 +82,11 @@ void UCameraComponent::UpdateAngleAndDirection(float mouseX,float mouseY,const D
 	const float pitchDelta = -mouseNdcYDelta * 0.5f * 90.0f * RotationSpeed;
 	const float yawDelta = mouseNdcXDelta * 0.5f * 360.0f * RotationSpeed;
 
-	UE_LOG((to_string(pitchDelta) + to_string(yawDelta)).c_str());
 	FVector curEuler = Rotation.ToEulerDegree();
 	curEuler.X += pitchDelta;
 	curEuler.Y += yawDelta;
 	
-	curEuler.X = MathUtil::Clamp(-90.0f,90.0f,curEuler.X);
+	curEuler.X = MathUtil::Clamp(-85.0f,85.0f,curEuler.X);
 	SetEulerDegree(curEuler);
 
 	PreMouseNdcX = MouseNdcX;
