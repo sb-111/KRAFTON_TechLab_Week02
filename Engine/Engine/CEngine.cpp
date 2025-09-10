@@ -450,7 +450,7 @@ void CEngine::ChangeScreenSize(int screenWidth, int screenHeight)
 	// 7. Set RenderTarget using RTV, DSV
 	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
 
-	// 피킹용 리소스 윈도우 사이즈에 맞게 재
+	// 피킹용 리소스 윈도우 사이즈에 맞게 재조정
 	CreatePickTargets();
 
 	ImGui_ImplDX11_CreateDeviceObjects();
