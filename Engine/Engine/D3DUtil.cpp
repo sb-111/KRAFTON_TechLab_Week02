@@ -60,6 +60,11 @@ void D3DUtil::CreateIndexBuffer(const UINT* indices,ID3D11Buffer** indexBuffer, 
 	CEngine::gpCEngine->GetDevice()->CreateBuffer(&bufferDesc,&bufferSRD,indexBuffer);
 }
 
+void D3DUtil::CreateBlendState(ID3D11BlendState ** blendState,D3D11_BLEND_DESC& desc)
+{
+	CEngine::gpCEngine->GetDevice()->CreateBlendState(&desc,blendState);
+}
+
 void D3DUtil::CreateVSAndInputLayout(const wstring& filePath,ID3D11VertexShader** vs,ID3D11InputLayout** inputLayout)
 {
 	ID3DBlob* vsCSO;

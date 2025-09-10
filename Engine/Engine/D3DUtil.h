@@ -46,6 +46,7 @@ public:
 	static void CreateRasterizerState(ID3D11RasterizerState** rasterizerState,D3D11_RASTERIZER_DESC& desc);
 	static void CreateVertexBuffer(const FVertex* vertices,ID3D11Buffer** vertexBuffer,UINT byteWidth);
 	static void CreateIndexBuffer(const UINT* indices,ID3D11Buffer** indexBuffer,UINT byteWidth);
+	static void CreateBlendState(ID3D11BlendState** blendState,D3D11_BLEND_DESC& blendStateDescription);
 
 	static void CreateVSAndInputLayout(const wstring& filePath,ID3D11VertexShader** vs,ID3D11InputLayout** inputLayout);
 	static void CreatePS(const wstring& filePath,ID3D11PixelShader** ps);
