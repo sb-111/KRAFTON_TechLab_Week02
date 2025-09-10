@@ -55,7 +55,7 @@ void CEngine::Load()
 	
 	GeometryVertexBufferManager::Ins->LoadMeshes();	
 	ResourcesManager::Ins->Init();
-	ResourcesManager::Ins->GetTexture(L".\\grid.png");
+	ResourcesManager::Ins->GetTexture(L".\\grid1.png");
 	GeometryVertexBufferManager::Ins->LoadMeshes();
 	
 	WorldAxisGizmo = new CGizmo(GeometryVertexBufferManager::Ins->GetMesh(GeometryVertexBufferManager::AxisGizmoMeshID),PSO::GizmoWorldAxisPSO);
@@ -125,7 +125,7 @@ void CEngine::Render()
 		gridBuffer.CamPos = FVector4(CameraComponent.GetPosition(),1.0f);
 		D3DUtil::CBufferUpdate(DeviceContext,GridCBuffer, gridBuffer); 
 		DeviceContext->PSSetConstantBuffers(0,1,&GridCBuffer); 
-		ResourcesManager::Ins->BindPixelShader(0, L".\\grid.png"); 
+		ResourcesManager::Ins->BindPixelShader(0, L".\\grid1.png"); 
 		DeviceContext->Draw(6,0);
 
 		RenderGizmos(false);

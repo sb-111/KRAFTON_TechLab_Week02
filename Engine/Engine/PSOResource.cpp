@@ -28,6 +28,7 @@ CPipelineStateObject* GizmoWorldAxisPSO = nullptr;
 CPipelineStateObject* GizmoTransformPSO = nullptr;
 CPipelineStateObject* GridTerrainPSO = nullptr;
 
+ID3D11BlendState* GridTerrainBlendState = nullptr;
 
 void InitDSS()
 {
@@ -70,6 +71,17 @@ void InitRasterizerState()
 	gridTerrainDesc.FillMode = D3D11_FILL_SOLID;
 	gridTerrainDesc.FrontCounterClockwise = false;
 	D3DUtil::CreateRasterizerState(&GridTerrainRasterizerState,gridTerrainDesc);
+
+	D3D11_BLEND_DESC blendStateDescription = {};
+	blendStateDescription.RenderTarget[0].BlendEnable           = TRUE;
+	blendStateDescription.RenderTarget[0].SrcBlend              = D3D11_BLEND_SRC_ALPHA;
+	blendStateDescription.RenderTarget[0].DestBlend             = D3D11_BLEND_INV_SRC_ALPHA;
+	blendStateDescription.RenderTarget[0].BlendOp               = D3D11_BLEND_OP_ADD;
+	blendStateDescription.RenderTarget[0].SrcBlendAlpha         = D3D11_BLEND_ONE;
+	blendStateDescription.RenderTarget[0].DestBlendAlpha        = D3D11_BLEND_ZERO;
+	blendStateDescription.RenderTarget[0].BlendOpAlpha          = D3D11_BLEND_OP_ADD;
+	blendStateDescription.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+	D3DUtil::CreateBlendState(&GridTerrainBlendState,blendStateDescription);
 }
 void InitShader()
 {
@@ -117,6 +129,7 @@ void InitPSO()
 	GridTerrainPSO->VS = GridTerrainVS;
 	GridTerrainPSO->PS = GridTerrainPS;
 	GridTerrainPSO->DepthStencilState = SimpleDSS;
+	GridTerrainPSO->BlendState = GridTerrainBlendState;
 }
 
 void InitPSOResource()
