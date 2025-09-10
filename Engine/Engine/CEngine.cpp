@@ -291,6 +291,22 @@ bool CEngine::Run()
 
 void CEngine::CreatePickTargets()
 {
+	if(PickingTex)
+	{
+		PickingTex->Release();
+	}
+	if(PickingStagingTex)
+	{
+		PickingTex->Release();
+	}
+	if(PickingRTV)
+	{
+		PickingRTV->Release();
+	}
+	if(PickingSRV)
+	{
+		PickingSRV->Release();
+	}
 	//write용 texture
 	D3D11_TEXTURE2D_DESC td{};
 	td.Width = WindowWidth;
@@ -321,6 +337,7 @@ void CEngine::CreatePickTargets()
 	srvDesc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
 	srvDesc.Texture2D.MipLevels = 1;
 	Device->CreateShaderResourceView(PickingTex,&srvDesc,&PickingSRV);
+
 }
 
 void CEngine::CreatePickDepth()
@@ -433,19 +450,38 @@ void CEngine::ChangeScreenSize(int screenWidth, int screenHeight)
 	// 7. Set RenderTarget using RTV, DSV
 	DeviceContext->OMSetRenderTargets(1,&FrameBufferRTV,DepthStencilView);
 
+	// 피킹용 리소스 윈도우 사이즈에 맞게 재
+	CreatePickTargets();
+
 	ImGui_ImplDX11_CreateDeviceObjects();
 
 	// 뷰포트 크기 재조정 후 카메라에 적용
-	ViewportInfo.TopLeftX = screenWidth * ViewportLeftMarginRatio;
-	ViewportInfo.TopLeftY = screenHeight * ViewportTopMarginRatio;
-	ViewportInfo.Width = screenWidth * ViewportWidthRatio;
-	ViewportInfo.Height = screenWidth * ViewportHeightRatio;
+	const float newViewportTopLeftX = screenWidth * ViewportLeftMarginRatio;
+	const float newViewportTopLeftY = screenHeight * ViewportTopMarginRatio;
+	const float W = screenWidth * ViewportWidthRatio;
+	const float H = screenHeight * ViewportHeightRatio;
+
+	ViewportInfo.TopLeftX = newViewportTopLeftX;
+	ViewportInfo.TopLeftY = newViewportTopLeftY;
+	ViewportInfo.Width = W;
+	ViewportInfo.Height = H;
 	ViewportInfo.MinDepth = 0;
 	ViewportInfo.MaxDepth = 1;
+	
+	FourViewportInfo[0] = {newViewportTopLeftX,newViewportTopLeftY,W / 2.0f,H / 2.0f,0.0f,1.0f};
+	FourViewportInfo[1] = {newViewportTopLeftX + W / 2.0f,newViewportTopLeftY,W / 2.0f,H / 2.0f,0.0f,1.0f};
+	FourViewportInfo[2] = {newViewportTopLeftX,newViewportTopLeftY + H / 2.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
+	FourViewportInfo[3] = {newViewportTopLeftX + W / 2.0f,newViewportTopLeftY + H / 2.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
+
+	AxisViewportInfo = ViewportInfo;
+	AxisViewportInfo.TopLeftX = ViewportInfo.TopLeftX + ViewportInfo.Width - gizmoSize - gizmoMargin;
+	AxisViewportInfo.TopLeftY = ViewportInfo.TopLeftY + gizmoMargin;
+	AxisViewportInfo.Width    = gizmoSize;
+	AxisViewportInfo.Height   = gizmoSize;
 
 	CameraComponent.SetScreenSize(ViewportInfo.Width, ViewportInfo.Height);
 	//DeviceContext->RSSetViewports();
-	InitScreenSize();
+	//InitScreenSize();
 }
 LRESULT CALLBACK WndProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 {
@@ -469,12 +505,22 @@ LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 	{
 		uint32 width = LOWORD(lParam);
 		uint32 height = HIWORD(lParam);
-		if(width == 0 || height == 0) break;
-		ChangeScreenSize(width,height);
-		
-
+		if(width > 0 && height > 0)
+		{
+			// 실제 리사이즈는 메인 루프에 맡기고, 요청 플래그만 설정
+			bShouldResize = true;
+			WindowWidth = width; 
+			WindowHeight = height;
+		}
 	}
 	break;
+	/*case WM_EXITSIZEMOVE:
+	if(SwapChain)
+	{
+		ChangeScreenSize(WindowWidth,WindowHeight);
+	}*/
+	break;
+
 	default:
 	return DefWindowProc(hWnd,message,wParam,lParam);
 	}
@@ -733,7 +779,11 @@ void CEngine::Update(float deltaTime)
 		break;
 		}
 	}
-	  
+	if(bShouldResize)
+	{
+		bShouldResize = false;
+		ChangeScreenSize(WindowWidth,WindowHeight);
+	}
 }
 
 #pragma endregion
@@ -909,10 +959,12 @@ void CEngine::InitScreenSize()
 	AxisViewportInfo.Width    = gizmoSize;
 	AxisViewportInfo.Height   = gizmoSize;
 
-	FourViewportInfo[0] = {0.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
-	FourViewportInfo[1] = {W / 2.0f,0.0f,W / 2.0f,H / 2.0f,0.0f,1.0f};
-	FourViewportInfo[2] = {0.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
-	FourViewportInfo[3] = {W / 2.0f,H / 2.0f,W / 2.0f,H /2.0f,0.0f,1.0f};
+
+
+	FourViewportInfo[0] = {ViewportLeftTopX, ViewportLeftTopY, W / 2.0f, H / 2.0f, 0.0f, 1.0f};
+	FourViewportInfo[1] = {ViewportLeftTopX + W / 2.0f, ViewportLeftTopY, W / 2.0f, H / 2.0f, 0.0f, 1.0f};
+	FourViewportInfo[2] = {ViewportLeftTopX, ViewportLeftTopY + H / 2.0f, W / 2.0f, H / 2.0f, 0.0f, 1.0f};
+	FourViewportInfo[3] = {ViewportLeftTopX + W / 2.0f, ViewportLeftTopY + H / 2.0f, W / 2.0f, H / 2.0f, 0.0f, 1.0f};
 }
 
 void CEngine::CreateDeviceAndSwapChain(HWND hWindow)

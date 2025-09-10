@@ -1,22 +1,32 @@
 #include "D3DUtil.h"
 #include "CEngine.h"
 #include "InputManager.h"
+#include "MathUtil.h"
 
 void D3DUtil::GetMouseTexBuffer(ID3D11Texture2D* stagingTex,ID3D11Texture2D* tex, uint32& data, uint32 pickX, uint32 pickY)
 {
 	//D3D11_BOX box = InputManager::Get().GetMouseBox();
 	D3D11_BOX box = {};
-	box.left = pickX;
-	box.top = pickY;
-	box.right = pickX + 1;
-	box.bottom = pickY + 1;
+	uint32 windowWidth = CEngine::gpCEngine->GetWindowWidth();
+	uint32 windowHeight = CEngine::gpCEngine->GetWindowHeight();
+	box.left = MathUtil::Clamp<uint32>(0, windowWidth-2, pickX);
+	box.top = MathUtil::Clamp<uint32>(0,windowHeight-2,pickY);
+	box.right = box.left + 1;
+	box.bottom = box.top + 1;
 	box.front = 0;
 	box.back = 1;
 
 	CEngine::gpCEngine->GetDeviceContext()->CopySubresourceRegion(stagingTex,0,0,0,0,tex,0,&box);
 
 	D3D11_MAPPED_SUBRESOURCE mapped{};
-	CEngine::gpCEngine->GetDeviceContext()->Map(stagingTex,0,D3D11_MAP_READ,0,&mapped);
+	HRESULT hr = CEngine::gpCEngine->GetDeviceContext()->Map(stagingTex,0,D3D11_MAP_READ,0,&mapped);
+	if(hr == DXGI_ERROR_DEVICE_REMOVED)
+	{
+		// 구체적인 원인을 HRESULT로 받아옴
+		HRESULT reason = CEngine::gpCEngine->GetDevice()->GetDeviceRemovedReason();
+		UE_LOG("GPU device was removed! Reason: 0x%08X",reason);
+		//return;
+	}
 	// 행 pitch 고려: 1픽셀만 읽으므로 첫 DWORD
 	uint32 picked = *(uint32*)mapped.pData;
 
