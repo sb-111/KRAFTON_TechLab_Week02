@@ -13,5 +13,5 @@ struct PS_INPUT
 
 float4 mainPS(PS_INPUT input) : SV_Target
 {
-    return float4(0, 0, 0, 1.0f);
+    return float4(0.1, 0.2, 0.8, 1.0f);
 }

@@ -14,8 +14,8 @@ ID3D11RasterizerState* RasterizerState = nullptr;
 ID3D11RasterizerState* GizmoCullBackRSS =nullptr;
 ID3D11RasterizerState* GizmoCullNoneRSS = nullptr;
 ID3D11RasterizerState* GridTerrainRasterizerState = nullptr;
-//ID3D11RasterizerState* OutlinerMaskRSS = nullptr;
 ID3D11RasterizerState* OutlinerDrawRSS = nullptr;
+ID3D11RasterizerState* OutlinerMaskRSS = nullptr;
 
 ID3D11InputLayout* SimpleInputLayout= nullptr;
 
@@ -61,7 +61,7 @@ void InitDSS()
 	D3D11_DEPTH_STENCIL_DESC outlinerMaskDesc = {};
 	outlinerMaskDesc.DepthEnable = true;
 	outlinerMaskDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
-	outlinerMaskDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+	outlinerMaskDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
 
 	outlinerMaskDesc.StencilEnable = true;
 	outlinerMaskDesc.StencilReadMask  = 0xFF;
@@ -101,7 +101,11 @@ void InitRasterizerState()
 	desc.FrontCounterClockwise = false;
 	D3DUtil::CreateRasterizerState(&RasterizerState, desc);
 	D3DUtil::CreateRasterizerState(&GizmoCullBackRSS, desc);
-	D3DUtil::CreateRasterizerState(&OutlinerDrawRSS, desc);
+	D3DUtil::CreateRasterizerState(&OutlinerDrawRSS,desc);
+
+	//D3D11_RASTERIZER_DESC descWire= {};
+	//descWire.CullMode = D3D11_CULL_BACK;
+	//descWire.FillMode = D3D11_FILL_WIREFRAME;
 
 	D3D11_RASTERIZER_DESC cullNoneDesc = {};
 	cullNoneDesc.FillMode              = D3D11_FILL_SOLID;
@@ -118,6 +122,7 @@ void InitRasterizerState()
 	D3D11_RASTERIZER_DESC frontCullDesc = {};
 	frontCullDesc.CullMode = D3D11_CULL_FRONT;
 	frontCullDesc.FillMode = D3D11_FILL_SOLID;
+	//D3DUtil::CreateRasterizerState(&OutlinerMaskRSS,desc);
 	//D3DUtil::CreateRasterizerState(&OutlinerMaskRSS,frontCullDesc);
 }
 void InitShader()
@@ -138,7 +143,6 @@ void InitPSO()
 	SimplePSO->VS = SimpleVS;
 	SimplePSO->PS = SimplePS;
 	SimplePSO->DepthStencilState = SimpleDSS;
-	//SimplePSO->DepthStencilState = OutlinerMaskDSS; 
 	SimplePSO->StencilRef = 1;
 
 	PickingPSO = new CPipelineStateObject();
@@ -183,7 +187,7 @@ void InitPSO()
 	OutlinerDrawPSO->Inputlayout = SimpleInputLayout;
 	OutlinerDrawPSO->RasterizerState = OutlinerDrawRSS;
 	OutlinerDrawPSO->VS = SimpleVS;
-	OutlinerDrawPSO->PS = SimplePS; 
+	OutlinerDrawPSO->PS = OutlinerPS;
 	OutlinerDrawPSO->DepthStencilState = OutlinerDrawDSS;   
 	OutlinerDrawPSO->StencilRef = 1;
 }

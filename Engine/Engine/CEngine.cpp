@@ -108,20 +108,6 @@ void CEngine::Render()
 		oldRTV->Release();
 		oldDSV->Release();
 
-		// 아웃 라이너 먼저 stencil 그리기 
-		CSceneManager::Ins->GetScene().RenderScenePickedOutliner(PSO::OutlinerMaskPSO);
-
-		//씬 오브젝트 그리기
-		CSceneManager::Ins->GetScene().RenderScene();
-
-		//Test용
-		//DeviceContext->ClearRenderTargetView(FrameBufferRTV,ClearColor);
-		//DeviceContext->ClearDepthStencilView(DepthStencilView,D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL,1.0f,1);
-
-		// 하이라이트 Render
-		CSceneManager::Ins->GetScene().RenderScenePSO(PSO::OutlinerDrawPSO); 
-
-
 		// 격자 평면(Grid Terrain) 후에 기즈모로 통합되서 보류
 		UINT stride = sizeof(FVertex);
 		UINT offset = 0;
@@ -137,6 +123,15 @@ void CEngine::Render()
 		DeviceContext->PSSetConstantBuffers(0,1,&GridCBuffer); 
 		ResourcesManager::Ins->BindPixelShader(0, L".\\grid.png"); 
 		DeviceContext->Draw(6,0);
+
+
+		// 아웃 라이너 먼저 stencil 그리기 
+		CSceneManager::Ins->GetScene().RenderScenePSO(PSO::OutlinerMaskPSO);
+		//씬 오브젝트 그리기
+		CSceneManager::Ins->GetScene().RenderScene();
+
+		CSceneManager::Ins->GetScene().RenderScenePickedOutliner(PSO::OutlinerDrawPSO);
+
 
 		RenderGizmos(false);
 	}
