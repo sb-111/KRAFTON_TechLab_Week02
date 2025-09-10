@@ -342,6 +342,14 @@ void CEngine::CreatePickTargets()
 
 void CEngine::CreatePickDepth()
 {
+	if(PickDepthTex)
+	{
+		PickDepthTex->Release();
+	}
+	if(PickingDSV)
+	{
+		PickingDSV->Release();
+	}
 	D3D11_TEXTURE2D_DESC td{};
 	td.Width = (UINT)WindowWidth;
 	td.Height = (UINT)WindowHeight;
@@ -452,6 +460,9 @@ void CEngine::ChangeScreenSize(int screenWidth, int screenHeight)
 
 	// 피킹용 리소스 윈도우 사이즈에 맞게 재조정
 	CreatePickTargets();
+
+	CreatePickDepth();
+
 
 	ImGui_ImplDX11_CreateDeviceObjects();
 
