@@ -32,9 +32,7 @@ public:
 		GUSelectableGizmoPop(ArrayIdx);
 	}
 
-	void SetTransformGizmoX(USceneComponent* component);
-	void SetTransformGizmoY(USceneComponent* component);
-	void SetTransformGizmoZ(USceneComponent* component);
+	void SetTransformGizmo(USceneComponent* component);
 	EAxis GetAxis()
 	{
 		return Axis;

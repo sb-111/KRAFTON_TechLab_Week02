@@ -187,9 +187,9 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 
 	if(PickedPrimitive!= nullptr)
 	{
-		TranslateGizmoX->SetTransformGizmoX(PickedPrimitive);
-		TranslateGizmoY->SetTransformGizmoY(PickedPrimitive);
-		TranslateGizmoZ->SetTransformGizmoZ(PickedPrimitive);
+		TranslateGizmoX->SetTransformGizmo(PickedPrimitive);
+		TranslateGizmoY->SetTransformGizmo(PickedPrimitive);
+		TranslateGizmoZ->SetTransformGizmo(PickedPrimitive);
 
 		if(isMousePickingDraw)
 		{
@@ -204,9 +204,9 @@ void CEngine::RenderGizmos(bool isMousePickingDraw)
 			TranslateGizmoZ->Render();
 		}
 
-		ScaleGizmoX->SetTransformGizmoX(PickedPrimitive);
-		ScaleGizmoY->SetTransformGizmoY(PickedPrimitive);
-		ScaleGizmoZ->SetTransformGizmoZ(PickedPrimitive);
+		ScaleGizmoX->SetTransformGizmo(PickedPrimitive);
+		ScaleGizmoY->SetTransformGizmo(PickedPrimitive);
+		ScaleGizmoZ->SetTransformGizmo(PickedPrimitive);
 
 		if(isMousePickingDraw)
 		{
