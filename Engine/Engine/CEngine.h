@@ -85,7 +85,8 @@ private:
 	void CreatePickDepth();
 	void InitScreenSize();
 	void ChangeScreenSize(int screenWidth,int screenHeight);
-	FVector GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* obj, float& outRatio); 
+	FVector GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* obj); 
+	FVector GetRotationPlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* obj);
 
 private:
 	D3D11_VIEWPORT ViewportInfo;

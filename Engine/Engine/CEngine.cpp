@@ -517,7 +517,67 @@ LRESULT CEngine::MsgProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lParam)
 	return 0;
 }
 
-FVector CEngine::GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* selectObj, float& outRatio)
+FVector TranslatePlaneMouseStartPos;
+FVector TranslationGizmoDragStartObjPos;
+FVector RotationPlaneMouseStartPos;
+float RotationMulSign;
+
+FVector CEngine::GetRotationPlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* selectObj)
+{
+	FVector eye = CameraComponent.GetPosition();
+	FVector at = CameraComponent.GetFront();
+	FVector up = CameraComponent.GetUp();
+	float _Near = CameraComponent.GetNear();
+	float _Far = CameraComponent.GetFar();
+	float aspectRatio = ViewportInfo.Width / ViewportInfo.Height;
+	FMatrix viewMatrix = FMatrix::MakeLookAt(eye,at,up);
+	FMatrix projMatrix = FMatrix::MakePerspectiveMatrix(CameraComponent.GetFOV(),aspectRatio,_Near,_Far);
+	FMatrix invView;
+	viewMatrix.Inverse(invView);
+	FMatrix invProj;
+	projMatrix.Inverse(invProj);
+	FVector outNearPlane = FVector(0.0f,0.0f,0.0f);
+	FVector outFarPlane = FVector(0.0f,0.0f,0.0f);
+	FVector camPos = CameraComponent.GetPosition();
+	FVector objPos = PickedPrimitive->GetRelativeLocation();
+	FVector vCam2Obj = objPos - camPos;
+	FVector vLocalAxis;
+	//거리 짧으면 취소
+	switch(SelectedGizmo->GetAxis())
+	{
+	case EAxis::X:
+	vLocalAxis = PickedPrimitive->GetRight();
+	break;
+	case EAxis::Y:
+	vLocalAxis = PickedPrimitive->GetUp();
+	break;
+	case EAxis::Z:
+	vLocalAxis = PickedPrimitive->GetForward();
+	break;
+	}
+	vCam2Obj.Normalize();
+	float dot = vLocalAxis.Dot(vCam2Obj);
+	if(abs(dot) < 0.001f)
+	{
+		RotationMulSign = 0;
+	} 
+	else
+	{
+		RotationMulSign = vLocalAxis.Dot(vCam2Obj) < 0 ? 1 : -1;
+	}
+
+
+	FRay mouseRay = FRay::ScreenToRay(viewportMouseX,viewportMouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
+	FVector outHitPos;
+	float outT = 0; //이건뭐지?
+	if(FRay::RayPlaneHit(mouseRay,objPos,vLocalAxis,outHitPos,outT))
+	{
+		return outHitPos;
+	}
+	return FVector::ZERO;
+}
+
+FVector CEngine::GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY,USceneComponent* selectObj)
 {
 	//VCam2Obj카메라에서 오브젝트까지의 벡터
 	//VObjAxis
@@ -567,15 +627,10 @@ FVector CEngine::GetTranslatePlaneMousePos(int viewportMouseX,int viewportMouseY
 	float outT = 0; //이건뭐지?
 	if(FRay::RayPlaneHit(mouseRay,objPos,vPlaneNormal,outHitPos,outT))
 	{
-		//outRatio = (outHitPos - outNearPlane).Length()  / (outFarPlane - outNearPlane).Length(); 
 		return outHitPos;
 	}
 	return FVector::ZERO;
 }
-
-FVector TranslatePlaneMouseStartPos;
-FVector TranslateGizmoPickedOriginPos;
-FVector TranslationGizmoDragStartObjPos;
 
 void CEngine::Update(float deltaTime)
 {
@@ -621,7 +676,6 @@ void CEngine::Update(float deltaTime)
 	FVector outInitNear = FVector(0.0f,0.0f,0.0f);
 	FVector outInitFar = FVector(0.0f,0.0f,0.0f);
 
-	static float initRatio = 0.0f;
 	static FVector initMousePos = FVector(0,0,0);
 	static FVector initScale;
 	static FVector initLocalAxis;
@@ -658,7 +712,8 @@ void CEngine::Update(float deltaTime)
 					DragStartScreenPos.X = mouseX;
 					DragStartScreenPos.Y = mouseY;
 					somethingSelected = true;
-					TranslatePlaneMouseStartPos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive,initRatio);
+					TranslatePlaneMouseStartPos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);
+					RotationPlaneMouseStartPos = GetRotationPlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);
 					initRotation = PickedPrimitive->GetRelativeQuaternion();
 					TranslationGizmoDragStartObjPos = PickedPrimitive->GetRelativeLocation();
                     
@@ -711,7 +766,7 @@ void CEngine::Update(float deltaTime)
 		{
 		case ETransformGizmo::Translate:
 		{
-			FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive, initRatio);
+			FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);
 			FVector mouseMoveDisInPlane = curTranslatePlaneMousePos - TranslatePlaneMouseStartPos;
 
 			float moveDis = initLocalAxis.Dot(mouseMoveDisInPlane);
@@ -721,24 +776,18 @@ void CEngine::Update(float deltaTime)
 		break;
 			case ETransformGizmo::Rotation:
 			{
-				FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive,initRatio); // 이동한 위치
-				FVector mouseDelta = curTranslatePlaneMousePos - TranslatePlaneMouseStartPos;
-				float length = mouseDelta.Length() * 10.0f;
-				int sign = mouseDelta.X < 0 ? -1 : 1;
-				 				
-				FQuaternion rotateQuat = initRotation * FQuaternion(initLocalAxis,length * sign);
-				PickedPrimitive->SetRotation(rotateQuat);
-				 
-				//FRay::ScreenToRay(mouseX,mouseY,invView,invProj,ViewportInfo.Width,ViewportInfo.Height,outNearPlane,outFarPlane);
-
-				// 월드상의 기즈모 위치와 맞추기 위함
-				FVector pos = PickedPrimitive->GetWorldLocation(); 
+				FVector curRotationPlaneMousePos = GetRotationPlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive); // 이동한 위치
+				FVector mouseMoveDisInPlane = curRotationPlaneMousePos - RotationPlaneMouseStartPos;
+				RotationPlaneMouseStartPos = curRotationPlaneMousePos;
+				float moveDis = mouseMoveDisInPlane.X;
+				
+				PickedPrimitive->AddRotationAxisDegree(initLocalAxis,moveDis * 60.0f * RotationMulSign);
 			}
 		break;
 
 			case ETransformGizmo::Scale:
 			{
-				FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive,initRatio);
+				FVector curTranslatePlaneMousePos = GetTranslatePlaneMousePos(viewportMouseX,viewportMouseY,PickedPrimitive);
 				FVector mouseWorldPos = (curTranslatePlaneMousePos - TranslatePlaneMouseStartPos);
 				switch(SelectedGizmo->GetAxis())
 				{
