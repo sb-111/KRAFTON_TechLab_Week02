@@ -96,9 +96,6 @@ void CEngine::Render()
 		if(mouseX >= vp.TopLeftX && mouseX < vp.TopLeftX + vp.Width
 			&& mouseY >= vp.TopLeftY && mouseY < vp.TopLeftY + vp.Height)
 		{
-			uint32 mouseXInViewport = (uint32)mouseX - (uint32)(vp.TopLeftX);
-			uint32 mouseYInViewport = (uint32)mouseY - (uint32)(vp.TopLeftY);
-			UE_LOG("mouse : %d, %d", mouseXInViewport,mouseYInViewport);
 			//상태 백업
 			ID3D11RenderTargetView* oldRTV = nullptr;
 			ID3D11DepthStencilView* oldDSV = nullptr;
@@ -119,11 +116,6 @@ void CEngine::Render()
 			oldRTV->Release();
 			oldDSV->Release();
 		}
-
-
-		////마우스 피킹용 그리기
-		//int mouseX = InputManager::Get().GetX();
-		//int mouseY = InputManager::Get().GetY();
 
 		// 아웃 라이너 먼저 stencil 그리기 
 		CSceneManager::Ins->GetScene().RenderScenePSO(PSO::OutlinerMaskPSO);
