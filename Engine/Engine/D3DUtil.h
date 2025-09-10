@@ -40,7 +40,7 @@ public:
 		CreateCBuffer(cBuffer,size);
 		CBufferUpdate(context,*cBuffer,cBufferData);
 	}
-	static void GetMouseTexBuffer(ID3D11Texture2D* stagingTex,ID3D11Texture2D* tex,uint32& data);
+	static void GetMouseTexBuffer(ID3D11Texture2D* stagingTex,ID3D11Texture2D* tex,uint32& data, uint32 pickX, uint32 pickY);
 	static void CreateCBuffer(ID3D11Buffer** cBuffer,UINT size);
 	static void CreateDepthStencilState(ID3D11DepthStencilState** dss, D3D11_DEPTH_STENCIL_DESC& desc);
 	static void CreateRasterizerState(ID3D11RasterizerState** rasterizerState,D3D11_RASTERIZER_DESC& desc);
